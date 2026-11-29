@@ -19,6 +19,7 @@ import { useI18n } from "@/contexts/I18nContext";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useBlurInert } from "@/hooks/useBlurInert";
 import type { BlurInertProps } from "@/hooks/useBlurInert.types";
+import { useKeyboardOverlap } from "@/hooks/useKeyboardOverlap";
 import { useScreenDocument } from "@/hooks/useScreenDocument";
 import type { TranslationKey } from "@/i18n/types";
 import { SPACING } from "@/theme/tokens";
@@ -30,6 +31,10 @@ import { SPACING } from "@/theme/tokens";
 // (활성 화면 뒤에 남아 있어도 키보드로 닿지 않음), 네이티브는 아무것도 더하지 않는다(리뷰 R2-01).
 // 랜드마크(리뷰 R4-05): 헤더는 banner(AppHeader), 본문(스크롤 영역)은 main이다. 웹에서 <header>·<main>이 되어 화면 낭독기가 본문으로
 // 바로 건너뛸 수 있다. 문서 제목·제목 포커스 요청은 useScreenDocument가 맡는다(R4-03, 웹만): 홈은 앱 이름, 다른 화면은 "화면 · 앱 이름".
+// 화면 키보드: 본문의 입력 칸(홈 아이 추가 폼의 이름)이 키보드에 가리지 않게 스크롤 영역이 키보드를 피한다. iOS는 ScrollView의
+// automaticallyAdjustKeyboardInsets(아래 inset + 포커스된 입력 칸으로 스크롤), Android는 useKeyboardOverlap이 준 높이만큼 스크롤 영역을
+// 줄인다(marginBottom. 크기가 줄면 Android ScrollView가 포커스된 입력 칸을 보이는 곳으로 옮긴다). 키보드가 뜬 채로 제출 버튼을 한 번에
+// 누를 수 있게 keyboardShouldPersistTaps는 "handled"다(기본값은 첫 탭이 키보드만 닫는다. 빈 곳을 누르면 그대로 닫힌다).
 
 /**
  * 최외곽 View. RN 0.88 View 타입에는 inert가 없지만 react-native-web View는 inert를 DOM 속성으로 넘긴다.
@@ -66,6 +71,7 @@ export function Screen({
   const { t } = useI18n();
   const insets = useSafeAreaInsets();
   const blurInert = useBlurInert();
+  const keyboard = useKeyboardOverlap();
   const frameRef = useRef<HostInstance>(null);
   const titleKey = SCREEN_TITLE_KEYS[testID];
   useScreenDocument({
@@ -86,6 +92,7 @@ export function Screen({
     <ScreenFrame
       ref={frameRef}
       testID={testID}
+      onLayout={keyboard.onLayout}
       style={[styles.fill, frame]}
       {...blurInert}
     >
@@ -93,8 +100,10 @@ export function Screen({
       {scroll ? (
         <ScrollView
           role="main"
-          style={styles.fill}
+          style={[styles.fill, { marginBottom: keyboard.overlap }]}
           contentContainerStyle={styles.content}
+          automaticallyAdjustKeyboardInsets
+          keyboardShouldPersistTaps="handled"
         >
           {children}
         </ScrollView>

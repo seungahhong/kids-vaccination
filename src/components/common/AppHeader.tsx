@@ -29,6 +29,7 @@ import { useI18n } from "@/contexts/I18nContext";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useEscapeKey, useFocusLeave } from "@/hooks/useDismiss";
 import type { EscapeKeyProps, FocusLeaveProps } from "@/hooks/useDismiss.types";
+import { useKeyboardOverlap } from "@/hooks/useKeyboardOverlap";
 import { requestTitleFocus } from "@/hooks/useScreenDocument";
 import { useToggleKeys } from "@/hooks/useToggleKeys";
 import { localeOptionOf } from "@/lib/locale";
@@ -62,6 +63,9 @@ import { FONT_SIZE, MIN_TOUCH_TARGET, RADIUS, SPACING } from "@/theme/tokens";
 // 웹 키보드(리뷰 R4): 헤더는 banner 랜드마크다. 메뉴가 열려 있으면 헤더 줄이나 메뉴 안에서 Escape로 닫고 연 버튼으로 포커스를 돌려준다(R4-01).
 // 포커스가 메뉴 층 밖으로 나가면(메뉴 뒤 Tab, Shift+Tab) 메뉴를 닫는다. 메뉴는 본문을 가리므로 열어 둔 채 본문으로 포커스가 가면
 // 포커스가 메뉴 아래에 가려져 보이지 않는다(R4-02, WCAG 2.4.7). 그 메뉴를 연 버튼으로 돌아가는 이동만은 닫지 않는다(다시 누르면 닫힘).
+// 화면 키보드: 아이 추가 메뉴의 이름 입력 칸이 키보드에 가리지 않게 한다(작은 화면·큰 글꼴에서 메뉴가 키보드 아래까지 내려올 때).
+// Android는 층의 아래 여백을 키보드가 가린 높이만큼 늘려(useKeyboardOverlap) 메뉴와 그 안의 스크롤이 키보드 위로 줄어들고, iOS는 메뉴 안
+// ScrollView의 automaticallyAdjustKeyboardInsets가 맡는다(Screen 본문과 같은 규칙).
 
 type HeaderMenu = "language" | "add";
 
@@ -80,11 +84,16 @@ function HeaderOverlay({
   readonly dismissProps: EscapeKeyProps & FocusLeaveProps;
   readonly children: ReactNode;
 }): ReactElement {
+  const keyboard = useKeyboardOverlap();
   return (
     <View
       testID={`header-${menu}-overlay`}
       {...dismissProps}
-      style={[styles.overlay, { top }]}
+      onLayout={keyboard.onLayout}
+      style={[
+        styles.overlay,
+        { top, paddingBottom: SPACING.sm + keyboard.overlap },
+      ]}
     >
       <Pressable
         testID={`header-${menu}-backdrop`}
@@ -304,6 +313,7 @@ export function AppHeader(): ReactElement {
             <ScrollView
               style={styles.panelScroll}
               contentContainerStyle={styles.addPanelContent}
+              automaticallyAdjustKeyboardInsets
               keyboardShouldPersistTaps="handled"
             >
               <AddChildForm
@@ -345,7 +355,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     borderRadius: RADIUS.md,
   },
-  // 헤더 아래 ~ 화면 끝을 덮는 층. 언어 메뉴 상자는 오른쪽 위(언어 버튼 아래)에 붙고, 아이 추가 메뉴 상자는 폭을 채운다
+  // 헤더 아래 ~ 화면 끝을 덮는 층. 언어 메뉴 상자는 오른쪽 위(언어 버튼 아래)에 붙고, 아이 추가 메뉴 상자는 폭을 채운다.
+  // 아래 여백(SPACING.sm + 키보드가 가린 높이)은 HeaderOverlay가 인라인으로 준다
   overlay: {
     position: "absolute",
     left: 0,
@@ -355,7 +366,6 @@ const styles = StyleSheet.create({
     alignItems: "flex-end",
     paddingTop: SPACING.xs,
     paddingRight: SPACING.sm,
-    paddingBottom: SPACING.sm,
   },
   // 낮은 화면(예: 320×256)에서도 층(안쪽 여백 제외) 안에 들어오게 메뉴와 그 안의 스크롤이 줄어든다(flexShrink). maxHeight "100%"는
   // 층의 여백을 빼지 않아 메뉴 아래가 탭 바에 잘렸다

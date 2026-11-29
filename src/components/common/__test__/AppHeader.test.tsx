@@ -4,17 +4,25 @@ import { AccessibilityInfo, Platform, Text } from "react-native";
 
 import { Screen } from "@/components/common/Screen";
 import { STORAGE_KEYS } from "@/lib/storage";
-import { darkTokens, lightTokens, MIN_TOUCH_TARGET } from "@/theme/tokens";
+import {
+  darkTokens,
+  lightTokens,
+  MIN_TOUCH_TARGET,
+  SPACING,
+} from "@/theme/tokens";
 
 import {
+  closestScrollView,
   describeHost,
   fireLayout,
   flushMacrotask,
+  hideKeyboard,
   hostWithProps,
   propsOf,
   renderWithProviders,
   seedStorage,
   sharedHostFocus,
+  showKeyboard,
 } from "../../../../test-utils/render";
 
 // 앱 헤더(FR-15, U-23) 컴포넌트 수준 테스트. 공식 판정은 e2e/header.spec.ts(AC-20.x)이고 여기는 거울([unit])이다.
@@ -336,5 +344,43 @@ describe("U-30 [unit] 헤더 아이 추가", () => {
 
     expect(focus.mock.contexts.map(describeHost)).toEqual(["header-add-panel"]);
     replaced.restore();
+  });
+
+  // 화면 키보드(앱에서 재현한 결함의 회귀 테스트): 메뉴 안 이름 입력 칸이 키보드에 가리지 않게 한다. 계산은 useKeyboardOverlap 테스트가 본다
+  it("화면 키보드 android: 키보드가 메뉴 층 아래쪽을 가리면 그 높이만큼 층의 아래 여백을 늘려 메뉴가 키보드 위로 줄어들고, 닫히면 되돌린다", async () => {
+    jest.replaceProperty(Platform, "OS", "android");
+    await seedStorage({ [STORAGE_KEYS.children]: ONE_CHILD });
+    const scope = await renderHeader();
+    await fireEvent.press(scope.getByTestId("header-add-child-button"));
+    const overlay = scope.getByTestId("header-add-overlay");
+    // 층은 헤더(높이 100) 아래 ~ 화면 셸 아래 끝(840)을 덮는다
+    await fireLayout(overlay, 740, 100);
+    expect(overlay).toHaveStyle({ paddingBottom: SPACING.sm });
+
+    await showKeyboard(580);
+    expect(overlay).toHaveStyle({ paddingBottom: SPACING.sm + 260 });
+
+    await hideKeyboard();
+    expect(overlay).toHaveStyle({ paddingBottom: SPACING.sm });
+  });
+
+  it("화면 키보드 ios: 층의 아래 여백은 그대로 두고, 메뉴 안 ScrollView가 키보드 inset과 이름 입력 칸으로의 스크롤을 스스로 맞춘다(automaticallyAdjustKeyboardInsets)", async () => {
+    jest.replaceProperty(Platform, "OS", "ios");
+    await seedStorage({ [STORAGE_KEYS.children]: ONE_CHILD });
+    const scope = await renderHeader();
+    await fireEvent.press(scope.getByTestId("header-add-child-button"));
+    const overlay = scope.getByTestId("header-add-overlay");
+    await fireLayout(overlay, 740, 100);
+
+    await showKeyboard(580);
+
+    expect(overlay).toHaveStyle({ paddingBottom: SPACING.sm });
+    const panelScroll = closestScrollView(
+      within(scope.getByTestId("header-add-panel")).getByTestId(
+        "child-name-input"
+      )
+    );
+    expect(panelScroll).toHaveProp("automaticallyAdjustKeyboardInsets", true);
+    expect(panelScroll).toHaveProp("keyboardShouldPersistTaps", "handled");
   });
 });

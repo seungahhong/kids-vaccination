@@ -46,6 +46,12 @@
     ],
     "experiments": {
       "typedRoutes": true
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "3264aaed-b706-4d7b-89ed-6ecadd1008c4"
+      }
+    },
+    "owner": "ssingah"
   }
 }

@@ -8,6 +8,7 @@
 // 배치 완료 흉내(fireLayout)는 설정 화면 테스트와 아기 정보 섹션 테스트가 함께 쓴다(V-01).
 // 키 입력 흉내(keyDown)는 roving 훅 테스트와 체크박스 키 훅 테스트가 함께 쓴다(U-22).
 // ScrollView 조상 찾기(closestScrollView)는 홈 화면 테스트와 Screen 컴포넌트 테스트가 함께 쓴다(리뷰 R3-02, U-08 이동).
+// 화면 키보드 흉내(showKeyboard·hideKeyboard)는 useKeyboardOverlap 훅 테스트와 Screen·AppHeader 테스트가 함께 쓴다.
 // 이 파일 자체의 테스트(renderWithProviders의 now 주입)는 test-utils/__test__/render.test.tsx에 있다.
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
@@ -28,6 +29,7 @@ import { join, relative, sep } from "node:path";
 import { createRef, type ReactElement, type ReactNode } from "react";
 import * as ReactNative from "react-native";
 import {
+  DeviceEventEmitter,
   type HostInstance,
   type KeyDownEvent,
   type KeyEvent,
@@ -301,13 +303,40 @@ export async function openSettings() {
  * 네이티브 뷰가 붙고 배치를 마친 시점(onLayout)을 흉내 낸다. 테스트 렌더러는 onLayout을 스스로 부르지 않으므로
  * "네이티브 뷰가 생긴 뒤에만 할 수 있는 일"(화면 낭독기 포커스 이동, V-01)은 이 호출로 시점을 연다.
  * height는 배치된 높이다(헤더 높이를 재서 언어 메뉴 층의 top으로 쓰는 AppHeader 테스트, U-25).
+ * y는 부모 안에서의 위쪽 위치다(키보드가 가린 높이를 뷰의 아래 끝 y + height로 구하는 useKeyboardOverlap 테스트).
  */
 export async function fireLayout(
   element: HostElement,
-  height = 48
+  height = 48,
+  y = 0
 ): Promise<void> {
   await fireEvent(element, "layout", {
-    nativeEvent: { layout: { x: 0, y: 0, width: 320, height } },
+    nativeEvent: { layout: { x: 0, y, width: 320, height } },
+  });
+}
+
+/**
+ * 화면 키보드가 떴다(Android keyboardDidShow): 키보드 위 끝이 화면의 screenY(dp)에 있다. jest에는 실제 키보드가 없으므로
+ * RN Keyboard가 듣는 DeviceEventEmitter로 이벤트를 보낸다. 높이가 바뀔 때(이모지 패널 등)도 같은 이벤트가 다시 온다.
+ */
+export async function showKeyboard(screenY: number): Promise<void> {
+  await act(async () => {
+    DeviceEventEmitter.emit("keyboardDidShow", {
+      duration: 0,
+      easing: "keyboard",
+      endCoordinates: { screenX: 0, screenY, width: 320, height: 300 },
+    });
+  });
+}
+
+/** 화면 키보드가 닫혔다(Android keyboardDidHide) */
+export async function hideKeyboard(): Promise<void> {
+  await act(async () => {
+    DeviceEventEmitter.emit("keyboardDidHide", {
+      duration: 0,
+      easing: "keyboard",
+      endCoordinates: { screenX: 0, screenY: 0, width: 320, height: 0 },
+    });
   });
 }
 
