@@ -7,6 +7,7 @@ import { MIN_TOUCH_TARGET } from "@/theme/tokens";
 
 import {
   deferStorage,
+  describeHost,
   flushRouterMacrotask,
   hostWithProps,
   renderApp,
@@ -688,7 +689,7 @@ describe("R1-06 아이가 바뀌면 일정 필터·카드 펼침 초기화", () 
             id: "c1",
             name: "첫째",
             birthdate: "2024-01-31",
-            completed: ["hepb-1"],
+            completed: ["hpv-2"],
           },
           { id: "c2", birthdate: "2026-04-30", completed: [] },
         ],
@@ -712,7 +713,7 @@ describe("R1-06 아이가 바뀌면 일정 필터·카드 펼침 초기화", () 
       schedule
         .getAllByRole("checkbox", { checked: true })
         .map((node) => String(node.props.accessibilityLabel))
-    ).toEqual(["B형간염 1차: 접종 완료"]);
+    ).toEqual(["HPV(사람유두종바이러스) 2차: 접종 완료"]);
     expect(await storedActiveId()).toBe("c1");
   });
 });
@@ -821,6 +822,7 @@ describe("R3-01 결과 0건 필터의 빈 tabpanel 포커스 표시", () => {
 // ---------------------------------------------------------------------------
 // FR-14 접종 완료 체크(US-19, U-19~U-22). 공식 판정은 e2e/schedule.spec.ts(AC-19.1~19.5·19.9·19.10), 여기는 거울([unit])이다.
 // 2026-04-30 출생·기준일 2026-10-18: hepb-3 = 생후 6개월 그룹 첫 카드(곧 접종), 그 다음 카드 dtap-3, bcg-1 = 지난 구역 첫 카드.
+// 체크박스는 곧 접종·예정 카드 28장에만 있고 지난 카드 13장에는 없다(U-34).
 // ---------------------------------------------------------------------------
 
 const COMPLETED_SECTION_KO = "접종 완료";
@@ -889,14 +891,15 @@ function cardOrder(schedule: Scope): string[] {
 }
 
 describe("AC-19.1 [unit] 완료 체크박스·저장", () => {
-  it("AC-19.1 [unit] 생년월일 2026-04-30이면 체크박스가 41개 모두 미체크이고, hepb-3을 누르면 체크되고 배지가 '완료'이며 저장값 vaccination-app-completed가 '2026-04-30|hepb-3'이다", async () => {
+  it("AC-19.1 [unit] 생년월일 2026-04-30이면 체크박스가 곧 접종·예정 카드 28개에만 있고 모두 미체크이며(지난 카드 13개에는 없음, U-34), hepb-3을 누르면 체크되고 배지가 '완료'이며 그 아이의 완료 기록이 [hepb-3]이다", async () => {
     const schedule = await openSchedule({
       [STORAGE_KEYS.birthdate]: "2026-04-30",
     });
 
     const checkboxes = schedule.getAllByRole("checkbox");
-    expect(checkboxes).toHaveLength(41);
+    expect(checkboxes).toHaveLength(28);
     for (const checkbox of checkboxes) expect(checkbox).not.toBeChecked();
+    expect(cardOrder(schedule)).toHaveLength(41);
 
     await fireEvent.press(checkboxOf(schedule, "hepb-3"));
     await flushRouterMacrotask();
@@ -1006,24 +1009,60 @@ describe("AC-19.4 [unit] 체크 해제", () => {
   });
 });
 
-describe("AC-19.5 [unit] 지난 카드 완료", () => {
-  it("AC-19.5 [unit] 지난 카드 bcg-1을 체크하면 지난 구역 첫 카드 자리에 그대로 있고 배지는 '완료', '접종 완료' 구역 제목은 0개다", async () => {
+// U-34: 지난 카드에는 체크박스가 없다. 지나기 전에 체크해 둔 기록이 있으면 "완료", 없으면 "지남" 배지다.
+describe("AC-19.5 [unit] 지난 카드는 체크박스 없이 배지만", () => {
+  /** 지난 구역 카드 id(전체 필터의 29번째부터 13장) */
+  function pastCards(schedule: Scope): string[] {
+    return cardOrder(schedule).slice(28);
+  }
+
+  function hasCheckbox(schedule: Scope, id: string): boolean {
+    return (
+      within(schedule.getByTestId(`schedule-card-${id}`)).queryByTestId(
+        "complete-checkbox"
+      ) !== null
+    );
+  }
+
+  it("AC-19.5 [unit] 완료 기록이 없으면 지난 카드 13개는 모두 체크박스가 없고 배지가 '지남'이며, '지남' 필터에서도 체크박스는 0개다", async () => {
     const schedule = await openSchedule({
       [STORAGE_KEYS.birthdate]: "2026-04-30",
     });
-    const before = cardOrder(schedule);
+    const past = pastCards(schedule);
 
-    await fireEvent.press(checkboxOf(schedule, "bcg-1"));
+    expect(past).toHaveLength(13);
+    expect(past[0]).toBe("bcg-1");
+    expect(past.filter((id) => hasCheckbox(schedule, id))).toEqual([]);
+    for (const id of past) {
+      expect(inCard(schedule, id, "status-badge")).toHaveTextContent("지남");
+    }
+    expect(countBadges(schedule, "완료")).toBe(0);
 
-    expect(cardOrder(schedule)).toEqual(before);
-    expect(before[28]).toBe("bcg-1");
-    expect(checkboxOf(schedule, "bcg-1")).toBeChecked();
-    expect(
-      within(schedule.getByTestId("schedule-card-bcg-1")).getByTestId(
-        "status-badge"
-      )
-    ).toHaveTextContent("완료");
+    await fireEvent.press(schedule.getByRole("tab", { name: "지남" }));
+
+    expect(cardOrder(schedule)).toHaveLength(13);
+    expect(schedule.queryAllByRole("checkbox")).toHaveLength(0);
+  });
+
+  it("AC-19.5 [unit] 저장된 완료 기록이 [bcg-1]이면 bcg-1은 지난 구역 첫 카드 자리에서 체크박스 없이 배지 '완료'이고, 나머지 지난 카드 12개는 '지남', '접종 완료' 구역 제목은 0개다", async () => {
+    const schedule = await openSchedule({
+      [STORAGE_KEYS.birthdate]: "2026-04-30",
+      [STORAGE_KEYS.completed]: "2026-04-30|bcg-1",
+    });
+    const past = pastCards(schedule);
+
+    expect(past[0]).toBe("bcg-1");
+    expect(hasCheckbox(schedule, "bcg-1")).toBe(false);
+    expect(inCard(schedule, "bcg-1", "status-badge")).toHaveTextContent("완료");
+    for (const id of past.slice(1)) {
+      expect(inCard(schedule, id, "status-badge")).toHaveTextContent("지남");
+    }
+    expect(schedule.queryAllByRole("checkbox", { checked: true })).toHaveLength(
+      0
+    );
+    expect(schedule.getAllByRole("checkbox")).toHaveLength(28);
     expect(countByTestId("schedule-completed-section")).toBe(0);
+    expect(await storedCompleted()).toEqual([["bcg-1"]]);
   });
 });
 
@@ -1054,7 +1093,7 @@ describe("AC-19.9 [unit] 체크 뒤 포커스", () => {
   }
 
   it.each(["ios", "android"] as const)(
-    "AC-19.9 [unit] %s에서 hepb-3을 체크하면 화면 낭독기 포커스가 다음 카드 dtap-3의 체크박스로 1번 옮겨 가고, 지난 카드 bcg-1을 체크하면 옮기지 않는다",
+    "AC-19.9 [unit] %s에서 hepb-3을 체크하면 화면 낭독기 포커스가 다음 카드 dtap-3의 체크박스로 1번 옮겨 간다",
     async (os) => {
       const schedule = await openSchedule({
         [STORAGE_KEYS.birthdate]: "2026-04-30",
@@ -1069,13 +1108,24 @@ describe("AC-19.9 [unit] 체크 뒤 포커스", () => {
         hostWithProps({ accessibilityLabel: DTAP3_CHECKBOX_KO }),
         "focus"
       );
-
-      sendEvent.mockClear();
-      await fireEvent.press(checkboxOf(schedule, "bcg-1"));
-      expect(sendEvent).not.toHaveBeenCalled();
       replaced.restore();
     }
   );
+
+  it("AC-19.9 [unit] 접종할 구역 마지막 카드 hpv-2를 체크하면 화면 낭독기 포커스가 뒤따르는 지난 카드(체크박스 없음, U-34)가 아니라 바로 앞 카드 hpv-1의 체크박스로 간다", async () => {
+    const schedule = await openSchedule({
+      [STORAGE_KEYS.birthdate]: "2026-04-30",
+    });
+    const sendEvent = clearedSendEvent();
+
+    await fireEvent.press(checkboxOf(schedule, "hpv-2"));
+
+    expect(
+      sendEvent.mock.calls.map(([target, type]) => [describeHost(target), type])
+    ).toEqual([
+      ["complete-checkbox(HPV(사람유두종바이러스) 1차: 접종 완료)", "focus"],
+    ]);
+  });
 
   it("AC-19.9 [unit] 웹에서 hepb-3을 체크하면 다음 카드 dtap-3의 체크박스에 focus()를 준다", async () => {
     const focus = await sharedHostFocus();

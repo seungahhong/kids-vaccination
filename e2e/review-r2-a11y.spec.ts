@@ -183,13 +183,9 @@ test("R2-01 탭을 오가도 화면 상태(필터 '지남'·bcg-1 펼침)는 그
   await expect(pastFilter).toHaveAttribute("aria-selected", "true");
   await expect(cards).toHaveCount(13);
   await expect(bcg1Toggle).toHaveAttribute("aria-expanded", "true");
-  // 다시 연 일정 화면의 컨트롤은 다시 포커스되고 Tab 순서도 돌아온다(카드 안에서는 완료 체크박스 → 토글, FR-14)
+  // 다시 연 일정 화면의 컨트롤은 다시 포커스되고 Tab 순서도 돌아온다(지난 카드는 완료 체크박스가 없어 바로 토글이다, U-34)
   await pastFilter.focus();
   await expect(pastFilter).toBeFocused();
-  await page.keyboard.press("Tab");
-  await expect(
-    schedule.getByTestId("schedule-card-bcg-1").getByTestId("complete-checkbox")
-  ).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(bcg1Toggle).toBeFocused();
   // 이번에는 떠난 설정 화면의 컨트롤이 포커스되지 않는다

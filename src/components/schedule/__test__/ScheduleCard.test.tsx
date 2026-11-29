@@ -5,7 +5,7 @@ import { ScheduleCard } from "@/components/schedule/ScheduleCard";
 import { generateSchedule } from "@/lib/schedule";
 import { STORAGE_KEYS } from "@/lib/storage";
 import { VACCINATIONS } from "@/lib/vaccinationData";
-import { lightTokens, MIN_TOUCH_TARGET } from "@/theme/tokens";
+import { lightTokens, MIN_TOUCH_TARGET, SPACING } from "@/theme/tokens";
 import type { ScheduleItem } from "@/types";
 
 import {
@@ -292,9 +292,10 @@ describe("U-15 [unit] 실제 데이터 분류 배지", () => {
 });
 
 // FR-14 완료 체크박스(U-19·U-22). 체크박스는 토글 버튼 밖(왼쪽)의 role="checkbox"이고, 이름은 "{이름+회차}: 접종 완료"다.
+// 곧 접종·예정 카드에만 있다(U-34, 지난 카드는 아래 AC-19.5).
 // 완료 카드는 상태 배지·점이 "완료"(badgeCompleted*·statusCompleted)이고 배경이 옅다(surfaceMuted). 구역 이동은 화면 테스트가 본다.
 describe("AC-19.1 [unit] 완료 체크박스", () => {
-  it("AC-19.1 [unit] 카드마다 체크박스가 1개(role checkbox, checked=false, 이름 'B형간염 3차: 접종 완료')이고 토글 버튼 밖에 있으며, 누르면 onToggleCompleted('hepb-3')이 1번 불린다", async () => {
+  it("AC-19.1 [unit] 곧 접종 카드 hepb-3에 체크박스가 1개(role checkbox, checked=false, 이름 'B형간염 3차: 접종 완료')이고 토글 버튼 밖에 있으며, 누르면 onToggleCompleted('hepb-3')이 1번 불린다", async () => {
     const onToggleCompleted = jest.fn();
     await renderWithProviders(
       <ScheduleCard
@@ -368,18 +369,16 @@ describe("AC-19.1 [unit] 완료 체크박스", () => {
     expect(card.queryByText("곧 접종")).toBeNull();
   });
 
-  it("AC-19.1 [unit] 체크 전 체크박스 상자는 채움 없이 테두리만 있고, 테두리는 카드 보조 글자색(일반 카드 textSecondary, 지난 카드 textPast)이다", async () => {
-    await renderCards(["hepb-3", "bcg-1"]);
+  it("AC-19.1 [unit] 체크 전 체크박스 상자는 채움 없이 테두리만 있고, 테두리는 카드 보조 글자색 textSecondary다(곧 접종 hepb-3·예정 hib-4)", async () => {
+    await renderCards(["hepb-3", "hib-4"]);
 
-    expect(
-      cardScope("hepb-3").getByTestId("complete-checkbox-box")
-    ).toHaveStyle({ borderColor: lightTokens.textSecondary });
-    expect(cardScope("bcg-1").getByTestId("complete-checkbox-box")).toHaveStyle(
-      { borderColor: lightTokens.textPast }
-    );
-    expect(
-      cardScope("hepb-3").getByTestId("complete-checkbox-box")
-    ).not.toHaveStyle({ backgroundColor: lightTokens.checkboxChecked });
+    for (const id of ["hepb-3", "hib-4"]) {
+      const box = cardScope(id).getByTestId("complete-checkbox-box");
+      expect(box).toHaveStyle({ borderColor: lightTokens.textSecondary });
+      expect(box).not.toHaveStyle({
+        backgroundColor: lightTokens.checkboxChecked,
+      });
+    }
   });
 
   it("AC-19.10 [unit] 저장값 locale 'en'이면 체크박스 이름이 'Hepatitis B Dose 3: Vaccinated'이고 완료 배지는 'Done'이다", async () => {
@@ -398,6 +397,72 @@ describe("AC-19.1 [unit] 완료 체크박스", () => {
       card.getByRole("checkbox", { name: "Hepatitis B Dose 3: Vaccinated" })
     ).toBeChecked();
     expect(card.getByTestId("status-badge")).toHaveTextContent("Done");
+  });
+});
+
+// U-34: 지난 카드에는 완료 체크박스를 두지 않는다. 지나기 전에 체크해 둔 기록(completed)이 있으면 "지남" 대신 "완료" 배지·점을 보여 준다.
+describe("AC-19.5 [unit] 지난 카드에는 체크박스가 없다", () => {
+  it("AC-19.5 [unit] 지난 카드 bcg-1은 체크박스(role checkbox·complete-checkbox)가 0개이고 배지는 '지남'이며, 토글 버튼은 왼쪽 여백 lg(16)에서 시작하고 그대로 펼쳐진다. 체크박스가 있는 hepb-3의 토글은 xs(4)다", async () => {
+    const registerCheckbox = jest.fn();
+    const onToggleCompleted = jest.fn();
+    await renderWithProviders(
+      <View>
+        <ScheduleCard
+          item={itemOf("bcg-1")}
+          completed={false}
+          onToggleCompleted={onToggleCompleted}
+          registerCheckbox={registerCheckbox}
+        />
+        <ScheduleCard item={itemOf("hepb-3")} {...UNCHECKED} />
+      </View>
+    );
+    await screen.findByTestId("schedule-card-bcg-1");
+    const card = cardScope("bcg-1");
+
+    expect(card.queryAllByRole("checkbox")).toHaveLength(0);
+    expect(card.queryByTestId("complete-checkbox")).toBeNull();
+    expect(registerCheckbox).not.toHaveBeenCalled();
+    expect(card.getByTestId("status-badge")).toHaveTextContent("지남");
+    expect(card.getByTestId("card-toggle")).toHaveStyle({
+      paddingLeft: SPACING.lg,
+    });
+    expect(cardScope("hepb-3").getByTestId("card-toggle")).toHaveStyle({
+      paddingLeft: SPACING.xs,
+    });
+
+    await fireEvent.press(card.getByTestId("card-toggle"));
+
+    expect(card.getByTestId("card-details")).toBeOnTheScreen();
+    expect(onToggleCompleted).not.toHaveBeenCalled();
+  });
+
+  it("AC-19.5 [unit] 완료 기록이 있는 지난 카드 bcg-1은 체크박스 없이 배지·점이 '완료'(badgeCompleted·statusCompleted)이고 '지남' 글자는 없으며, 토글 이름에 '완료'가 들어간다", async () => {
+    await renderWithProviders(
+      <ScheduleCard
+        item={itemOf("bcg-1")}
+        completed
+        onToggleCompleted={() => {}}
+      />
+    );
+    await screen.findByTestId("schedule-card-bcg-1");
+    const card = cardScope("bcg-1");
+
+    expect(card.queryAllByRole("checkbox")).toHaveLength(0);
+    const badge = card.getByTestId("status-badge");
+    expect(badge).toHaveTextContent("완료");
+    expect(badge).toHaveStyle({
+      backgroundColor: lightTokens.badgeCompletedBackground,
+    });
+    expect(card.getByTestId("status-dot")).toHaveStyle({
+      backgroundColor: lightTokens.statusCompleted,
+    });
+    expect(card.queryByText("지남")).toBeNull();
+    expect(screen.getByTestId("schedule-card-bcg-1")).toHaveStyle({
+      backgroundColor: lightTokens.surfaceMuted,
+    });
+    expect(
+      card.getByRole("button", { name: /^BCG\(피내용\) 1차 완료 필수 결핵/ })
+    ).toBe(card.getByTestId("card-toggle"));
   });
 });
 

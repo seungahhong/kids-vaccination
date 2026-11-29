@@ -19,7 +19,8 @@ const TWO_CHILDREN = JSON.stringify({
       birthdate: "2024-01-31",
       completed: ["bcg-1", "hepb-1"],
     },
-    { id: "c2", birthdate: "2026-04-30", completed: ["hepb-1"] },
+    // hepb-3 = 체크된 체크박스(완료 구역), hepb-1 = 체크박스 없는 지난 카드의 '완료' 배지(U-34)
+    { id: "c2", birthdate: "2026-04-30", completed: ["hepb-1", "hepb-3"] },
   ],
 });
 

@@ -2,8 +2,8 @@ import { isIsoDate } from "@/lib/date";
 import type { IsoDate, ScheduleItemId } from "@/types";
 
 // 접종 완료 기록 순수 모듈(FR-14, U-19~U-22). React·RN을 import하지 않는다(ESLint 순수 레이어).
-// v1.7(FR-16)부터 완료 기록은 아이마다 아이 목록(src/lib/children.ts) 안에 들어간다. 여기에는 일정 항목 id 가드, 토글 계산 도우미,
-// 그리고 예전(v1.6까지) 단독 키 vaccination-app-completed를 읽는 decodeCompletion만 남는다(아이 1명으로 옮길 때만 쓴다).
+// v1.7(FR-16)부터 완료 기록은 아이마다 아이 목록(src/lib/children.ts) 안에 들어간다. 여기에는 일정 항목 id 가드와
+// 예전(v1.6까지) 단독 키 vaccination-app-completed를 읽는 decodeCompletion만 남는다(아이 1명으로 옮길 때만 쓴다).
 // 예전 저장 형식은 JSON이 아닌 원시 문자열이었다: `${생년월일}|${id},${id}…`  예: "2026-04-30|hepb-3,dtap-1", 없으면 "2026-04-30|"
 
 export type CompletionRecord = {
@@ -41,15 +41,4 @@ export function decodeCompletion(raw: string): CompletionRecord | null {
     if (!ids.includes(id)) ids.push(id);
   }
   return { birthdate, ids };
-}
-
-/** 집합에서 id를 뒤집은 새 집합(입력 불변). 토글 직후 화면을 미리 계산할 때 쓴다(focusTargetAfterToggle) */
-export function toggleId(
-  ids: ReadonlySet<ScheduleItemId>,
-  id: ScheduleItemId
-): ReadonlySet<ScheduleItemId> {
-  const next = new Set(ids);
-  if (next.has(id)) next.delete(id);
-  else next.add(id);
-  return next;
 }

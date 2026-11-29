@@ -150,7 +150,7 @@ test("G-6 (d) 홈: 하단 탭 3개·저장된 아이 바로가기·헤더의 아
   );
 });
 
-test("G-6 (d) 일정: 필터 3개(filter-all·upcoming·past)와 card-toggle 41개·완료 체크박스 complete-checkbox 41개의 boundingBox가 모두 44×44 이상이다", async ({
+test("G-6 (d) 일정: 필터 3개(filter-all·upcoming·past)와 card-toggle 41개·완료 체크박스 complete-checkbox 28개(지난 카드 13개에는 없음, U-34)의 boundingBox가 모두 44×44 이상이다", async ({
   page,
   seed,
   screenOf,
@@ -174,7 +174,7 @@ test("G-6 (d) 일정: 필터 3개(filter-all·upcoming·past)와 card-toggle 41�
     ...(await measureTargets(
       "complete-checkbox",
       schedule.getByTestId("complete-checkbox"),
-      41
+      28
     )),
   ]);
 });

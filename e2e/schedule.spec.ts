@@ -724,6 +724,7 @@ test("AC-18.5 저장값 생년월일 'abc'(손상)로 /schedule에 진입하면 
 // ---------------------------------------------------------------------------
 // FR-14 접종 완료 체크 (US-19, U-19~U-22)
 // 2026-04-30 출생: hepb-3 = 생후 6개월 그룹 첫 카드(곧 접종), 그 다음 dtap-3·ipv-3, bcg-1 = 지난 구역 첫 카드.
+// 체크박스는 곧 접종·예정 카드 28개에만 있다. 지난 카드 13개는 체크박스 없이 배지만 보인다(U-34).
 // ---------------------------------------------------------------------------
 
 // 예전(v1.6까지) 완료 기록 키. 시드하면 생년월일과 함께 아이 1명으로 옮겨진다(U-29). 이후 완료 기록은 아이 목록 JSON 안에 있다
@@ -776,7 +777,7 @@ async function cardOrder(scope: Locator): Promise<string[]> {
   return (await groupLayout(scope)).flatMap((group) => group.cards);
 }
 
-test("AC-19.1 생년월일 2026-04-30이면 카드마다 완료 체크박스(role checkbox, aria-checked=false)가 있어 41개이고, hepb-3 체크박스('B형간염 3차: 접종 완료')를 누르면 aria-checked=true·배지 '완료'·저장된 그 아이의 완료 기록이 [hepb-3]이며 새로고침 뒤에도 체크가 유지된다", async ({
+test("AC-19.1 생년월일 2026-04-30이면 곧 접종·예정 카드마다 완료 체크박스(role checkbox, aria-checked=false)가 있어 28개이고(카드는 41개, 지난 카드 13개에는 없음), hepb-3 체크박스('B형간염 3차: 접종 완료')를 누르면 aria-checked=true·배지 '완료'·저장된 그 아이의 완료 기록이 [hepb-3]이며 새로고침 뒤에도 체크가 유지된다", async ({
   page,
   seed,
   screenOf,
@@ -785,8 +786,8 @@ test("AC-19.1 생년월일 2026-04-30이면 카드마다 완료 체크박스(rol
     [BIRTHDATE_KEY]: "2026-04-30",
   });
   await expect(cards(schedule)).toHaveCount(41);
-  await expect(schedule.getByRole("checkbox")).toHaveCount(41);
-  await expect(schedule.getByTestId("complete-checkbox")).toHaveCount(41);
+  await expect(schedule.getByRole("checkbox")).toHaveCount(28);
+  await expect(schedule.getByTestId("complete-checkbox")).toHaveCount(28);
   await expect(
     schedule.locator('[role="checkbox"][aria-checked="true"]')
   ).toHaveCount(0);
@@ -907,30 +908,44 @@ test("AC-19.4 저장값 완료 '2026-04-30|hepb-3'에서 hepb-3 체크를 해제
   await expect.poll(() => completedOf(page)).toEqual([]);
 });
 
-test("AC-19.5 지난 카드 bcg-1을 체크하면 지난 구역 첫 카드 자리에 그대로 있고(카드 순서 불변) 배지가 '완료'이며 '접종 완료' 구역 제목은 0개, 그 아이의 완료 기록이 [bcg-1]이다", async ({
+test("AC-19.5 지난 카드 13개에는 완료 체크박스가 없다(U-34). 저장값 완료 '2026-04-30|bcg-1'이면 bcg-1은 지난 구역 첫 카드 자리에서 배지 '완료', 기록이 없는 나머지 지난 카드 12개는 배지 '지남'이고 '접종 완료' 구역 제목은 0개이며, '지남' 필터에서는 체크박스가 0개다", async ({
   page,
   seed,
   screenOf,
 }) => {
   const schedule = await openSchedule(page, screenOf, seed, {
     [BIRTHDATE_KEY]: "2026-04-30",
+    [COMPLETED_KEY]: "2026-04-30|bcg-1",
   });
   await expect(cards(schedule)).toHaveCount(41);
-  const before = await cardOrder(schedule);
-  expect(before[28]).toBe("bcg-1");
+  const past = (await cardOrder(schedule)).slice(28);
+  expect(past).toHaveLength(13);
+  expect(past[0]).toBe("bcg-1");
 
-  await checkboxOf(schedule, "bcg-1").click();
+  for (const id of past) {
+    await expect(checkboxOf(schedule, id)).toHaveCount(0);
+    await expect(card(schedule, id).getByRole("checkbox")).toHaveCount(0);
+    await expect(card(schedule, id).getByTestId("status-badge")).toHaveText(
+      id === "bcg-1" ? "완료" : "지남"
+    );
+  }
+  await expect(schedule.getByRole("checkbox")).toHaveCount(28);
+  await expect(
+    schedule.locator('[role="checkbox"][aria-checked="true"]')
+  ).toHaveCount(0);
+  await expect(completedSection(schedule)).toHaveCount(0);
+  await expect.poll(() => completedOf(page)).toEqual(["bcg-1"]);
 
-  await expect(checkboxOf(schedule, "bcg-1")).toHaveAttribute(
-    "aria-checked",
-    "true"
-  );
+  await schedule.getByRole("tab", { name: "지남", exact: true }).click();
+
+  await expect(cards(schedule)).toHaveCount(13);
+  await expect(schedule.getByRole("checkbox")).toHaveCount(0);
   await expect(card(schedule, "bcg-1").getByTestId("status-badge")).toHaveText(
     "완료"
   );
-  expect(await cardOrder(schedule)).toEqual(before);
-  await expect(completedSection(schedule)).toHaveCount(0);
-  await expect.poll(() => completedOf(page)).toEqual(["bcg-1"]);
+  await expect(card(schedule, "hepb-1").getByTestId("status-badge")).toHaveText(
+    "지남"
+  );
 });
 
 test("AC-19.9 키보드: hepb-3 체크박스에서 Space를 누르면 체크되고 포커스가 다음 카드 dtap-3의 체크박스로 가며, 이어서 Enter를 누르면 dtap-3이 체크되고 포커스가 ipv-3의 체크박스로 간다(포커스가 body로 떨어지지 않음)", async ({

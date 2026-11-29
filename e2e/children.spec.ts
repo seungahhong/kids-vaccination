@@ -173,7 +173,7 @@ test("AC-21.3 아이 2명이면 일정 칩으로 아이를 바꿀 때마다 그 
   const schedule = screenOf("schedule");
   const selector = schedule.getByRole("radiogroup", { name: "아이 선택" });
   await expect(selector.getByRole("radio")).toHaveCount(2);
-  // 2026-04-30(선택됨): hepb-1은 지남이고 완료 체크 0개
+  // 2026-04-30(선택됨): 완료 기록이 없어 지난 카드 hepb-1의 배지는 '지남'이고 완료 체크 0개
   await expect(chip(schedule, "2026-04-30")).toHaveAttribute(
     "aria-checked",
     "true"
@@ -181,6 +181,9 @@ test("AC-21.3 아이 2명이면 일정 칩으로 아이를 바꿀 때마다 그 
   await expect(
     schedule.locator('[role="checkbox"][aria-checked="true"]')
   ).toHaveCount(0);
+  await expect(
+    schedule.getByTestId("schedule-card-hepb-1").getByTestId("status-badge")
+  ).toHaveText("지남");
   await expect(
     schedule.getByTestId("schedule-card-hpv-2").getByTestId("schedule-date")
   ).toHaveText("2038년 10월 30일 ~ 2039년 4월 30일");
@@ -191,9 +194,13 @@ test("AC-21.3 아이 2명이면 일정 칩으로 아이를 바꿀 때마다 그 
   await expect(
     schedule.getByTestId("schedule-card-hpv-2").getByTestId("schedule-date")
   ).toHaveText("2036년 7월 31일 ~ 2037년 1월 31일");
+  // 첫째의 완료 기록 hepb-1은 지난 카드라 체크박스 없이 배지 '완료'로 보인다(U-34)
   await expect(
-    schedule.getByRole("checkbox", { name: "B형간염 1차: 접종 완료" })
-  ).toHaveAttribute("aria-checked", "true");
+    schedule.getByTestId("schedule-card-hepb-1").getByTestId("status-badge")
+  ).toHaveText("완료");
+  await expect(
+    schedule.getByTestId("schedule-card-hepb-1").getByRole("checkbox")
+  ).toHaveCount(0);
   await expect
     .poll(() => readChildren(page))
     .toMatchObject({

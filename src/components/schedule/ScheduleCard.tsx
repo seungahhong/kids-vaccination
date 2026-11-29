@@ -13,6 +13,7 @@ import { useTheme } from "@/contexts/ThemeContext";
 import { useToggleKeys } from "@/hooks/useToggleKeys";
 import type { TranslationKey } from "@/i18n/types";
 import { formatDateRange, formatDoseLabel } from "@/lib/format";
+import { canToggleCompleted } from "@/lib/schedule";
 import {
   FONT_SIZE,
   MIN_TOUCH_TARGET,
@@ -31,13 +32,15 @@ import type {
 // 일정 카드(FR-06, 설계서 §5.8·§10.10, 사용자 결정 U-02). 원본처럼 카드 헤더만 토글 버튼이고, 그 왼쪽에 완료 체크박스가 있다(FR-14):
 //   컨테이너 View schedule-card-{vaccinationId}-{doseNumber}(role 없음)
 //   ├─ 헤더 줄 View
-//   │   ├─ Pressable complete-checkbox(role="checkbox", aria-checked, 이름 "{이름+회차}: 접종 완료") — 44×44 터치 영역
+//   │   ├─ (지난 카드에는 없음, U-34) Pressable complete-checkbox(role="checkbox", aria-checked, 이름 "{이름+회차}: 접종 완료") — 44×44 터치 영역
 //   │   └─ Pressable card-toggle(role="button", aria-expanded): status-dot · 이름+회차 · status-badge · category-badge · 질병 · schedule-date
 //   └─ (펼쳤을 때만) 형제 View card-details: 소제목 3개(role="heading", aria-level 3) + 본문
 // 체크박스는 토글 버튼 안에 넣지 않는다(버튼 안의 상호작용 요소는 접근성 트리에서 이름·동작이 겹친다). 그래서 토글의 접근 이름은
 // 여전히 헤더 텍스트뿐이고, 상세는 제목 단위로 탐색된다. AI 버튼은 없다(FR-13). 펼침 state는 카드별로 독립이다.
 // 완료 체크(U-19~U-22): completed면 상태 점·status-badge가 "완료"(statusCompleted, badgeCompleted*)로 바뀌고 카드는 지난 카드처럼
 // 옅은 배경(surfaceMuted + textPast)이 된다. 구역 이동(완료 구역·지난 구역)은 화면이 정하고, 카드는 표시와 알림만 한다.
+// 지난 카드(U-34)에는 체크박스를 두지 않는다(canToggleCompleted). 지나기 전에 체크해 둔 카드는 지난 뒤에도 completed라
+// "지남" 대신 "완료" 배지·점을 보여 주고, 체크박스가 없으니 헤더 토글이 카드 왼쪽 여백(lg)부터 시작한다.
 // 체크를 누르면 onToggleCompleted(id)를 부른다. 웹 Space는 useToggleKeys가, Enter·탭·화면 낭독기 두 번 탭은 onPress가 받는다.
 // 화면은 registerCheckbox로 체크박스 호스트를 모아 토글 뒤 포커스를 옮기고(U-22), 네이티브에서 새로 마운트된 체크박스는
 // onCheckboxLayout(네이티브 뷰 배치 뒤, V-01) 시점에 옮긴다.
@@ -46,13 +49,13 @@ import type {
 // 상세 소제목은 text(surface·surfaceMuted 둘 다 등록), 배지는 badge*Text on badge*Background. 상태 점은 비텍스트 원본 색(P-08).
 // category-badge는 분류(필수 = 국가예방접종, 선택 = 기타예방접종, U-15)다. 회차 category가 있으면 그것이(수두 2차),
 // 없으면 백신 category다. 상태·완료와 무관하게 지남 카드에서도 같은 색이다.
-// 체크박스 색: 체크 전 테두리는 카드 보조 글자색(surface 위 textSecondary, 옅은 카드 위 textPast), 체크 후 채움은 checkboxChecked,
-// 체크 표시는 onCheckboxChecked(CONTRAST_PAIRS 등록 쌍)다.
+// 체크박스 색: 체크 전 테두리는 textSecondary다(체크 전 카드는 항상 surface다 — 옅은 카드는 체크박스가 없는 지난 카드이거나
+// 채워진 완료 카드다). 체크 후 채움은 checkboxChecked, 체크 표시는 onCheckboxChecked(CONTRAST_PAIRS 등록 쌍)다.
 export type ScheduleCardProps = {
   readonly item: ScheduleItem;
-  /** 지금 생년월일에서 이 항목을 완료 체크했는가 */
+  /** 선택된 아이가 이 항목을 완료 체크했는가. 지난 카드도 기록이 있으면 true다("완료" 배지, U-34) */
   readonly completed: boolean;
-  /** 완료 체크박스를 눌렀을 때(체크·해제 모두) */
+  /** 완료 체크박스를 눌렀을 때(체크·해제 모두). 지난 카드는 체크박스가 없어 부르지 않는다(U-34) */
   readonly onToggleCompleted: (id: ScheduleItemId) => void;
   /** 체크박스 호스트를 등록(마운트)·해제(null)한다. 토글 뒤 포커스 이동 대상으로 쓴다(U-22) */
   readonly registerCheckbox?: (
@@ -129,6 +132,7 @@ export function ScheduleCard({
   const [expanded, setExpanded] = useState(false);
   const { id, vaccination, dose, status } = item;
   const cardStatus: CardStatus = completed ? "completed" : status;
+  const hasCheckbox = canToggleCompleted(item);
   // 지난 카드와 완료 카드는 옅은 배경(surfaceMuted) + textPast다(textPast on surfaceMuted 등록 쌍)
   const muted = status === "past" || completed;
   const primaryText = muted ? tokens.textPast : tokens.text;
@@ -160,44 +164,46 @@ export function ScheduleCard({
       ]}
     >
       <View style={styles.headerRow}>
-        <Pressable
-          ref={checkboxRef}
-          testID="complete-checkbox"
-          role="checkbox"
-          aria-checked={completed}
-          aria-label={`${title}: ${t("schedule.markCompleted")}`}
-          onPress={toggleCompleted}
-          onLayout={() => onCheckboxLayout?.(id)}
-          {...checkboxKeys}
-          style={styles.checkbox}
-        >
-          <View
-            testID="complete-checkbox-box"
-            style={[
-              styles.checkboxBox,
-              completed
-                ? {
-                    backgroundColor: tokens.checkboxChecked,
-                    borderColor: tokens.checkboxChecked,
-                  }
-                : { borderColor: secondaryText },
-            ]}
+        {hasCheckbox ? (
+          <Pressable
+            ref={checkboxRef}
+            testID="complete-checkbox"
+            role="checkbox"
+            aria-checked={completed}
+            aria-label={`${title}: ${t("schedule.markCompleted")}`}
+            onPress={toggleCompleted}
+            onLayout={() => onCheckboxLayout?.(id)}
+            {...checkboxKeys}
+            style={styles.checkbox}
           >
-            {completed ? (
-              <Check
-                color={tokens.onCheckboxChecked}
-                size={16}
-                strokeWidth={3}
-              />
-            ) : null}
-          </View>
-        </Pressable>
+            <View
+              testID="complete-checkbox-box"
+              style={[
+                styles.checkboxBox,
+                completed
+                  ? {
+                      backgroundColor: tokens.checkboxChecked,
+                      borderColor: tokens.checkboxChecked,
+                    }
+                  : { borderColor: tokens.textSecondary },
+              ]}
+            >
+              {completed ? (
+                <Check
+                  color={tokens.onCheckboxChecked}
+                  size={16}
+                  strokeWidth={3}
+                />
+              ) : null}
+            </View>
+          </Pressable>
+        ) : null}
         <Pressable
           testID="card-toggle"
           role="button"
           aria-expanded={expanded}
           onPress={() => setExpanded((previous) => !previous)}
-          style={styles.header}
+          style={[styles.header, hasCheckbox ? null : styles.headerAlone]}
         >
           <View
             testID="status-dot"
@@ -317,6 +323,8 @@ const styles = StyleSheet.create({
     paddingRight: SPACING.lg,
     paddingLeft: SPACING.xs,
   },
+  // 체크박스가 없는 지난 카드(U-34): 헤더가 카드 왼쪽 끝에서 시작하므로 다른 변과 같은 여백을 둔다
+  headerAlone: { paddingLeft: SPACING.lg },
   dot: {
     width: 12,
     height: 12,

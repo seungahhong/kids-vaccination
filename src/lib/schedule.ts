@@ -1,4 +1,4 @@
-import { NO_COMPLETIONS, toggleId } from "@/lib/completion";
+import { NO_COMPLETIONS } from "@/lib/completion";
 import { addDays, addMonthsClamped, compareDay, startOfDay } from "@/lib/date";
 import type {
   Locale,
@@ -118,7 +118,15 @@ export function groupScheduleByAge(
 }
 
 /**
- * 항목이 들어갈 화면 구역(U-19·U-20). 지난 항목은 완료 체크와 무관하게 past다(지난 구역 제자리).
+ * 완료 체크박스를 두는 항목인가(U-34). 지난 항목에는 체크박스를 두지 않는다.
+ * 지나기 전에 체크해 둔 기록은 남아서, 그 카드는 체크박스 없이 "완료" 배지만 보여 준다.
+ */
+export function canToggleCompleted(item: ScheduleItem): boolean {
+  return item.status !== "past";
+}
+
+/**
+ * 항목이 들어갈 화면 구역(U-19·U-20). 지난 항목은 완료 기록과 무관하게 past다(지난 구역 제자리).
  * 곧 접종·예정 항목은 완료 체크했으면 completed, 아니면 upcoming이다.
  */
 export function sectionKindOf(
@@ -170,10 +178,11 @@ export function flattenSections(
 }
 
 /**
- * 완료 체크를 뒤집은 뒤 포커스를 둘 항목(U-22). 항목이 다른 구역으로 옮겨 가면 그 카드는 새로 마운트되어 포커스가 사라지므로,
+ * 완료 체크를 뒤집은 뒤 포커스를 둘 항목(U-22). 체크한 항목은 다른 구역으로 옮겨 가 그 카드가 새로 마운트되고 포커스가 사라지므로,
  * 토글 전 화면 목록에서 그 항목 바로 다음 항목(마지막이면 바로 앞 항목, 혼자면 그 항목 자신)을 돌려준다.
  * 할 일 목록처럼 키보드·화면 낭독기 사용자가 제자리에서 이어서 다음 카드를 체크할 수 있다.
- * 구역이 그대로면(지난 항목) undefined다 — 카드가 제자리에 남아 포커스도 그대로다. 일정에 없거나 필터에 보이지 않는 id도 undefined다
+ * 순서는 체크박스가 있는 카드만 센다(U-34): 지난 카드는 체크박스가 없어 포커스를 받을 수 없으므로 건너뛴다.
+ * 지난 항목(체크박스 없음), 일정에 없거나 필터에 보이지 않는 id는 undefined다
  */
 export function focusTargetAfterToggle(
   items: readonly ScheduleItem[],
@@ -181,15 +190,9 @@ export function focusTargetAfterToggle(
   completed: ReadonlySet<ScheduleItemId>,
   id: ScheduleItemId
 ): ScheduleItemId | undefined {
-  const item = items.find((candidate) => candidate.id === id);
-  if (item === undefined) return undefined;
-  if (
-    sectionKindOf(item, completed) ===
-    sectionKindOf(item, toggleId(completed, id))
-  ) {
-    return undefined;
-  }
-  const order = flattenSections(sectionSchedule(items, filter, completed));
+  const order = flattenSections(
+    sectionSchedule(items.filter(canToggleCompleted), filter, completed)
+  );
   const index = order.indexOf(id);
   if (index < 0) return undefined;
   return order[index + 1] ?? order[index - 1] ?? id;

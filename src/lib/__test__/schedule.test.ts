@@ -1,6 +1,7 @@
 import { addDays, addMonthsClamped, startOfDay, toIsoDate } from "@/lib/date";
 import {
   calculateScheduleDate,
+  canToggleCompleted,
   determineStatus,
   filterSchedule,
   flattenSections,
@@ -348,7 +349,8 @@ describe("AC-6.5 sectionSchedule", () => {
 });
 
 // AC-19.2·19.3·19.5 (FR-14, U-19·U-20): 완료 체크한 곧 접종·예정 항목은 완료 구역으로 옮겨 간다.
-// '전체'는 접종할 구역 → 완료 구역 → 지난 구역, '예정'은 접종할 구역 → 완료 구역이다. 지난 항목은 완료해도 지난 구역 제자리다.
+// '전체'는 접종할 구역 → 완료 구역 → 지난 구역, '예정'은 접종할 구역 → 완료 구역이다. 지난 항목은 완료 기록이 있어도 지난 구역 제자리다
+// (U-34: 지난 항목에는 체크박스가 없으므로, 그런 기록은 지나기 전에 체크한 것이다).
 // 2026-04-30 출생·기준일 2026-10-18: 생후 6개월 그룹 = hepb-3(곧 접종)·dtap-3·ipv-3·hib-3·pcv-3·rv-3·flu-1, 지난 출생 시 = bcg-1·hepb-1.
 describe("AC-19.2 sectionSchedule 완료 구역", () => {
   const completedOf = (...ids: ScheduleItemId[]) =>
@@ -414,7 +416,7 @@ describe("AC-19.2 sectionSchedule 완료 구역", () => {
     expect(order[order.length - 1]).toBe("hepb-3");
   });
 
-  it("AC-19.5 지난 항목(bcg-1)은 완료해도 지난 구역 제자리이고 완료 구역은 생기지 않으며, '지남' 필터도 그대로다", () => {
+  it("AC-19.5 완료 기록이 있는 지난 항목(bcg-1)은 지난 구역 제자리이고 완료 구역은 생기지 않으며, '지남' 필터도 그대로다", () => {
     const schedule = scheduleFor("2026-04-30");
     const completed = completedOf("bcg-1");
 
@@ -453,17 +455,39 @@ describe("AC-19.2 sectionSchedule 완료 구역", () => {
   });
 });
 
+// U-34: 지난 항목에는 완료 체크박스를 두지 않는다(곧 접종·예정만 체크할 수 있다).
+describe("U-34 canToggleCompleted", () => {
+  it("U-34 곧 접종 hepb-3·예정 hib-4는 true, 지난 bcg-1·hepb-1은 false다", () => {
+    const schedule = scheduleFor("2026-04-30");
+
+    expect(
+      ["hepb-3", "hib-4", "bcg-1", "hepb-1"].map((id) =>
+        canToggleCompleted(itemById(schedule, id))
+      )
+    ).toEqual([true, true, false, false]);
+  });
+});
+
 // U-22: 완료를 뒤집어 카드가 구역을 옮기면 토글 전 목록에서 바로 다음 카드(마지막이면 앞 카드, 혼자면 자신)로 포커스를 옮긴다.
+// U-34: 지난 카드는 체크박스가 없어 포커스를 받을 수 없으므로 순서에서 뺀다.
 describe("U-22 focusTargetAfterToggle", () => {
   const schedule = scheduleFor("2026-04-30");
   const none: ReadonlySet<ScheduleItemId> = new Set();
 
-  it("U-22 '전체'에서 hepb-3을 체크하면 바로 다음 카드 dtap-3, 접종할 구역 마지막 hpv-2를 체크하면 지난 구역 첫 카드 bcg-1이다", () => {
+  it("U-22 '전체'에서 hepb-3을 체크하면 바로 다음 카드 dtap-3, 접종할 구역 마지막 hpv-2를 체크하면 지난 구역 첫 카드 bcg-1(체크박스 없음, U-34)이 아니라 바로 앞 카드 hpv-1이다", () => {
     expect(focusTargetAfterToggle(schedule, "all", none, "hepb-3")).toBe(
       "dtap-3"
     );
     expect(focusTargetAfterToggle(schedule, "all", none, "hpv-2")).toBe(
-      "bcg-1"
+      "hpv-1"
+    );
+  });
+
+  it("U-34 '전체'에서 완료 구역 마지막 카드 hepb-3을 해제하면 뒤따르는 지난 구역이 아니라 접종할 구역 마지막 카드 hpv-2다", () => {
+    const completed = new Set<ScheduleItemId>(["hepb-3"]);
+
+    expect(focusTargetAfterToggle(schedule, "all", completed, "hepb-3")).toBe(
+      "hpv-2"
     );
   });
 
@@ -478,16 +502,25 @@ describe("U-22 focusTargetAfterToggle", () => {
     ).toBe("hepb-3");
   });
 
-  it("U-22 목록에 그 카드 하나뿐이면 그 카드 자신이다(새 구역에서 다시 마운트된 카드)", () => {
+  it("U-22 체크박스가 있는 카드가 그 카드 하나뿐이면 그 카드 자신이다(새 구역에서 다시 마운트된 카드). 지난 카드가 함께 있어도 같다(U-34)", () => {
     const only = schedule.filter((item) => item.id === "hpv-2");
+    const withPast = schedule.filter(
+      (item) => item.id === "hpv-2" || item.status === "past"
+    );
 
     expect(focusTargetAfterToggle(only, "upcoming", none, "hpv-2")).toBe(
       "hpv-2"
     );
+    expect(focusTargetAfterToggle(withPast, "all", none, "hpv-2")).toBe(
+      "hpv-2"
+    );
   });
 
-  it("U-22 구역이 그대로인 지난 카드, 필터에 보이지 않는 카드, 일정에 없는 id는 undefined다(포커스를 옮기지 않음)", () => {
+  it("U-22 체크박스가 없는 지난 카드(U-34), 필터에 보이지 않는 카드, 일정에 없는 id는 undefined다(포커스를 옮기지 않음)", () => {
     expect(focusTargetAfterToggle(schedule, "all", none, "bcg-1")).toBe(
+      undefined
+    );
+    expect(focusTargetAfterToggle(schedule, "past", none, "bcg-1")).toBe(
       undefined
     );
     expect(focusTargetAfterToggle(schedule, "past", none, "hepb-3")).toBe(
