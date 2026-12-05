@@ -21,7 +21,6 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { BabyMascot } from "@/components/common/BabyMascot";
 import { moveFocus } from "@/components/common/moveFocus";
 import { withPressFeedback } from "@/components/common/pressFeedback";
 import { AddChildForm } from "@/components/home/AddChildForm";
@@ -41,7 +40,7 @@ import { FONT_SIZE, MIN_TOUCH_TARGET, RADIUS, SPACING } from "@/theme/tokens";
 // 앱 헤더(FR-15, U-23). 모든 탭 화면(Screen) 맨 위, 스크롤 밖에 고정된다. 설정 화면과 같은 Context 함수로 테마·언어를 바꾸고,
 // 아이가 한 명 이상이면 아이 추가도 여기서 한다(FR-16 U-30. 아이가 없을 때는 홈 화면에 추가 폼이 있다).
 //   app-header(surface 배경 + 아래 border, SafeArea top 패딩은 여기서 준다)
-//   └─ 줄: 아기 마스코트(장식, aria-hidden — 2026-12-05 아기자기 UI에서 주사기 아이콘을 바꿈) + 짧은 앱 이름(common.headerName,
+//   └─ 줄: 짧은 앱 이름(common.headerName, 그림 없음 — 2026-12-05 아기 마스코트를 넣었다가 사용자 결정으로 뺐다,
 //      설치 이름과 같은 "아기접종". 긴 앱 이름은 en·ja에서 모든 폭, ko에서 320 폭에 잘렸다 — 2026-12-05 모바일 검증 L-1).
 //      heading 아님 — 화면 제목 h1은 각 화면이 둔다
 //          · header-add-child-button(아이가 있을 때만): role="button", aria-expanded, 이름 home.addChild("아이 추가"). 아이콘 사람+
@@ -62,7 +61,7 @@ import { FONT_SIZE, MIN_TOUCH_TARGET, RADIUS, SPACING } from "@/theme/tokens";
 // 항목을 누르거나(언어) 메뉴 밖을 누르면 닫고 포커스를 연 버튼으로 돌려준다. 버튼은 다시 마운트되지 않으므로 커밋 직후에 옮긴다.
 // 언어 메뉴의 방향키·Space는 고르기만 하고 닫지 않는다. 웹 스위치 Space는 useToggleKeys가 맡는다(RNW Pressable은 Space를 button에서만
 // 처리). 터치 영역은 모두 44×44 이상이다.
-// 색: 앱 이름 text on surface, 아이콘은 textSecondary(펼친 메뉴 버튼은 onPrimarySoft on primarySoft), 주사기는 tabActive,
+// 색: 앱 이름 text on surface, 아이콘은 textSecondary(펼친 메뉴 버튼은 onPrimarySoft on primarySoft),
 // 메뉴 그림자는 shadow 토큰(웹은 RNW가 box-shadow로, Android는 elevation)이다.
 // 웹 키보드(리뷰 R4): 헤더는 banner 랜드마크다. 메뉴가 열려 있으면 헤더 줄이나 메뉴 안에서 Escape로 닫고 연 버튼으로 포커스를 돌려준다(R4-01).
 // 포커스가 메뉴 층 밖으로 나가면(메뉴 뒤 Tab, Shift+Tab) 메뉴를 닫는다. 메뉴는 본문을 가리므로 열어 둔 채 본문으로 포커스가 가면
@@ -230,7 +229,6 @@ export function AppHeader(): ReactElement {
       >
         <View style={styles.row}>
           <View style={styles.brand}>
-            <BabyMascot testID="header-mascot" size={28} />
             <Text
               testID="header-app-name"
               numberOfLines={1}

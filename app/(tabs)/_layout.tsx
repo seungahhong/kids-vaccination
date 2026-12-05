@@ -43,6 +43,10 @@ export default function TabsLayout(): ReactElement {
         headerShown: false,
         tabBarActiveTintColor: tokens.tabActive,
         tabBarInactiveTintColor: tokens.tabInactive,
+        // 선택된 탭에도 배경을 칠하지 않는다(사용자 결정). 탭 바 구현의 기본값도 투명이지만 material 변형·사이드바처럼
+        // 기본값이 색을 칠하는 경우가 있어 명시해 둔다
+        tabBarActiveBackgroundColor: "transparent",
+        tabBarInactiveBackgroundColor: "transparent",
         tabBarStyle: {
           height: TAB_BAR_HEIGHT + insets.bottom,
           backgroundColor: tokens.surface,
