@@ -127,17 +127,46 @@ public/index.html         웹 HTML 템플릿(SEO 메타·JSON-LD)
 
 인플루엔자 지원 연령이나 HPV 남아 지원 대상처럼 해마다 바뀌는 항목이 있으므로, 질병관리청 지침이 새로 나오면 데이터를 다시 확인합니다.
 
-## 현재 상태 (2026-11-14)
+## 현재 상태 (2026-12-05)
 
 - 접종 완료 체크(FR-14)와 앱 헤더의 테마·언어 바꾸기(FR-15)를 더했고, 테마에서 "시스템"을 없앴습니다.
 - 여러 아이(최대 10명, FR-16)를 더했습니다. 예전에 저장한 생년월일·완료 기록은 처음 열 때 아이 1명으로 옮겨집니다.
-- `npm run verify` 통과. jest 621건을 서울·뉴욕 두 시간대에서 실행했고, `src/lib` 커버리지는 100%입니다.
-- E2E(Playwright 111건)의 인수조건 67건은 모두 통과했습니다. 수동 확인 3건 중 Android 부분은 에뮬레이터에서 확인했습니다(헤더 추가 전).
-- 접종 완료 체크와 헤더는 웹 E2E와 jest로만 확인했습니다. 실기기에서 다음을 아직 확인하지 않았습니다.
+- 2026-12-05: 파스텔 테마·글자 크기 상향·앱 아이콘 교체를 했고, 접종 알림(기기 로컬 알림)을 더했습니다.
+- `npm run verify` 통과. jest 741건을 서울·뉴욕 두 시간대에서 실행했고, `src/lib` 커버리지는 100%입니다.
+- E2E(Playwright 148건)가 모두 통과했습니다. 수동 확인 3건 중 Android 부분은 에뮬레이터에서 확인했습니다(헤더 추가 전).
+- 웹 E2E와 jest로만 확인하고 실기기에서 아직 확인하지 않은 것:
+  - 접종 알림이 실제로 오는지(권한 요청 창, 오전 9시 알림, 같은 날 묶음, 체크하면 취소)
   - 화면 낭독기(TalkBack·VoiceOver)로 체크하거나 언어를 고른 뒤 포커스가 옮겨 가는지
   - 헤더가 노치·상태 표시줄 영역을 피해 놓이는지
-- 남은 일:
-  - iOS 실기기 확인(네이티브 날짜 피커, 다크 모드 시각 확인, VoiceOver)
-  - App Store 제출: `eas.json`(production 프로필, 빌드 번호는 EAS 원격 관리)이 준비되어 있습니다. 스토어 스크린샷은 저장소에 두지 않고(`store/`는 gitignore 대상) App Store Connect에 직접 올립니다. Apple 개발자 계정 가입 후 `eas build -p ios --profile production` → `eas submit -p ios`로 올립니다
-  - `npm audit`의 high 경고: Expo·Metro·Jest 도구 체인의 간접 의존성에서 나옵니다. 고치려면 SDK를 다운그레이드해야 해서 보류 중입니다
+- `npm audit`의 high 경고: Expo·Metro·Jest 도구 체인의 간접 의존성에서 나옵니다. 고치려면 SDK를 다운그레이드해야 해서 보류 중입니다.
 - 알려진 제한: 생년월일은 (올해 − 9)년 1월 1일 이후만 입력할 수 있습니다. 그보다 일찍 태어난 아이(2026년 기준 2016년 12월 31일 이전 출생)의 일정은 볼 수 없습니다.
+
+## App Store 출시 할 일
+
+TestFlight에 올라간 빌드와 App Store에 나가는 빌드는 같은 파일입니다. 스토어 정보를 채우고 App Store Connect에서 심사에 제출하면 출시됩니다.
+
+준비된 것:
+
+- [x] 빌드 설정: `eas.json` production 프로필(빌드 번호는 EAS 원격 관리), `usesNonExemptEncryption: false`(암호화 신고 자동 처리)
+- [x] 스토어 정보: `store.config.json`(EAS Metadata)에 한국어·영어 제목·부제·설명·키워드·홍보 문구, 카테고리(의료 · 건강 및 피트니스), 연령 등급 설문, 저작권
+- [x] 지원·개인정보처리방침 페이지: `docs/`(GitHub Pages)
+  - 지원: <https://seungahhong.github.io/kids-vaccination/>
+  - 개인정보처리방침: <https://seungahhong.github.io/kids-vaccination/privacy.html>
+- [x] 스크린샷: `store/screenshots/shoot.mjs`로 iPhone 6.9″(1320×2868)·iPad 13″(2064×2752) 각 4장. `store/`는 gitignore 대상이라 저장소에 없고, 8081 Expo 웹 서버를 띄운 뒤 `node store/screenshots/shoot.mjs`로 다시 만듭니다
+
+출시할 때 할 일:
+
+1. 최종 빌드와 업로드
+   ```
+   eas build -p ios --profile production
+   eas submit -p ios --latest
+   ```
+2. 스토어 정보 올리기: `eas metadata:push`(설명·URL·카테고리·연령 등급·스크린샷). 먼저 `eas metadata:lint`로 형식을 검사합니다
+3. App Store Connect에서 직접 할 일
+   - [ ] 앱 정보 → 기본 언어를 한국어로 지정
+   - [ ] 앱 개인정보 보호 → "데이터를 수집하지 않음"
+   - [ ] 가격 및 사용 가능 여부 → 무료, 출시 국가(EU 포함이면 DSA 판매자 신고)
+   - [ ] 버전 1.0 → 빌드 선택, 스크린샷·설명이 올라왔는지 확인
+   - [ ] 앱 심사 정보 → 연락처(이름·이메일·전화)와 메모. 메모 예: "로그인 없음. 홈에서 생년월일을 입력하면 일정이 보입니다. 접종 알림은 기기 로컬 알림이며 설정 탭에서 끌 수 있습니다. 일정 출처: 질병관리청 2026년 국가예방접종 지침, 대한소아청소년과학회 권장 일정"
+   - [ ] 심사에 제출. 보통 1~2일 걸리고, `store.config.json`이 `automaticRelease: true`라 승인되면 바로 출시됩니다
+4. 출시 전 실기기 확인: 위 "실기기에서 아직 확인하지 않은 것"

@@ -2,12 +2,79 @@
   "configVersion": 0,
   "apple": {
     "version": "1.0",
+    "copyright": "2026 seungahhong",
+    "categories": ["MEDICAL", "HEALTH_AND_FITNESS"],
     "release": {
       "automaticRelease": true
     },
     "info": {
+      "ko": {
+        "title": "아기접종",
+        "subtitle": "우리 아이 예방접종 일정과 알림",
+        "promoText": "생년월일만 입력하면 접종 일정을 계산하고, 시작일·종료일 한 달 전에 알려 드려요.",
+        "description": "아이의 생년월일만 입력하면 한국 국가예방접종 일정과 권장 접종 일정을 한눈에 보여 주는 앱입니다.\n\n■ 접종 일정 한눈에 보기\n- 월령별로 정리한 접종 일정과 날짜(시작일 ~ 종료일)\n- 곧 접종 · 예정 · 지남 상태를 색·아이콘·글자로 표시\n- 필수/선택 접종 구분, 예방하는 질병·상세 정보·부작용·참고사항\n\n■ 접종 완료 체크\n- 맞힌 접종을 체크해 두면 \"접종 완료\"로 따로 모아 보여 줍니다\n\n■ 접종 알림\n- 접종 시작일과 종료일 한 달 전 오전 9시에 알려 드립니다\n- 완료 체크한 접종과 지난 접종은 알리지 않고, 같은 날 알림은 하나로 묶습니다\n\n■ 여러 아이\n- 아이를 최대 10명까지 저장하고 아이별로 일정과 완료 기록을 따로 관리합니다\n\n■ 안심하고 쓰는 앱\n- 회원가입·로그인·광고가 없습니다\n- 입력한 정보는 기기에만 저장되고 서버로 보내지 않습니다\n- 라이트·다크 테마, 한국어·English·日本語·中文 지원\n\n출처: 질병관리청 「2026년 국가예방접종 지침」, 대한소아청소년과학회 권장 일정\n이 앱의 정보는 참고용이며, 정확한 내용은 소아과 의사와 상담하세요.",
+        "keywords": [
+          "예방접종",
+          "접종일정",
+          "아기",
+          "신생아",
+          "영유아",
+          "육아",
+          "소아과",
+          "백신",
+          "국가예방접종",
+          "접종알림"
+        ],
+        "supportUrl": "https://seungahhong.github.io/kids-vaccination/",
+        "privacyPolicyUrl": "https://seungahhong.github.io/kids-vaccination/privacy.html",
+        "screenshots": {
+          "APP_IPHONE_67": [
+            "./store/screenshots/ios/iphone-6.9/01-schedule.png",
+            "./store/screenshots/ios/iphone-6.9/02-home.png",
+            "./store/screenshots/ios/iphone-6.9/03-schedule-dark.png",
+            "./store/screenshots/ios/iphone-6.9/04-settings.png"
+          ],
+          "APP_IPAD_PRO_3GEN_129": [
+            "./store/screenshots/ios/ipad-13/01-schedule.png",
+            "./store/screenshots/ios/ipad-13/02-home.png",
+            "./store/screenshots/ios/ipad-13/03-schedule-dark.png",
+            "./store/screenshots/ios/ipad-13/04-settings.png"
+          ]
+        }
+      },
       "en-US": {
-        "title": "아기접종"
+        "title": "아기접종",
+        "subtitle": "Baby vaccine schedule (Korea)",
+        "promoText": "Enter a birthdate to get the Korean vaccination schedule and reminders a month ahead.",
+        "description": "Enter your child's birthdate to see the Korean national immunization schedule and recommended vaccinations at a glance.\n\n- Schedule by age with dates (start ~ end)\n- Status badges for coming soon, upcoming and past, shown with color, icon and text\n- Required and optional vaccines, with the disease prevented, details, side effects and notes\n- Mark vaccinations as done to keep them in a separate \"Completed\" section\n- Reminders at 9 AM one month before each start and end date; checked and past vaccinations are skipped, and same-day reminders are bundled into one\n- Up to 10 children, each with their own schedule and records\n- No sign-up, login or ads. Everything stays on your device and is never sent to a server\n- Light and dark themes; Korean, English, Japanese and Chinese\n\nSources: KDCA 2026 National Immunization Program guidelines and Korean Pediatric Society recommendations.\nThis information is for reference only. Please consult a pediatrician for accurate medical advice.",
+        "keywords": [
+          "vaccine",
+          "vaccination",
+          "baby",
+          "immunization",
+          "schedule",
+          "korea",
+          "pediatric",
+          "newborn",
+          "reminder",
+          "parenting"
+        ],
+        "supportUrl": "https://seungahhong.github.io/kids-vaccination/",
+        "privacyPolicyUrl": "https://seungahhong.github.io/kids-vaccination/privacy.html",
+        "screenshots": {
+          "APP_IPHONE_67": [
+            "./store/screenshots/ios/iphone-6.9/01-schedule.png",
+            "./store/screenshots/ios/iphone-6.9/02-home.png",
+            "./store/screenshots/ios/iphone-6.9/03-schedule-dark.png",
+            "./store/screenshots/ios/iphone-6.9/04-settings.png"
+          ],
+          "APP_IPAD_PRO_3GEN_129": [
+            "./store/screenshots/ios/ipad-13/01-schedule.png",
+            "./store/screenshots/ios/ipad-13/02-home.png",
+            "./store/screenshots/ios/ipad-13/03-schedule-dark.png",
+            "./store/screenshots/ios/ipad-13/04-settings.png"
+          ]
+        }
       }
     },
     "advisory": {
@@ -21,7 +88,7 @@
       "koreaAgeRatingOverride": "NONE",
       "lootBox": false,
       "matureOrSuggestiveThemes": "NONE",
-      "medicalOrTreatmentInformation": "NONE",
+      "medicalOrTreatmentInformation": "INFREQUENT_OR_MILD",
       "profanityOrCrudeHumor": "NONE",
       "sexualContentGraphicAndNudity": "NONE",
       "sexualContentOrNudity": "NONE",
@@ -34,7 +101,7 @@
       "ageRatingOverrideV2": "NONE",
       "developerAgeRatingInfoUrl": null,
       "gunsOrOtherWeapons": "NONE",
-      "healthOrWellnessTopics": false,
+      "healthOrWellnessTopics": true,
       "messagingAndChat": false,
       "parentalControls": false,
       "userGeneratedContent": false
