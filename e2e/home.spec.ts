@@ -201,6 +201,41 @@ test("AC-3.1 저장값 '2024-01-31'로 홈에 진입하면 저장된 아이 바�
   expect(await readStorage(page, CHILDREN_KEY)).not.toBeNull();
 });
 
+// U-37(2026-11-29 모바일 가독성 리서치): 아이가 저장된 홈에서는 입력 안내 부제와 줄마다 되풀이되던 "일정 바로 보기" 글자를 뺀다.
+// 보조 테스트라 제목이 AC ID로 시작하지 않는다(AC 집계 제외).
+test("U-37 저장값 '2024-01-31'로 홈에 진입하면 부제(home-subtitle)와 보이는 '일정 바로 보기' 글자가 없고, 화살표의 대체 텍스트(role img)로 바로가기 접근 이름은 '2024-01-31 일정 바로 보기' 그대로다", async ({
+  page,
+  seed,
+  screenOf,
+}) => {
+  await seed({ [BIRTHDATE_KEY]: "2024-01-31" });
+  await page.goto("/");
+  const home = screenOf("home");
+  await expect(home.getByTestId("home-children")).toBeVisible();
+
+  await expect(home.getByTestId("home-subtitle")).toHaveCount(0);
+  await expect(home.getByText("일정 바로 보기")).toHaveCount(0);
+  const shortcut = home.getByTestId("child-shortcut");
+  await expect(shortcut).toHaveText("2024-01-31");
+  await expect(shortcut).toHaveAccessibleName("2024-01-31 일정 바로 보기");
+  const action = shortcut.getByTestId("child-shortcut-action");
+  await expect(action).toHaveAttribute("role", "img");
+  await expect(action).toHaveAttribute("aria-label", "일정 바로 보기");
+});
+
+test("U-37 저장값 없이 홈에 진입하면 부제(home-subtitle)가 생년월일 입력 안내 문장이다", async ({
+  page,
+  screenOf,
+}) => {
+  await page.goto("/");
+  const home = screenOf("home");
+  await expect(home.getByTestId("birthdate-submit")).toBeVisible();
+
+  await expect(home.getByTestId("home-subtitle")).toContainText(
+    "맞춤 예방접종 일정을 확인할 수 있어요"
+  );
+});
+
 test("AC-3.2 저장값 없이 홈에 진입하면 저장된 아이 목록(home-children·child-shortcut)과 '저장된 아이' 텍스트가 0개이고 아이 추가 폼(생년월일 → 이름)이 있으며 헤더에 '아이 추가' 버튼은 없다", async ({
   page,
   screenOf,

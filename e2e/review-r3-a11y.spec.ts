@@ -10,7 +10,7 @@ import { collectErrors, DARK_BG, expect, LIGHT_BG, test } from "./fixtures";
 const BIRTHDATE_KEY = "vaccination-app-birthdate";
 const CARD_SELECTOR = '[data-testid^="schedule-card-"]';
 /** 상호작용 요소 최소 터치 영역(px, MIN_TOUCH_TARGET). 0건 패널도 이만큼의 보이는 상자를 가진다 */
-const MIN_BOX = 44;
+const MIN_BOX = 48;
 /** 포커스 링은 요소 상자 바깥에 그려지므로 그만큼 넓혀 찍는다(필터 탭과는 24px 떨어져 있어 탭의 링은 들어오지 않는다) */
 const RING_MARGIN = 8;
 
@@ -38,7 +38,7 @@ async function shotAround(page: Page, locator: Locator): Promise<Buffer> {
   });
 }
 
-test("R3-01 결과 0건 필터(생년월일 2026-10-18 + '지남')에서 Tab으로 빈 목록 패널(tabpanel)에 포커스하면 패널은 높이 44px 이상의 보이는 상자이고, 라이트·다크 모두 포커스 표시가 실제로 그려진다(포커스 전후 outline과 패널 영역 스크린숏이 다르다)", async ({
+test("R3-01 결과 0건 필터(생년월일 2026-10-18 + '지남')에서 Tab으로 빈 목록 패널(tabpanel)에 포커스하면 패널은 높이 48px 이상의 보이는 상자이고, 라이트·다크 모두 포커스 표시가 실제로 그려진다(포커스 전후 outline과 패널 영역 스크린숏이 다르다)", async ({
   page,
   seed,
   screenOf,

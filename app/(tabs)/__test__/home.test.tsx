@@ -234,6 +234,40 @@ describe("AC-1.5 [unit] 아이가 있으면 홈에 추가 폼이 없다", () => 
   });
 });
 
+// U-37(2026-11-29 모바일 가독성 리서치): 아이가 저장된 홈에서는 입력 안내 부제와 줄마다 되풀이되던 "일정 바로 보기" 글자를 뺀다.
+describe("U-37 [unit] 홈 글자 정리", () => {
+  it("U-37 [unit] 저장된 아이(2024-01-31)가 있으면 부제(home-subtitle)와 보이는 '일정 바로 보기' 글자가 없고 제목은 그대로이며, 화살표의 대체 텍스트(child-shortcut-action, role img)로 바로가기 접근 이름에 '일정 바로 보기'가 남는다", async () => {
+    await seedStorage({ [STORAGE_KEYS.birthdate]: "2024-01-31" });
+    await renderHome();
+    const home = within(screen.getByTestId("screen-home"));
+
+    expect(home.getByTestId("home-children")).toBeOnTheScreen();
+    expect(home.queryByTestId("home-subtitle")).toBeNull();
+    expect(home.queryByText(/맞춤 예방접종 일정/)).toBeNull();
+    expect(home.queryByText("일정 바로 보기")).toBeNull();
+    expect(
+      home.getByRole("heading", { name: /아기 예방접종\s*일정 관리/ })
+    ).toBeOnTheScreen();
+    const shortcut = home.getByTestId("child-shortcut");
+    expect(
+      home.getByRole("button", { name: "2024-01-31 일정 바로 보기" })
+    ).toBe(shortcut);
+    // 버튼에 aria-label을 직접 달지 않고(웹 axe label-content-name-mismatch) 화살표가 동작 이름을 갖는다
+    expect(shortcut).not.toHaveProp("aria-label");
+    const action = within(shortcut).getByTestId("child-shortcut-action");
+    expect(action).toHaveProp("role", "img");
+    expect(action).toHaveProp("aria-label", "일정 바로 보기");
+  });
+
+  it("U-37 [unit] 저장값 없이 홈에 진입하면 부제(home-subtitle)가 입력 안내 문장이다", async () => {
+    await renderHome();
+
+    expect(screen.getByTestId("home-subtitle")).toHaveTextContent(
+      /아기의 생년월일을 입력하면\s*맞춤 예방접종 일정을 확인할 수 있어요/
+    );
+  });
+});
+
 describe("U-30 [unit] 추가 폼의 칸 순서", () => {
   it("U-30 [unit] 아이가 없으면 홈 추가 폼이 생년월일(필수) → 이름(선택) 순이고 헤더에는 '아이 추가' 버튼이 없다", async () => {
     await renderHome();

@@ -6,6 +6,9 @@
     "settings": "設定",
     "disclaimer": "この情報は参考用です。正確な内容は小児科医にご相談ください。",
     "dataSource": "出典：韓国疾病管理庁「2026年国家予防接種指針」、大韓小児青少年科学会の推奨日程 ・ 最終更新：{date}",
+    "sourcesLabel": "出典：",
+    "sourceKdca": "韓国疾病管理庁",
+    "sourceKps": "大韓小児青少年科学会",
     "loading": "読み込み中"
   },
   "home": {

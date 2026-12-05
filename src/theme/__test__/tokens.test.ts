@@ -82,10 +82,10 @@ describe("G-6 (a) CONTRAST_PAIRS 토큰 대비 ≥ 4.5:1 (두 테마)", () => {
   );
 });
 
-// G-6 (d)·§4.5 크기 상수: 상호작용 요소 최소 44×44(PRD §7.2 G-6 (d)), 간격·모서리·글자 크기 스케일
+// G-6 (d)·§4.5 크기 상수: 상호작용 요소 최소 터치 영역(PRD §7.2 G-6 (d)의 44를 Android 권장 48로 올림, 2026-11-29), 간격·모서리·글자 크기 스케일
 describe("G-6 (d) 크기 상수", () => {
-  it("G-6 MIN_TOUCH_TARGET은 44다", () => {
-    expect(MIN_TOUCH_TARGET).toBe(44);
+  it("G-6 MIN_TOUCH_TARGET은 48이다(Android 48dp. iOS 44pt·G-6 (d) 44 이상)", () => {
+    expect(MIN_TOUCH_TARGET).toBe(48);
   });
 
   it("G-5 SPACING·RADIUS·FONT_SIZE는 양의 정수이고 오름차순 스케일이다", () => {
@@ -165,12 +165,25 @@ describe("G-6 (a) WCAG 대비 계산(src/theme/contrast.ts)", () => {
   });
 });
 
-// G-7 (NFR-06): light/dark 토큰 키 집합이 같고, primary 계열 #14b8a6, accent 계열 #f97316, stone 배경 #fafaf9/#1c1917가 포함된다.
+// G-7 (NFR-06): light/dark 토큰 키 집합이 같고, primary(teal) 계열과 accent(orange) 계열, stone 배경 #fafaf9/#1c1917가 포함된다.
 // 값은 설계서 §4.5 토큰 표(PRD §3.4 요약)를 그대로 따른다 — E2E의 rgb 기대값(AC-11.x, AC-15.2)이 이 값에서 나온다.
+// U-35(2026-11-29)에서 상태 점을 없애며 그 색 토큰 4개(statusUpcoming·statusSoon·statusPast·statusCompleted)를 지웠다.
+// 원본의 teal·orange 톤은 상태 배지(badgeUpcoming*·badgeSoon*)가 이어 간다.
 describe("G-7 테마 토큰 키 동일성", () => {
-  it("G-7 THEME_TOKEN_KEYS는 설계서 §4.5의 28개 키 + 분류 배지 4개(U-15) + 완료 표시 5개(U-22: 상태 점·배지 2·체크박스 2) + 헤더 메뉴 그림자 1개(U-25) = 38개이고 중복이 없다", () => {
-    expect(THEME_TOKEN_KEYS).toHaveLength(38);
-    expect(new Set(THEME_TOKEN_KEYS).size).toBe(38);
+  it("G-7 THEME_TOKEN_KEYS는 설계서 §4.5의 28개 키 + 분류 배지 4개(U-15) + 완료 표시 4개(U-22: 배지 2·체크박스 2) + 헤더 메뉴 그림자 1개(U-25) − 상태 점 3개(U-35) + 링크 1개(U-38) = 35개이고 중복이 없다", () => {
+    expect(THEME_TOKEN_KEYS).toHaveLength(35);
+    expect(new Set(THEME_TOKEN_KEYS).size).toBe(35);
+  });
+
+  it("U-38 link는 surface 위 등록 쌍이고 두 테마에서 primary(teal) 계열이다", () => {
+    expect(CONTRAST_PAIRS).toContainEqual(["link", "surface"]);
+    expect([lightTokens.link, darkTokens.link]).toEqual(["#0f766e", "#2dd4bf"]);
+  });
+
+  it("U-35 상태 점 색 토큰(status*)은 없다", () => {
+    expect(THEME_TOKEN_KEYS.filter((key) => key.startsWith("status"))).toEqual(
+      []
+    );
   });
 
   it("G-7 lightTokens와 darkTokens의 키 집합은 THEME_TOKEN_KEYS와 같다", () => {
@@ -186,11 +199,23 @@ describe("G-7 테마 토큰 키 동일성", () => {
     }
   });
 
-  it("G-7 primary 계열 #14b8a6(statusUpcoming)과 accent 계열 #f97316(statusSoon)이 두 테마에 있다", () => {
-    expect(lightTokens.statusUpcoming).toBe("#14b8a6");
-    expect(darkTokens.statusUpcoming).toBe("#14b8a6");
-    expect(lightTokens.statusSoon).toBe("#f97316");
-    expect(darkTokens.statusSoon).toBe("#f97316");
+  it("G-7 primary(teal) 계열은 예정 배지, accent(orange) 계열은 곧 접종 배지가 두 테마에서 쓴다", () => {
+    expect([
+      lightTokens.badgeUpcomingText,
+      lightTokens.badgeUpcomingBackground,
+    ]).toEqual(["#0f766e", "#f0fdfa"]);
+    expect([
+      darkTokens.badgeUpcomingText,
+      darkTokens.badgeUpcomingBackground,
+    ]).toEqual(["#99f6e4", "#134e4a"]);
+    expect([
+      lightTokens.badgeSoonText,
+      lightTokens.badgeSoonBackground,
+    ]).toEqual(["#c2410c", "#fff7ed"]);
+    expect([darkTokens.badgeSoonText, darkTokens.badgeSoonBackground]).toEqual([
+      "#fed7aa",
+      "#7c2d12",
+    ]);
   });
 
   it("G-7 stone 계열 배경은 light #fafaf9 / dark #1c1917이고 THEMES가 scheme별 토큰 객체를 가리킨다(AC-11.1·11.2 rgb 기대값)", () => {
@@ -200,7 +225,7 @@ describe("G-7 테마 토큰 키 동일성", () => {
     expect(THEMES.dark).toBe(darkTokens);
   });
 
-  it("G-7 PRD §3.4 요약 값과 일치: 카드·지남 카드·본문·보조·지남 텍스트·CTA·탭·상태 점·위험", () => {
+  it("G-7 PRD §3.4 요약 값과 일치: 카드·지남 카드·본문·보조·지남 텍스트·CTA·탭·위험", () => {
     expect([lightTokens.surface, darkTokens.surface]).toEqual([
       "#ffffff",
       "#292524",
@@ -234,10 +259,6 @@ describe("G-7 테마 토큰 키 동일성", () => {
     expect([lightTokens.tabInactive, darkTokens.tabInactive]).toEqual([
       "#78716c",
       "#a8a29e",
-    ]);
-    expect([lightTokens.statusPast, darkTokens.statusPast]).toEqual([
-      "#d6d3d1",
-      "#57534e",
     ]);
     expect([lightTokens.danger, darkTokens.danger]).toEqual([
       "#dc2626",

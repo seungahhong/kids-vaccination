@@ -19,6 +19,7 @@ import {
 // 일정 카드 컴포넌트 수준 거울 테스트(FR-06 US-8·US-9, [unit] — 공식 판정은 e2e/schedule.spec.ts, PRD §2.3.0).
 // 항목은 실제 접종 데이터로 만든다: 생년월일 2026-04-30, 기준 시각 FIXED_NOW(2026-10-18 15:00) → bcg-1 지남, hepb-3 곧 접종, hib-4 예정.
 // 카드 구조(U-02): 컨테이너 schedule-card-{id}(role 없음) > 헤더 토글 card-toggle(role=button, expanded) + 펼침 시 형제 card-details.
+// 접힌 카드는 이름+회차·배지·날짜 2줄이다(U-35): 상태 점은 없고 상태 배지가 아이콘을 갖고, 질병은 펼친 상세의 첫 줄(card-disease)이다.
 
 const ITEMS = generateSchedule(new Date(2026, 3, 30), VACCINATIONS, FIXED_NOW);
 
@@ -55,16 +56,17 @@ function expectCardTexts(id: string, texts: readonly string[]): void {
   }
 }
 
-describe("AC-8.1 [unit] 카드 이름+회차·배지·질병·날짜", () => {
-  it("AC-8.1 [unit] 생년월일 2026-04-30이면 bcg-1은 'BCG(피내용) 1차'·'지남'·'결핵'·'2026년 4월 30일 ~ 2026년 5월 30일'(4주 이내), hib-4는 'Hib(뇌수막염) 4차'·'예정'·'2027년 4월 30일 ~ 2027년 7월 30일', hepb-3은 'B형간염 3차'·'곧 접종'·'2026년 10월 30일'을 포함한다", async () => {
+describe("AC-8.1 [unit] 카드 이름+회차·배지·날짜", () => {
+  it("AC-8.1 [unit] 생년월일 2026-04-30이면 bcg-1은 'BCG(피내용) 1차'·'지남'·'2026년 4월 30일 ~ 2026년 5월 30일'(4주 이내), hib-4는 'Hib(뇌수막염) 4차'·'예정'·'2027년 4월 30일 ~ 2027년 7월 30일', hepb-3은 'B형간염 3차'·'곧 접종'·'2026년 10월 30일'을 포함하고, 접힌 bcg-1에 질병 '결핵'은 없다(U-35)", async () => {
     await renderCards(["bcg-1", "hib-4", "hepb-3"]);
 
     expectCardTexts("bcg-1", [
       "BCG(피내용) 1차",
       "지남",
-      "결핵",
       "2026년 4월 30일 ~ 2026년 5월 30일",
     ]);
+    expect(cardScope("bcg-1").queryByText("결핵")).toBeNull();
+    expect(cardScope("bcg-1").queryByTestId("card-disease")).toBeNull();
     expectCardTexts("hib-4", [
       "Hib(뇌수막염) 4차",
       "예정",
@@ -74,21 +76,45 @@ describe("AC-8.1 [unit] 카드 이름+회차·배지·질병·날짜", () => {
   });
 });
 
-// 상태 점 색은 원본 그대로다(비텍스트, P-08): 곧 접종 #f97316 = rgb(249, 115, 22), 예정 #14b8a6 = rgb(20, 184, 166),
-// 지남(라이트) #d6d3d1 = rgb(214, 211, 209). jest useColorScheme mock은 light다.
-describe("AC-8.2 [unit] 상태 점 색(라이트)", () => {
-  it("AC-8.2 [unit] 라이트 테마에서 status-dot 배경색이 hepb-3(곧 접종) #f97316, hib-4(예정) #14b8a6, bcg-1(지남) #d6d3d1이다", async () => {
+// U-35: 상태는 카드마다 status-badge 하나가 색 + 아이콘(status-icon) + 글자로 알린다(색 점 status-dot은 없다).
+// 아이콘 색은 배지 글자색이라 CONTRAST_PAIRS 등록 쌍(badge*Text on badge*Background) 그대로다.
+describe("AC-8.2 [unit] 상태 배지 색·아이콘(라이트)", () => {
+  it("AC-8.2 [unit] 라이트 테마에서 status-badge 배경·글자·아이콘 색이 hepb-3(곧 접종) badgeSoon*, hib-4(예정) badgeUpcoming*, bcg-1(지남) badgePast*이고 아이콘은 배지 안에 1개씩이며 status-dot은 없다", async () => {
     await renderCards(["bcg-1", "hib-4", "hepb-3"]);
 
-    expect(cardScope("hepb-3").getByTestId("status-dot")).toHaveStyle({
-      backgroundColor: "#f97316",
-    });
-    expect(cardScope("hib-4").getByTestId("status-dot")).toHaveStyle({
-      backgroundColor: "#14b8a6",
-    });
-    expect(cardScope("bcg-1").getByTestId("status-dot")).toHaveStyle({
-      backgroundColor: "#d6d3d1",
-    });
+    for (const [id, label, background, text] of [
+      [
+        "hepb-3",
+        "곧 접종",
+        lightTokens.badgeSoonBackground,
+        lightTokens.badgeSoonText,
+      ],
+      [
+        "hib-4",
+        "예정",
+        lightTokens.badgeUpcomingBackground,
+        lightTokens.badgeUpcomingText,
+      ],
+      [
+        "bcg-1",
+        "지남",
+        lightTokens.badgePastBackground,
+        lightTokens.badgePastText,
+      ],
+    ] as const) {
+      const card = cardScope(id);
+      const badge = card.getByTestId("status-badge");
+      expect(badge).toHaveStyle({ backgroundColor: background });
+      expect(within(badge).getByText(label)).toHaveStyle({ color: text });
+      // 아이콘은 장식이라 접근성 트리에서 숨는다(aria-hidden). 색은 svg stroke로 간다
+      const icons = within(badge).getAllByTestId("status-icon", {
+        includeHiddenElements: true,
+      });
+      expect(icons).toHaveLength(1);
+      expect(icons[0]).toHaveProp("stroke", text);
+      expect(icons[0]).toHaveProp("aria-hidden", "true");
+      expect(card.queryByTestId("status-dot")).toBeNull();
+    }
   });
 });
 
@@ -117,13 +143,13 @@ describe("AC-8.3 [unit] 영어 카드 텍스트", () => {
 
 const DETAIL_HEADINGS_KO = ["상세 정보", "부작용", "참고사항"] as const;
 
-// U-02: 헤더만 토글 버튼이고 상세는 토글 버튼 밖 형제 영역이다. 토글의 접근 이름은 헤더 텍스트(이름+회차·배지·질병·날짜)다(G-6 (c)).
+// U-02: 헤더만 토글 버튼이고 상세는 토글 버튼 밖 형제 영역이다. 토글의 접근 이름은 헤더 텍스트(이름+회차·배지·날짜)다(G-6 (c)).
 describe("AC-9.1 [unit] 카드 펼치기", () => {
-  it("AC-9.1 [unit] 접힌 bcg-1의 토글 버튼(expanded=false, 상세 정보 0개)을 누르면 expanded=true가 되고 상세 정보·부작용·참고사항 heading 각 1개와 본문이 토글 버튼 밖 card-details에 표시되며 'AI에게 더 물어보기'는 0개다", async () => {
+  it("AC-9.1 [unit] 접힌 bcg-1의 토글 버튼(expanded=false, 상세 정보 0개)을 누르면 expanded=true가 되고 질병 '결핵'(card-disease)과 상세 정보·부작용·참고사항 heading 각 1개와 본문이 토글 버튼 밖 card-details에 표시되며 'AI에게 더 물어보기'는 0개다", async () => {
     await renderCards(["bcg-1"]);
     const card = cardScope("bcg-1");
     const toggle = card.getByRole("button", {
-      name: /^BCG\(피내용\) 1차 지남 필수 결핵 2026년 4월 30일 ~ 2026년 5월 30일$/,
+      name: /^BCG\(피내용\) 1차 지남 필수 2026년 4월 30일 ~ 2026년 5월 30일$/,
       expanded: false,
     });
     expect(toggle).toBe(card.getByTestId("card-toggle"));
@@ -151,6 +177,13 @@ describe("AC-9.1 [unit] 카드 펼치기", () => {
       within(card.getByTestId("card-toggle")).queryByTestId("card-details")
     ).toBeNull();
     expect(within(details).getByText("상세 정보")).toBeOnTheScreen();
+    // U-35: 질병은 상세의 첫 줄이고 토글 버튼 안에는 없다
+    expect(within(details).getByTestId("card-disease")).toHaveTextContent(
+      "결핵"
+    );
+    expect(
+      within(card.getByTestId("card-toggle")).queryByText("결핵")
+    ).toBeNull();
     expect(
       screen.queryAllByText("AI에게 더 물어보기", {
         includeHiddenElements: true,
@@ -284,16 +317,45 @@ describe("U-15 [unit] 실제 데이터 분류 배지", () => {
     expect(
       cardScope("nirsevimab-1").getByTestId("category-badge")
     ).toHaveTextContent("선택");
-    expectCardTexts("nirsevimab-1", [
-      "RSV 항체주사(니르세비맙) 1차",
-      "RSV(호흡기세포융합바이러스) 감염",
-    ]);
+    expectCardTexts("nirsevimab-1", ["RSV 항체주사(니르세비맙) 1차"]);
+  });
+});
+
+// U-35: 질병 줄은 펼친 상세의 첫 줄이다. 접종 이름과 글자가 같은 질병은 반복이라 두지 않는다(언어마다 따로 판단).
+describe("U-35 [unit] 상세의 질병 줄", () => {
+  it("U-35 [unit] 한국어에서 nirsevimab-1을 펼치면 card-disease가 'RSV(호흡기세포융합바이러스) 감염'이고, 이름과 질병이 같은 hepb-3('B형간염')·var-1('수두')은 펼쳐도 card-disease가 없다", async () => {
+    await renderCards(["nirsevimab-1", "hepb-3", "var-1"]);
+
+    for (const id of ["nirsevimab-1", "hepb-3", "var-1"]) {
+      await fireEvent.press(cardScope(id).getByTestId("card-toggle"));
+      expect(cardScope(id).getByTestId("card-details")).toBeOnTheScreen();
+    }
+
+    expect(
+      cardScope("nirsevimab-1").getByTestId("card-disease")
+    ).toHaveTextContent("RSV(호흡기세포융합바이러스) 감염");
+    expect(cardScope("hepb-3").queryByTestId("card-disease")).toBeNull();
+    expect(cardScope("var-1").queryByTestId("card-disease")).toBeNull();
+  });
+
+  it("U-35 [unit] 저장값 locale 'en'이면 var-1('Varicella')은 질병 'Chickenpox (Varicella)'가 이름과 달라 card-disease가 있고, hepb-3('Hepatitis B')은 없다", async () => {
+    await seedStorage({ [STORAGE_KEYS.locale]: "en" });
+    await renderCards(["var-1", "hepb-3"]);
+
+    for (const id of ["var-1", "hepb-3"]) {
+      await fireEvent.press(cardScope(id).getByTestId("card-toggle"));
+    }
+
+    expect(cardScope("var-1").getByTestId("card-disease")).toHaveTextContent(
+      "Chickenpox (Varicella)"
+    );
+    expect(cardScope("hepb-3").queryByTestId("card-disease")).toBeNull();
   });
 });
 
 // FR-14 완료 체크박스(U-19·U-22). 체크박스는 토글 버튼 밖(왼쪽)의 role="checkbox"이고, 이름은 "{이름+회차}: 접종 완료"다.
 // 곧 접종·예정 카드에만 있다(U-34, 지난 카드는 아래 AC-19.5).
-// 완료 카드는 상태 배지·점이 "완료"(badgeCompleted*·statusCompleted)이고 배경이 옅다(surfaceMuted). 구역 이동은 화면 테스트가 본다.
+// 완료 카드는 상태 배지가 "완료"(badgeCompleted*)이고 배경이 옅다(surfaceMuted). 구역 이동은 화면 테스트가 본다.
 describe("AC-19.1 [unit] 완료 체크박스", () => {
   it("AC-19.1 [unit] 곧 접종 카드 hepb-3에 체크박스가 1개(role checkbox, checked=false, 이름 'B형간염 3차: 접종 완료')이고 토글 버튼 밖에 있으며, 누르면 onToggleCompleted('hepb-3')이 1번 불린다", async () => {
     const onToggleCompleted = jest.fn();
@@ -327,7 +389,7 @@ describe("AC-19.1 [unit] 완료 체크박스", () => {
     expect(onToggleCompleted).toHaveBeenCalledWith("hepb-3");
   });
 
-  it("AC-19.1 [unit] completed면 체크박스 checked=true(상자 checkboxChecked), 상태 배지·점이 '완료'(badgeCompleted·statusCompleted), 카드 배경이 surfaceMuted이고 토글 이름에 '완료'가 들어간다", async () => {
+  it("AC-19.1 [unit] completed면 체크박스 checked=true(상자 checkboxChecked), 상태 배지가 '완료'(badgeCompleted 색, 아이콘 1개), 카드 배경이 surfaceMuted이고 토글 이름에 '완료'가 들어간다", async () => {
     await renderWithProviders(
       <ScheduleCard
         item={itemOf("hepb-3")}
@@ -352,9 +414,9 @@ describe("AC-19.1 [unit] 완료 체크박스", () => {
     expect(within(badge).getByText("완료")).toHaveStyle({
       color: lightTokens.badgeCompletedText,
     });
-    expect(card.getByTestId("status-dot")).toHaveStyle({
-      backgroundColor: lightTokens.statusCompleted,
-    });
+    expect(
+      within(badge).getByTestId("status-icon", { includeHiddenElements: true })
+    ).toHaveProp("stroke", lightTokens.badgeCompletedText);
     expect(screen.getByTestId("schedule-card-hepb-3")).toHaveStyle({
       backgroundColor: lightTokens.surfaceMuted,
     });
@@ -363,7 +425,7 @@ describe("AC-19.1 [unit] 완료 체크박스", () => {
     });
     expect(
       card.getByRole("button", {
-        name: /^B형간염 3차 완료 필수 B형간염 2026년 10월 30일/,
+        name: /^B형간염 3차 완료 필수 2026년 10월 30일$/,
       })
     ).toBe(card.getByTestId("card-toggle"));
     expect(card.queryByText("곧 접종")).toBeNull();
@@ -400,7 +462,7 @@ describe("AC-19.1 [unit] 완료 체크박스", () => {
   });
 });
 
-// U-34: 지난 카드에는 완료 체크박스를 두지 않는다. 지나기 전에 체크해 둔 기록(completed)이 있으면 "지남" 대신 "완료" 배지·점을 보여 준다.
+// U-34: 지난 카드에는 완료 체크박스를 두지 않는다. 지나기 전에 체크해 둔 기록(completed)이 있으면 "지남" 대신 "완료" 배지를 보여 준다.
 describe("AC-19.5 [unit] 지난 카드에는 체크박스가 없다", () => {
   it("AC-19.5 [unit] 지난 카드 bcg-1은 체크박스(role checkbox·complete-checkbox)가 0개이고 배지는 '지남'이며, 토글 버튼은 왼쪽 여백 lg(16)에서 시작하고 그대로 펼쳐진다. 체크박스가 있는 hepb-3의 토글은 xs(4)다", async () => {
     const registerCheckbox = jest.fn();
@@ -436,7 +498,7 @@ describe("AC-19.5 [unit] 지난 카드에는 체크박스가 없다", () => {
     expect(onToggleCompleted).not.toHaveBeenCalled();
   });
 
-  it("AC-19.5 [unit] 완료 기록이 있는 지난 카드 bcg-1은 체크박스 없이 배지·점이 '완료'(badgeCompleted·statusCompleted)이고 '지남' 글자는 없으며, 토글 이름에 '완료'가 들어간다", async () => {
+  it("AC-19.5 [unit] 완료 기록이 있는 지난 카드 bcg-1은 체크박스 없이 배지가 '완료'(badgeCompleted)이고 '지남' 글자는 없으며, 토글 이름에 '완료'가 들어간다", async () => {
     await renderWithProviders(
       <ScheduleCard
         item={itemOf("bcg-1")}
@@ -453,15 +515,12 @@ describe("AC-19.5 [unit] 지난 카드에는 체크박스가 없다", () => {
     expect(badge).toHaveStyle({
       backgroundColor: lightTokens.badgeCompletedBackground,
     });
-    expect(card.getByTestId("status-dot")).toHaveStyle({
-      backgroundColor: lightTokens.statusCompleted,
-    });
     expect(card.queryByText("지남")).toBeNull();
     expect(screen.getByTestId("schedule-card-bcg-1")).toHaveStyle({
       backgroundColor: lightTokens.surfaceMuted,
     });
     expect(
-      card.getByRole("button", { name: /^BCG\(피내용\) 1차 완료 필수 결핵/ })
+      card.getByRole("button", { name: /^BCG\(피내용\) 1차 완료 필수 2026년/ })
     ).toBe(card.getByTestId("card-toggle"));
   });
 });

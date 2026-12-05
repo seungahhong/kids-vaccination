@@ -6,6 +6,9 @@
     "settings": "설정",
     "disclaimer": "이 정보는 참고용이며, 정확한 내용은 소아과 의사와 상담하세요.",
     "dataSource": "출처: 질병관리청 「2026년 국가예방접종 지침」, 대한소아청소년과학회 권장 일정 · 최종 업데이트: {date}",
+    "sourcesLabel": "출처:",
+    "sourceKdca": "질병관리청",
+    "sourceKps": "대한소아청소년과학회",
     "loading": "불러오는 중"
   },
   "home": {

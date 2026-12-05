@@ -415,6 +415,27 @@ test("AC-16.3 저장값 locale 'en'·생년월일 '2026-04-30'이면 일정 화�
   await expect(settings.getByTestId("disclaimer")).toHaveText(DISCLAIMER_EN);
 });
 
+// U-36(2026-11-29 모바일 가독성 리서치): 일정 화면 안내 상자는 면책 문구 한 문장만 담고, 출처·업데이트 날짜 줄은 설정 화면 하단에만 있다.
+// 보조 테스트라 제목이 AC ID로 시작하지 않는다(AC 집계 제외).
+test("U-36 생년월일 '2026-04-30'이면 일정 화면에는 출처 줄 disclaimer-source가 없고, 설정 화면에는 질병관리청 출처와 '최종 업데이트: 2026년 11월 7일'이 1개 있다", async ({
+  page,
+  seed,
+  screenOf,
+}) => {
+  await seed({ "vaccination-app-birthdate": "2026-04-30" });
+  await page.goto("/schedule");
+  const schedule = screenOf("schedule");
+  await expect(schedule.getByTestId("disclaimer")).toHaveText(DISCLAIMER_KO);
+  await expect(schedule.getByTestId("disclaimer-source")).toHaveCount(0);
+
+  await page.getByRole("tab", { name: "설정", exact: true }).click();
+  await expect(page).toHaveURL("/settings");
+  const source = screenOf("settings").getByTestId("disclaimer-source");
+  await expect(source).toHaveCount(1);
+  await expect(source).toContainText("질병관리청");
+  await expect(source).toContainText("최종 업데이트: 2026년 11월 7일");
+});
+
 // ---------------------------------------------------------------------------
 // 영속화 공통 (US-18)
 // ---------------------------------------------------------------------------

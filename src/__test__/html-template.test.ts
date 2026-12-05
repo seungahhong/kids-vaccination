@@ -7,6 +7,7 @@ import en from "@/i18n/messages/en.json";
 import ja from "@/i18n/messages/ja.json";
 import ko from "@/i18n/messages/ko.json";
 import zh from "@/i18n/messages/zh.json";
+import { DATA_SOURCES } from "@/lib/dataSources";
 
 // R1-14 (리뷰 라운드 1): 웹 SPA 템플릿 public/index.html의 정적 내용 점검. 템플릿은 dev 서버 응답과 `expo export` 산출물에
 // 그대로 실리므로 (1) 데이터 수치·앱 이름·면책 문구가 실제 데이터·번역과 같아야 하고, (2) 개발용 내부 주석이 없어야 하며,
@@ -42,6 +43,7 @@ type JsonLd = {
   description?: unknown;
   featureList?: unknown;
   usageInfo?: { text?: unknown };
+  isBasedOn?: { url?: unknown };
 };
 
 function jsonLd(): JsonLd {
@@ -94,6 +96,13 @@ describe("R1-14 웹 템플릿 public/index.html", () => {
         text.replace(/\s+/g, " ").trim()
       )
     ).toContain(ko.common.disclaimer);
+  });
+
+  it("U-38 JSON-LD의 근거 출처 주소(isBasedOn.url)는 앱 출처 링크의 질병관리청 주소(DATA_SOURCES kdca)와 같다", () => {
+    const kdca = DATA_SOURCES.find(({ id }) => id === "kdca");
+
+    expect(kdca).toBeDefined();
+    expect(jsonLd().isBasedOn?.url).toBe(kdca?.url);
   });
 
   it("R1-14 HTML·CSS 주석에 개발용 내부 정보(소스 경로·요구사항 ID·명령·한국어 작업 메모)가 없다", () => {

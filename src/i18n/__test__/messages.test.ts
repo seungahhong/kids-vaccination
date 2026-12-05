@@ -274,7 +274,8 @@ const LEGACY_RESET_TEXTS: readonly string[] = [
  * + 분류 배지 2개(schedule.national·optional, U-15) + 접종 완료 3개(schedule.completed·completedSection·markCompleted, FR-14)
  * − 테마 "시스템" 1개(settings.themeSystem, v1.5 U-24) + 여러 아이 12개(home 7·schedule 1·settings 4, FR-16)
  * + 데이터 출처·업데이트 날짜 1개(common.dataSource)
- * + 접근성 3개(common.loading 로딩 표시 이름, schedule.markedAnnouncement·unmarkedAnnouncement 완료 체크 결과 고지, 리뷰 R4) = 70개
+ * + 접근성 3개(common.loading 로딩 표시 이름, schedule.markedAnnouncement·unmarkedAnnouncement 완료 체크 결과 고지, 리뷰 R4)
+ * + 출처 링크 3개(common.sourcesLabel·sourceKdca·sourceKps, U-38) = 73개
  */
 const EXPECTED_KEYS: readonly string[] = [
   "common.appName",
@@ -284,6 +285,9 @@ const EXPECTED_KEYS: readonly string[] = [
   "common.settings",
   "common.disclaimer",
   "common.dataSource",
+  "common.sourcesLabel",
+  "common.sourceKdca",
+  "common.sourceKps",
   "home.title",
   "home.subtitle",
   "home.year",
@@ -383,9 +387,9 @@ describe("G-5 §2.3.0-b 확정 번역 키(신규·변경·제거)", () => {
     }
   });
 
-  it("G-5 최종 키 집합은 원본 − 제거 11개 + 신규 8개 + 리뷰 추가 1개(R1-07) + U-13 추가 1개 + U-15 추가 2개 + FR-14 추가 3개 − U-24 제거 1개(settings.themeSystem) + FR-16 추가 12개 + 출처 1개(common.dataSource) + 접근성 3개(R4) = 70개와 정확히 같다(초과 키 검사)", () => {
+  it("G-5 최종 키 집합은 원본 − 제거 11개 + 신규 8개 + 리뷰 추가 1개(R1-07) + U-13 추가 1개 + U-15 추가 2개 + FR-14 추가 3개 − U-24 제거 1개(settings.themeSystem) + FR-16 추가 12개 + 출처 1개(common.dataSource) + 접근성 3개(R4) + 출처 링크 3개(U-38) = 73개와 정확히 같다(초과 키 검사)", () => {
     expect(dotPaths(ko)).toEqual([...EXPECTED_KEYS].sort());
-    expect(EXPECTED_KEYS).toHaveLength(70);
+    expect(EXPECTED_KEYS).toHaveLength(73);
   });
 
   it("G-5 U-24 settings.themeSystem('시스템' 테마)은 4개 파일 모두에 없다", () => {

@@ -527,16 +527,16 @@ describe("AC-18.5 [unit] 손상된 생년월일 저장값", () => {
 });
 
 // G-6 (c)(PRD §7.2): 카드 토글은 카드 컴포넌트 거울(src/components/schedule/__test__/ScheduleCard.test.tsx)만 role + 이름으로 찾고 있었다.
-// 화면 수준에서도 접근 이름(헤더 텍스트: 이름+회차, 배지, 질병, 날짜)과 상태 열(expanded)로 조회한다(P12 보강).
+// 화면 수준에서도 접근 이름(헤더 텍스트: 이름+회차, 배지, 날짜. 질병은 U-35에서 상세로 옮김)과 상태 열(expanded)로 조회한다(P12 보강).
 describe("G-6 (c) 일정 카드 토글 role·접근 이름 조회", () => {
-  it("G-6 (c) 생년월일 2026-04-30이면 schedule-card-bcg-1의 card-toggle을 getByRole('button', { name: 'BCG(피내용) 1차 지남 필수 결핵 2026년 4월 30일 ~ 2026년 5월 30일', expanded: false })로 찾고, 누르면 같은 이름의 expanded=true 버튼이 된다", async () => {
+  it("G-6 (c) 생년월일 2026-04-30이면 schedule-card-bcg-1의 card-toggle을 getByRole('button', { name: 'BCG(피내용) 1차 지남 필수 2026년 4월 30일 ~ 2026년 5월 30일', expanded: false })로 찾고, 누르면 같은 이름의 expanded=true 버튼이 된다", async () => {
     const schedule = await openSchedule({
       [STORAGE_KEYS.birthdate]: "2026-04-30",
     });
     const card = within(schedule.getByTestId("schedule-card-bcg-1"));
 
     const toggle = card.getByRole("button", {
-      name: "BCG(피내용) 1차 지남 필수 결핵 2026년 4월 30일 ~ 2026년 5월 30일",
+      name: "BCG(피내용) 1차 지남 필수 2026년 4월 30일 ~ 2026년 5월 30일",
       expanded: false,
     });
     expect(toggle).toBe(card.getByTestId("card-toggle"));
@@ -545,7 +545,7 @@ describe("G-6 (c) 일정 카드 토글 role·접근 이름 조회", () => {
 
     expect(
       card.getByRole("button", {
-        name: "BCG(피내용) 1차 지남 필수 결핵 2026년 4월 30일 ~ 2026년 5월 30일",
+        name: "BCG(피내용) 1차 지남 필수 2026년 4월 30일 ~ 2026년 5월 30일",
         expanded: true,
       })
     ).toBe(card.getByTestId("card-toggle"));

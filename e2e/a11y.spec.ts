@@ -13,7 +13,8 @@ import {
 
 // G-6(NFR-05) 접근성 보조 테스트(PRD §7.2 G-6 (b)·(d), §4 Phase 11, 설계서 §9.8). AC 판정 테스트가 아니므로
 // 제목은 "G-6 …"로 시작해 PRD §7.3 AC 집계(^AC-n.m)에서 빠진다.
-// (d) 터치 영역: G-6 표에서 웹 role 열이 "—"가 아닌 상호작용 요소의 boundingBox가 모두 44×44 이상이다(뷰포트 390×844).
+// (d) 터치 영역: G-6 표에서 웹 role 열이 "—"가 아닌 상호작용 요소의 boundingBox가 모두 48×48 이상이다(뷰포트 390×844).
+//     PRD G-6 (d)의 기준은 44×44(iOS HIG)이고, 앱은 Android 권장 48dp에 맞춰 더 엄격하게 본다(MIN_TOUCH_TARGET, 2026-11-29).
 //     네이티브 전용 행(birthdate-picker-button, iOS 모달 확인·취소)은 웹에 없으므로 제외한다.
 // (b) 렌더 대비: 홈(birthdate-input 연·월·일 선택 상자에 2024-01-31 선택 포함)·일정(bcg-1 펼침, 지남 카드 포함)·설정 × 라이트·다크에서
 //     직접 텍스트 노드를 가진 모든 요소와 모든 input 요소의 computed color와, 자신 또는 가장 가까운 조상의 불투명
@@ -22,7 +23,7 @@ import {
 
 const BIRTHDATE_KEY = "vaccination-app-birthdate";
 const THEME_KEY = "vaccination-app-theme";
-const MIN_TARGET_PX = 44;
+const MIN_TARGET_PX = 48;
 const MIN_CONTRAST = 4.5;
 const SCREEN_BACKGROUND = { light: LIGHT_BG, dark: DARK_BG } as const;
 const SCHEMES = ["light", "dark"] as const;
@@ -42,7 +43,7 @@ function bottomTabBar(page: Page): Locator {
 }
 
 // ---------------------------------------------------------------------------
-// (d) 터치 영역 ≥ 44×44
+// (d) 터치 영역 ≥ 48×48
 // ---------------------------------------------------------------------------
 
 type TargetSize = {
@@ -83,7 +84,7 @@ function expectTouchTargets(sizes: readonly TargetSize[]): void {
   expect(tooSmall, `${MIN_TARGET_PX}×${MIN_TARGET_PX}px 미만 요소`).toEqual([]);
 }
 
-test("G-6 (d) 홈: 하단 탭 3개·저장된 아이 바로가기·헤더의 아이 추가·테마 스위치·언어 버튼, 펼친 아이 추가 메뉴의 연·월·일 선택 상자 3개·child-name-input·birthdate-submit, 펼친 언어 항목 4개의 boundingBox가 모두 44×44 이상이다", async ({
+test("G-6 (d) 홈: 하단 탭 3개·저장된 아이 바로가기·헤더의 아이 추가·테마 스위치·언어 버튼, 펼친 아이 추가 메뉴의 연·월·일 선택 상자 3개·child-name-input·birthdate-submit, 펼친 언어 항목 4개의 boundingBox가 모두 48×48 이상이다", async ({
   page,
   seed,
   screenOf,
@@ -150,7 +151,7 @@ test("G-6 (d) 홈: 하단 탭 3개·저장된 아이 바로가기·헤더의 아
   );
 });
 
-test("G-6 (d) 일정: 필터 3개(filter-all·upcoming·past)와 card-toggle 41개·완료 체크박스 complete-checkbox 28개(지난 카드 13개에는 없음, U-34)의 boundingBox가 모두 44×44 이상이다", async ({
+test("G-6 (d) 일정: 필터 3개(filter-all·upcoming·past)와 card-toggle 41개·완료 체크박스 complete-checkbox 28개(지난 카드 13개에는 없음, U-34)·면책 상자의 출처 링크 2개(U-38)의 boundingBox가 모두 48×48 이상이다", async ({
   page,
   seed,
   screenOf,
@@ -176,10 +177,16 @@ test("G-6 (d) 일정: 필터 3개(filter-all·upcoming·past)와 card-toggle 41�
       schedule.getByTestId("complete-checkbox"),
       28
     )),
+    // U-38: 글자는 12pt 한 줄이지만 터치 영역은 다른 컨트롤과 같다
+    ...(await measureTargets(
+      "disclaimer-source-link",
+      schedule.getByTestId(/^disclaimer-source-link-/),
+      2
+    )),
   ]);
 });
 
-test("G-6 (d) 일정 빈 상태: go-home 버튼의 boundingBox가 44×44 이상이다", async ({
+test("G-6 (d) 일정 빈 상태: go-home 버튼의 boundingBox가 48×48 이상이다", async ({
   page,
   screenOf,
 }) => {
@@ -192,7 +199,7 @@ test("G-6 (d) 일정 빈 상태: go-home 버튼의 boundingBox가 44×44 이상�
   );
 });
 
-test("G-6 (d) 설정: theme-option 2개·locale-option 4개·아이 삭제 버튼(child-delete), 확인 단계의 child-delete-confirm·child-delete-cancel boundingBox가 모두 44×44 이상이다", async ({
+test("G-6 (d) 설정: theme-option 2개·locale-option 4개·아이 삭제 버튼(child-delete), 확인 단계의 child-delete-confirm·child-delete-cancel boundingBox가 모두 48×48 이상이다", async ({
   page,
   seed,
   screenOf,
@@ -429,7 +436,6 @@ for (const scheme of SCHEMES) {
         "아기 예방접종",
         "저장된 아이",
         "2026-04-30",
-        "일정 바로 보기",
         "아이 추가",
         // v1.8 U-32: 연·월·일 선택 상자
         '<select value="2024">',
@@ -469,10 +475,16 @@ for (const scheme of SCHEMES) {
       "BCG(피내용) 1차",
       "상세 정보",
       "결핵을 예방하는 백신으로",
+      // U-35: 상세의 질병 줄(card-disease)
+      "결핵",
       "곧 접종",
       "완료",
       "접종 완료",
       "이 정보는 참고용이며",
+      // U-38: 면책 상자의 출처 링크(link on surface)
+      "출처:",
+      "질병관리청",
+      "대한소아청소년과학회",
       "접종 일정",
     ]);
   });

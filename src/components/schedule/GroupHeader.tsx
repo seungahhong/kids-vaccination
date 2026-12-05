@@ -10,6 +10,7 @@ import { FONT_SIZE, SPACING } from "@/theme/tokens";
 // 라벨은 role="heading" + aria-level={2}다. RNW가 <h2>로 렌더해 화면 제목(<h1>)과 구분된다
 // (aria-level은 RN 타입에 없지만 하이픈 JSX 속성이라 타입 검사를 통과하고, 네이티브에서는 무시된다).
 // 라벨은 화면 배경 위에 놓이므로 textSecondary on background(CONTRAST_PAIRS 등록 쌍)다.
+// 라벨은 14pt다(그 전 12pt). 목록을 훑을 때 "지금 몇 개월 구간인지"를 알려 주는 기준점이라 캡션보다 크게 둔다(2026-11-29 리서치).
 export type GroupHeaderProps = {
   readonly minMonths: number;
 };
@@ -43,5 +44,5 @@ const styles = StyleSheet.create({
     marginBottom: SPACING.md,
   },
   line: { flex: 1, height: StyleSheet.hairlineWidth },
-  label: { fontSize: FONT_SIZE.xs, fontWeight: "600" },
+  label: { fontSize: FONT_SIZE.sm, fontWeight: "600" },
 });

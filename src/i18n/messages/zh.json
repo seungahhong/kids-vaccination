@@ -6,6 +6,9 @@
     "settings": "设置",
     "disclaimer": "此信息仅供参考，准确内容请咨询儿科医生。",
     "dataSource": "来源：韩国疾病管理厅《2026年国家预防接种指南》、大韩小儿青少年科学会推荐日程 · 最后更新：{date}",
+    "sourcesLabel": "来源：",
+    "sourceKdca": "韩国疾病管理厅",
+    "sourceKps": "大韩小儿青少年科学会",
     "loading": "加载中"
   },
   "home": {

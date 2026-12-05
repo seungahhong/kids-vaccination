@@ -15,14 +15,11 @@ export const THEME_TOKEN_KEYS = [
   "onPrimary",
   "primarySoft",
   "onPrimarySoft",
+  "link",
   "tabActive",
   "tabInactive",
   "chipBackground",
   "chipText",
-  "statusUpcoming",
-  "statusSoon",
-  "statusPast",
-  "statusCompleted",
   "badgeUpcomingBackground",
   "badgeUpcomingText",
   "badgeSoonBackground",
@@ -60,14 +57,11 @@ export const lightTokens = {
   onPrimary: "#ffffff",
   primarySoft: "#f0fdfa",
   onPrimarySoft: "#0f766e",
+  link: "#0f766e",
   tabActive: "#0f766e",
   tabInactive: "#78716c",
   chipBackground: "#f5f5f4",
   chipText: "#44403c",
-  statusUpcoming: "#14b8a6",
-  statusSoon: "#f97316",
-  statusPast: "#d6d3d1",
-  statusCompleted: "#22c55e",
   badgeUpcomingBackground: "#f0fdfa",
   badgeUpcomingText: "#0f766e",
   badgeSoonBackground: "#fff7ed",
@@ -101,14 +95,11 @@ export const darkTokens = {
   onPrimary: "#ffffff",
   primarySoft: "#134e4a",
   onPrimarySoft: "#99f6e4",
+  link: "#2dd4bf",
   tabActive: "#2dd4bf",
   tabInactive: "#a8a29e",
   chipBackground: "#292524",
   chipText: "#d6d3d1",
-  statusUpcoming: "#14b8a6",
-  statusSoon: "#f97316",
-  statusPast: "#57534e",
-  statusCompleted: "#22c55e",
   badgeUpcomingBackground: "#134e4a",
   badgeUpcomingText: "#99f6e4",
   badgeSoonBackground: "#7c2d12",
@@ -151,6 +142,8 @@ export const CONTRAST_PAIRS: readonly (readonly [
   ["textPast", "surfaceMuted"],
   ["onPrimary", "primary"],
   ["onPrimarySoft", "primarySoft"],
+  // 바깥 링크 글자(면책 상자의 출처 링크, U-38). 색만으로 구분하지 않게 밑줄도 긋는다
+  ["link", "surface"],
   ["tabActive", "surface"],
   ["tabInactive", "surface"],
   ["chipText", "chipBackground"],
@@ -168,8 +161,11 @@ export const CONTRAST_PAIRS: readonly (readonly [
   ["onDanger", "danger"],
 ];
 
-/** 상호작용 요소 최소 터치 영역(pt), PRD §7.2 G-6 (d) */
-export const MIN_TOUCH_TARGET = 44;
+/**
+ * 상호작용 요소 최소 터치 영역(pt·dp). Android(Material)의 48dp에 맞춘다. iOS(HIG) 44pt와 PRD §7.2 G-6 (d)의 44도 함께 충족한다
+ * (2026-11-29 모바일 가독성 리서치, 그 전에는 44). 붙어 있는 터치 영역 사이는 SPACING.sm(8) 이상 띄운다
+ */
+export const MIN_TOUCH_TARGET = 48;
 
 /**
  * 앱 칼럼 최대 너비(pt·CSS px). iPad 기본 해상도(768×1024)의 세로 너비를 "모바일 최대 너비"로 본다(v1.8 U-31).

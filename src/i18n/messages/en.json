@@ -6,6 +6,9 @@
     "settings": "Settings",
     "disclaimer": "This information is for reference only. Please consult a pediatrician for accurate medical advice.",
     "dataSource": "Source: Korea Disease Control and Prevention Agency (KDCA) 2026 National Immunization Program guidelines and Korean Pediatric Society recommendations · Last updated: {date}",
+    "sourcesLabel": "Sources:",
+    "sourceKdca": "KDCA",
+    "sourceKps": "Korean Pediatric Society",
     "loading": "Loading"
   },
   "home": {
