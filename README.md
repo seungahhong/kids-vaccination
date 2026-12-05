@@ -152,7 +152,11 @@ TestFlight에 올라간 빌드와 App Store에 나가는 빌드는 같은 파일
 - [x] 지원·개인정보처리방침 페이지: `docs/`(GitHub Pages)
   - 지원: <https://seungahhong.github.io/kids-vaccination/>
   - 개인정보처리방침: <https://seungahhong.github.io/kids-vaccination/privacy.html>
-- [x] 스크린샷: `store/screenshots/shoot.mjs`로 iPhone 6.9″(1320×2868)·iPad 13″(2064×2752) 각 4장. `store/`는 gitignore 대상이라 저장소에 없고, 8081 Expo 웹 서버를 띄운 뒤 `node store/screenshots/shoot.mjs`로 다시 만듭니다
+- [ ] 스크린샷: iPhone 6.9″(1320×2868)·iPad 13″(2064×2752) 각 4장. `store/`는 gitignore 대상이라 저장소에 없습니다. 예전 `store/screenshots/shoot.mjs`는 Expo 웹 화면을 찍어 실제 iOS 앱과 달랐습니다(날짜 입력이 `<select>`, 설정에 접종 알림 섹션 없음). 이제 `store/screenshots/shoot-ios.mjs`로 iOS 시뮬레이터에서 찍습니다(2026-12-06에 iPhone 18 Pro Max·iPad Pro 13-inch (M5), iOS 27.2로 다시 찍음)
+  1. Xcode를 한 번 열어 라이선스에 동의하고 iOS 시뮬레이터 런타임을 설치합니다
+  2. Maestro(화면 이동용): `brew tap mobile-dev-inc/tap && brew install mobile-dev-inc/tap/maestro openjdk`. 시뮬레이터에서 딥 링크를 열면 iOS가 매번 "열겠습니까?" 창을 띄워서, 하단 탭을 Maestro로 누릅니다
+  3. 시뮬레이터용 빌드: `eas build -p ios --profile simulator`, 결과 `.tar.gz`를 받아 둡니다
+  4. `node store/screenshots/shoot-ios.mjs --app <받은 .tar.gz>`. 알림 권한 창은 Maestro가 "허용"을 누릅니다. 날짜는 시뮬레이터 시계(오늘)를 따릅니다
 
 출시할 때 할 일:
 
@@ -162,12 +166,12 @@ TestFlight에 올라간 빌드와 App Store에 나가는 빌드는 같은 파일
    eas submit -p ios --latest
    ```
 2. 스토어 정보 올리기: `eas metadata:push`(설명·URL·카테고리·스크린샷). 먼저 `eas metadata:lint`로 형식을 검사합니다. 연령 등급은 넣지 않았습니다. Apple이 연령 등급 설문에 새 필수 항목(`socialMedia`)을 더했는데 EAS CLI 28.1.1이 아직 보내지 못해 업로드가 실패하기 때문입니다
-3. App Store Connect에서 직접 할 일
-   - [ ] 앱 정보 → 기본 언어를 한국어로 지정
-   - [ ] 앱 개인정보 보호 → "데이터를 수집하지 않음"
-   - [ ] 앱 정보 → 연령 등급 설문: 의료 또는 치료 정보 "가끔/가벼움", 건강 또는 웰니스 주제 "예", 소셜 미디어·메시지·사용자 생성 콘텐츠·광고·도박·폭력 등 나머지는 모두 "없음/아니요"
-   - [ ] 가격 및 사용 가능 여부 → 무료, 출시 국가(EU 포함이면 DSA 판매자 신고)
-   - [ ] 버전 1.0 → 빌드 선택, 스크린샷·설명이 올라왔는지 확인
-   - [ ] 앱 심사 정보 → 연락처(이름·이메일·전화)와 메모. 메모 예: "로그인 없음. 홈에서 생년월일을 입력하면 일정이 보입니다. 접종 알림은 기기 로컬 알림이며 설정 탭에서 끌 수 있습니다. 일정 출처: 질병관리청 2026년 국가예방접종 지침, 대한소아청소년과학회 권장 일정"
-   - [ ] 심사에 제출. 보통 1~2일 걸리고, `store.config.json`이 `automaticRelease: true`라 승인되면 바로 출시됩니다
+3. App Store Connect에서 직접 할 일 (앱 Apple ID `6837847612`, `eas.json` submit 프로필의 `ascAppId`)
+   - [x] 앱 정보 → 기본 언어 한국어, 콘텐츠 권한 "타사 콘텐츠 없음"
+   - [x] 앱 정보 → 연령 등급 설문: 의료 또는 치료 정보 "드문", 건강 또는 웰빙 주제 "예", 나머지(소셜 미디어·메시지·사용자 생성 콘텐츠·광고·도박·폭력 등) 모두 "없음/아니요". 결과는 13+(한국 12+)
+   - [x] 앱이 수집하는 개인정보 → "데이터를 수집하지 않음" 게시
+   - [x] 가격 및 사용 가능 여부 → 무료($0), 중국 본토를 뺀 174개 국가·지역(중국 본토는 ICP·보안 평가·AIGC 신고가 있어야 함)
+   - [x] 버전 1.0 → 빌드 7 선택, 로그인 필요 해제, 심사 메모(영어·한국어): "로그인 없음. 홈에서 생년월일을 입력하면 일정이 보입니다. 접종 알림은 기기 로컬 알림이며 설정 탭에서 끌 수 있습니다. 네트워크 요청 없음. 일정 출처: 질병관리청 2026년 국가예방접종 지침, 대한소아청소년과학회 권장 일정"
+   - [ ] 앱 심사 정보 → 연락처(성·이름·전화·이메일). 심사관만 보는 개인 정보라 직접 입력
+   - [ ] 심사에 추가 → 심사에 제출. 보통 1~2일 걸리고, `store.config.json`이 `automaticRelease: true`라 승인되면 바로 출시됩니다
 4. 출시 전 실기기 확인: 위 "실기기에서 아직 확인하지 않은 것"

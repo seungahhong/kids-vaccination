@@ -10,9 +10,19 @@
     "production": {
       "autoIncrement": true,
       "node": "24.22.0"
+    },
+    "simulator": {
+      "node": "24.22.0",
+      "ios": {
+        "simulator": true
+      }
     }
   },
   "submit": {
-    "production": {}
+    "production": {
+      "ios": {
+        "ascAppId": "6837847612"
+      }
+    }
   }
 }
