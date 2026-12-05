@@ -77,13 +77,14 @@ describe("AC-18.1 저장소 API writeValue — 키 3개", () => {
     expect(await AsyncStorage.getItem("vaccination-app-locale")).toBe("en");
   });
 
-  it("AC-18.1 STORAGE_KEYS는 theme/locale/children 3개 + 이전용 예전 키 birthdate·completed 2개이며 값이 vaccination-app-* 문자열이다", () => {
+  it("AC-18.1 STORAGE_KEYS는 theme/locale/children/reminders 4개 + 이전용 예전 키 birthdate·completed 2개이며 값이 vaccination-app-* 문자열이다", () => {
     expect(STORAGE_KEYS).toEqual({
       birthdate: "vaccination-app-birthdate",
       theme: "vaccination-app-theme",
       locale: "vaccination-app-locale",
       completed: "vaccination-app-completed",
       children: "vaccination-app-children",
+      reminders: "vaccination-app-reminders",
     });
   });
 });

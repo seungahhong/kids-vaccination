@@ -3,6 +3,7 @@ import { fireEvent, screen, within } from "@testing-library/react-native";
 import * as ReactNative from "react-native";
 
 import { STORAGE_KEYS, type StorageKey } from "@/lib/storage";
+import * as Notifications from "expo-notifications";
 import { darkTokens, lightTokens } from "@/theme/tokens";
 
 import {
@@ -484,10 +485,10 @@ describe("G-6 (c) 언어 옵션 role·접근 이름 조회", () => {
 
 // R1-09: 설정 섹션 제목(테마·언어·아기 정보)은 role heading + aria-level 2다(RNW <h2>). 화면 제목만 level 1(<h1>)이다.
 describe("R1-09 설정 섹션 제목 heading", () => {
-  it("R1-09 섹션 제목 테마·언어·아기 정보는 role heading + aria-level 2이고, 화면 제목 '설정'은 aria-level 없는(웹 h1) heading이며 heading은 모두 4개다", async () => {
+  it("R1-09 섹션 제목 테마·언어·아기 정보·접종 알림은 role heading + aria-level 2이고, 화면 제목 '설정'은 aria-level 없는(웹 h1) heading이며 heading은 모두 5개다(접종 알림 섹션은 네이티브만, 2026-12-05)", async () => {
     const { settings } = await openSettings();
 
-    for (const name of ["테마", "언어", "아기 정보"]) {
+    for (const name of ["테마", "언어", "아기 정보", "접종 알림"]) {
       expect(settings.getByRole("heading", { name })).toHaveProp(
         "aria-level",
         2
@@ -496,7 +497,7 @@ describe("R1-09 설정 섹션 제목 heading", () => {
     expect(settings.getByRole("heading", { name: "설정" })).not.toHaveProp(
       "aria-level"
     );
-    expect(settings.getAllByRole("heading")).toHaveLength(4);
+    expect(settings.getAllByRole("heading")).toHaveLength(5);
   });
 });
 
@@ -517,5 +518,67 @@ describe("R1-16 언어 옵션 이름의 언어 표시", () => {
       expect(option).toHaveProp("accessibilityLanguage", tag);
       expect(settings.getByRole("radio", { name })).toBe(option);
     }
+  });
+});
+
+// 접종 알림 설정(2026-12-05 사용자 결정: 설정 스위치, 기본 켜짐). 예약은 expo-notifications 수동 mock으로 관찰한다.
+describe("접종 알림 설정 섹션", () => {
+  it("기본은 켜짐: reminders-toggle은 이름 '접종 알림 받기'인 switch(aria-checked true)이고 안내 문구가 보이며, 누르면 꺼지고 off를 저장한다", async () => {
+    const { settings } = await openSettings();
+    const toggle = settings.getByRole("switch", { name: "접종 알림 받기" });
+
+    expect(toggle).toHaveProp("testID", "reminders-toggle");
+    expect(toggle).toBeChecked();
+    expect(settings.getByTestId("reminders-hint")).toHaveTextContent(
+      "시작일과 종료일 한 달 전 오전 9시에 알려 드려요. 완료 체크한 접종과 지난 접종은 알리지 않아요."
+    );
+
+    await fireEvent.press(toggle);
+    await flushRouterMacrotask();
+
+    expect(toggle).not.toBeChecked();
+    expect(await AsyncStorage.getItem(STORAGE_KEYS.reminders)).toBe("off");
+  });
+
+  it("저장값 off면 꺼진 채로 열린다", async () => {
+    await seedStorage({ [STORAGE_KEYS.reminders]: "off" });
+    const { settings } = await openSettings();
+
+    expect(settings.getByTestId("reminders-toggle")).not.toBeChecked();
+  });
+
+  it("아이가 있으면 권한을 묻고 허용되면 알림을 예약한다(식별자 reminder-YYYY-MM-DD)", async () => {
+    await seedStorage({ [STORAGE_KEYS.birthdate]: "2026-04-30" });
+    await openSettings();
+    await flushRouterMacrotask();
+
+    const notifications = jest.mocked(Notifications);
+    expect(notifications.requestPermissionsAsync).toHaveBeenCalledTimes(1);
+    const ids = notifications.scheduleNotificationAsync.mock.calls.map(
+      ([request]) => request.identifier
+    );
+    expect(ids.length).toBeGreaterThan(0);
+    for (const id of ids) expect(id).toMatch(/^reminder-\d{4}-\d{2}-\d{2}$/);
+  });
+
+  it("권한이 거부돼 있고(다시 물을 수 없음) 켜져 있으면 기기 설정에서 허용하라는 안내가 보이고, 끄면 사라진다", async () => {
+    jest.mocked(Notifications.getPermissionsAsync).mockResolvedValue({
+      status: Notifications.PermissionStatus.DENIED,
+      granted: false,
+      canAskAgain: false,
+      expires: "never",
+    });
+    await seedStorage({ [STORAGE_KEYS.birthdate]: "2026-04-30" });
+    const { settings } = await openSettings();
+    await flushRouterMacrotask();
+
+    expect(settings.getByTestId("reminders-denied")).toHaveTextContent(
+      "알림이 꺼져 있어요. 기기 설정에서 이 앱의 알림을 허용해 주세요."
+    );
+
+    await fireEvent.press(settings.getByTestId("reminders-toggle"));
+    await flushRouterMacrotask();
+
+    expect(settings.queryByTestId("reminders-denied")).toBeNull();
   });
 });

@@ -7,6 +7,7 @@ import {
   resolveChildrenHydration,
 } from "@/lib/children";
 import { isLocale } from "@/lib/locale";
+import { isReminderSetting, type ReminderSetting } from "@/lib/reminderSetting";
 import { isThemePreference } from "@/lib/themePreference";
 import type { ChildrenState, Locale, ThemePreference } from "@/types";
 
@@ -21,6 +22,8 @@ export const STORAGE_KEYS = {
   completed: "vaccination-app-completed",
   /** 저장된 아이 목록(FR-16, U-29). 이 키만 버전이 붙은 JSON이다(src/lib/children.ts) */
   children: "vaccination-app-children",
+  /** 접종 알림 켜기·끄기 "on" | "off"(2026-12-05). 없으면 켜짐 */
+  reminders: "vaccination-app-reminders",
 } as const;
 export type StorageKey = (typeof STORAGE_KEYS)[keyof typeof STORAGE_KEYS];
 
@@ -50,6 +53,8 @@ function stringCodec<T extends string>(
 export const themeCodec: Codec<ThemePreference> =
   stringCodec(isThemePreference);
 export const localeCodec: Codec<Locale> = stringCodec(isLocale);
+export const reminderSettingCodec: Codec<ReminderSetting> =
+  stringCodec(isReminderSetting);
 /** 아이 목록 코덱. 형식은 src/lib/children.ts가 정하고, 손상 값은 null로 읽는다 */
 export const childrenCodec: Codec<ChildrenState> = {
   decode: decodeChildren,

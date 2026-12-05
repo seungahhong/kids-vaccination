@@ -352,6 +352,16 @@ const EXPECTED_KEYS: readonly string[] = [
   "settings.delete",
   "settings.deleteChild",
   "settings.deleteChildConfirm",
+  "settings.reminders",
+  "settings.remindersToggle",
+  "settings.remindersHint",
+  "settings.remindersDenied",
+  "reminders.title",
+  "reminders.groupTitle",
+  "reminders.startLine",
+  "reminders.endLine",
+  "reminders.more",
+  "reminders.channelName",
 ];
 
 // 지원(PRD §2.3.0-b 확정 표 · U-06 · U-07 · 설계서 §4.4): 신규·변경 키의 4개 언어 값, 제거 키, 최종 키 집합.
@@ -388,9 +398,9 @@ describe("G-5 §2.3.0-b 확정 번역 키(신규·변경·제거)", () => {
     }
   });
 
-  it("G-5 최종 키 집합은 원본 − 제거 11개 + 신규 8개 + 리뷰 추가 1개(R1-07) + U-13 추가 1개 + U-15 추가 2개 + FR-14 추가 3개 − U-24 제거 1개(settings.themeSystem) + FR-16 추가 12개 + 출처 1개(common.dataSource) + 접근성 3개(R4) + 출처 링크 3개(U-38) + 헤더 짧은 이름 1개(2026-12-05 모바일 검증 L-1) = 74개와 정확히 같다(초과 키 검사)", () => {
+  it("G-5 최종 키 집합은 원본 − 제거 11개 + 신규 8개 + 리뷰 추가 1개(R1-07) + U-13 추가 1개 + U-15 추가 2개 + FR-14 추가 3개 − U-24 제거 1개(settings.themeSystem) + FR-16 추가 12개 + 출처 1개(common.dataSource) + 접근성 3개(R4) + 출처 링크 3개(U-38) + 헤더 짧은 이름 1개(2026-12-05 모바일 검증 L-1) + 접종 알림 10개(2026-12-05) = 84개와 정확히 같다(초과 키 검사)", () => {
     expect(dotPaths(ko)).toEqual([...EXPECTED_KEYS].sort());
-    expect(EXPECTED_KEYS).toHaveLength(74);
+    expect(EXPECTED_KEYS).toHaveLength(84);
   });
 
   it("G-5 U-24 settings.themeSystem('시스템' 테마)은 4개 파일 모두에 없다", () => {

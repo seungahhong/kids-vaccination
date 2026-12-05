@@ -40,6 +40,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { LoadingGate } from "@/components/common/LoadingGate";
 import { ChildrenProvider } from "@/contexts/ChildrenContext";
 import { I18nProvider } from "@/contexts/I18nContext";
+import { RemindersProvider } from "@/contexts/RemindersContext";
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import { ClockContext } from "@/hooks/useToday";
 import { parseIsoDate } from "@/lib/date";
@@ -234,7 +235,9 @@ export async function renderWithProviders(
           <ThemeProvider>
             <I18nProvider>
               <ChildrenProvider>
-                <LoadingGate>{children}</LoadingGate>
+                <RemindersProvider>
+                  <LoadingGate>{children}</LoadingGate>
+                </RemindersProvider>
               </ChildrenProvider>
             </I18nProvider>
           </ThemeProvider>

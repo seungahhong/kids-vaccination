@@ -79,6 +79,18 @@
     "childrenCount": "저장된 아이 {count}명 (최대 {max}명)",
     "delete": "삭제",
     "deleteChild": "{name} 삭제",
-    "deleteChildConfirm": "{name} 정보를 삭제할까요?"
+    "deleteChildConfirm": "{name} 정보를 삭제할까요?",
+    "reminders": "접종 알림",
+    "remindersToggle": "접종 알림 받기",
+    "remindersHint": "시작일과 종료일 한 달 전 오전 9시에 알려 드려요. 완료 체크한 접종과 지난 접종은 알리지 않아요.",
+    "remindersDenied": "알림이 꺼져 있어요. 기기 설정에서 이 앱의 알림을 허용해 주세요."
+  },
+  "reminders": {
+    "title": "예방접종 알림",
+    "groupTitle": "예방접종 알림 {count}건",
+    "startLine": "{name}: 한 달 뒤 {date}부터 접종할 수 있어요",
+    "endLine": "{name}: 한 달 뒤 {date}에 권장 접종 기간이 끝나요",
+    "more": "외 {count}건",
+    "channelName": "접종 알림"
   }
 }

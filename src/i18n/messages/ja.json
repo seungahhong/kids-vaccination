@@ -79,6 +79,18 @@
     "childrenCount": "保存した子ども {count}人(最大{max}人)",
     "delete": "削除",
     "deleteChild": "{name}を削除",
-    "deleteChildConfirm": "{name}の情報を削除しますか？"
+    "deleteChildConfirm": "{name}の情報を削除しますか？",
+    "reminders": "接種のお知らせ",
+    "remindersToggle": "接種のお知らせを受け取る",
+    "remindersHint": "開始日と終了日の1か月前の午前9時にお知らせします。完了にした接種と過ぎた接種はお知らせしません。",
+    "remindersDenied": "通知がオフです。端末の設定でこのアプリの通知を許可してください。"
+  },
+  "reminders": {
+    "title": "予防接種のお知らせ",
+    "groupTitle": "予防接種のお知らせ {count}件",
+    "startLine": "{name}：1か月後の{date}から接種できます",
+    "endLine": "{name}：1か月後の{date}に推奨接種期間が終わります",
+    "more": "ほか{count}件",
+    "channelName": "接種のお知らせ"
   }
 }

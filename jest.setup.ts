@@ -5,6 +5,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 // 기본 구현 복원 대상(getLocales·useLocales)은 패키지가 아니라 mock 모듈에서 읽는다. 아래 팩토리가 돌려주는 것과 같은 객체이고,
 // setup이 패키지를 먼저 불러 두지 않아야 테스트 파일의 jest.mock(팩토리)이 연결을 덮어쓸 수 있다(jest는 만든 팩토리 mock을 캐시한다).
 import { getLocales, useLocales } from "./src/mocks/expo-localization";
+import * as notifications from "./src/mocks/expo-notifications";
 
 jest.mock("@react-native-async-storage/async-storage", () =>
   require("@react-native-async-storage/async-storage/jest/async-storage-mock")
@@ -19,6 +20,9 @@ jest.mock(
 jest.mock("expo-localization", () => require("./src/mocks/expo-localization"));
 jest.mock("@react-native-community/datetimepicker", () =>
   require("./src/mocks/@react-native-community/datetimepicker")
+);
+jest.mock("expo-notifications", () =>
+  require("./src/mocks/expo-notifications")
 );
 
 // 공유 mock의 기본 구현을 스냅숏해 테스트마다 복원한다. Jest 30의 resetMocks는 수동 mock 구현까지 지우고,
@@ -38,6 +42,14 @@ const sharedMocks: jest.Mock[] = [
   ...storageMethods.map((m) => jest.mocked(AsyncStorage[m]) as jest.Mock),
   jest.mocked(getLocales) as jest.Mock,
   jest.mocked(useLocales) as jest.Mock,
+  ...[
+    notifications.getPermissionsAsync,
+    notifications.requestPermissionsAsync,
+    notifications.setNotificationChannelAsync,
+    notifications.setNotificationHandler,
+    notifications.cancelAllScheduledNotificationsAsync,
+    notifications.scheduleNotificationAsync,
+  ].map((fn) => fn as jest.Mock),
 ];
 const defaults = sharedMocks.map(
   (fn) => [fn, fn.getMockImplementation()] as const

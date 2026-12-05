@@ -79,6 +79,18 @@
     "childrenCount": "已保存 {count} 个孩子(最多 {max} 个)",
     "delete": "删除",
     "deleteChild": "删除{name}",
-    "deleteChildConfirm": "要删除{name}的信息吗？"
+    "deleteChildConfirm": "要删除{name}的信息吗？",
+    "reminders": "接种提醒",
+    "remindersToggle": "接收接种提醒",
+    "remindersHint": "将在开始日和结束日前一个月的上午9点提醒您。已勾选完成和已过期的接种不会提醒。",
+    "remindersDenied": "通知已关闭。请在设备设置中允许此应用发送通知。"
+  },
+  "reminders": {
+    "title": "疫苗接种提醒",
+    "groupTitle": "疫苗接种提醒 {count}条",
+    "startLine": "{name}：一个月后（{date}）起可以接种",
+    "endLine": "{name}：建议接种期将于一个月后（{date}）结束",
+    "more": "另有{count}条",
+    "channelName": "接种提醒"
   }
 }

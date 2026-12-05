@@ -79,6 +79,18 @@
     "childrenCount": "{count} of {max} children saved",
     "delete": "Delete",
     "deleteChild": "Delete {name}",
-    "deleteChildConfirm": "Delete {name}?"
+    "deleteChildConfirm": "Delete {name}?",
+    "reminders": "Reminders",
+    "remindersToggle": "Get vaccination reminders",
+    "remindersHint": "We'll remind you at 9 AM one month before each start and end date. Checked and past vaccinations are skipped.",
+    "remindersDenied": "Notifications are off. Allow notifications for this app in your device settings."
+  },
+  "reminders": {
+    "title": "Vaccination reminder",
+    "groupTitle": "{count} vaccination reminders",
+    "startLine": "{name}: can be given from {date}, one month from now",
+    "endLine": "{name}: recommended period ends on {date}, one month from now",
+    "more": "and {count} more",
+    "channelName": "Vaccination reminders"
   }
 }

@@ -13,11 +13,13 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { LoadingGate } from "@/components/common/LoadingGate";
 import { ChildrenProvider } from "@/contexts/ChildrenContext";
 import { I18nProvider } from "@/contexts/I18nContext";
+import { RemindersProvider } from "@/contexts/RemindersContext";
 import { ThemeProvider, useTheme } from "@/contexts/ThemeContext";
 import { MAX_CONTENT_WIDTH, type ThemeTokens } from "@/theme/tokens";
 import type { ColorScheme } from "@/types";
 
-// 루트 레이아웃(설계서 §2.2): SafeAreaProvider → ThemeProvider → I18nProvider → ChildrenProvider → nav theme·StatusBar
+// 루트 레이아웃(설계서 §2.2): SafeAreaProvider → ThemeProvider → I18nProvider → ChildrenProvider → RemindersProvider(접종 알림,
+// 아이·언어를 읽으므로 그 안쪽) → nav theme·StatusBar
 // → LoadingGate → Slot. 세 Provider는 서로 의존하지 않는다. ChildrenProvider(FR-16)는 v1.6까지의 Birthdate·Completion Provider를
 // 대신한다(아이 목록과 아이별 완료 기록, 예전 키 이전 포함). Theme을 가장 바깥에 두어 탭 바와 게이트가 토큰을 쓸 수 있게 하고,
 // 게이트는 세 Provider 안쪽에 두어 isReady를 모두 읽는다. 하이드레이션 전에는 로딩 표시만 렌더한다(P-07).
@@ -30,7 +32,9 @@ export default function RootLayout(): ReactElement {
       <ThemeProvider>
         <I18nProvider>
           <ChildrenProvider>
-            <AppChrome />
+            <RemindersProvider>
+              <AppChrome />
+            </RemindersProvider>
           </ChildrenProvider>
         </I18nProvider>
       </ThemeProvider>
