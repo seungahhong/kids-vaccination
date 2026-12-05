@@ -1,0 +1,8 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "宝宝疫苗"
+  },
+  "android": {
+    "app_name": "宝宝疫苗"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "Baby Shots"
+  },
+  "android": {
+    "app_name": "Baby Shots"
+  }
+}

@@ -1,12 +1,19 @@
 {
   "expo": {
-    "name": "아기 예방접종 일정",
+    "name": "아기접종",
     "slug": "kids-vaccination",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "scheme": "kidsvaccination",
     "userInterfaceStyle": "light",
+    "locales": {
+      "ko": "./locales/ko.json",
+      "en": "./locales/en.json",
+      "ja": "./locales/ja.json",
+      "zh": "./locales/zh.json",
+      "zh-Hans": "./locales/zh.json"
+    },
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "io.github.seungahhong.kidsvaccination",
