@@ -76,35 +76,6 @@
           ]
         }
       }
-    },
-    "advisory": {
-      "ageRatingOverride": "NONE",
-      "alcoholTobaccoOrDrugUseOrReferences": "NONE",
-      "contests": "NONE",
-      "gambling": false,
-      "gamblingSimulated": "NONE",
-      "horrorOrFearThemes": "NONE",
-      "kidsAgeBand": null,
-      "koreaAgeRatingOverride": "NONE",
-      "lootBox": false,
-      "matureOrSuggestiveThemes": "NONE",
-      "medicalOrTreatmentInformation": "INFREQUENT_OR_MILD",
-      "profanityOrCrudeHumor": "NONE",
-      "sexualContentGraphicAndNudity": "NONE",
-      "sexualContentOrNudity": "NONE",
-      "unrestrictedWebAccess": false,
-      "violenceCartoonOrFantasy": "NONE",
-      "violenceRealistic": "NONE",
-      "violenceRealisticProlongedGraphicOrSadistic": "NONE",
-      "advertising": false,
-      "ageAssurance": false,
-      "ageRatingOverrideV2": "NONE",
-      "developerAgeRatingInfoUrl": null,
-      "gunsOrOtherWeapons": "NONE",
-      "healthOrWellnessTopics": true,
-      "messagingAndChat": false,
-      "parentalControls": false,
-      "userGeneratedContent": false
     }
   }
 }

@@ -148,7 +148,7 @@ TestFlight에 올라간 빌드와 App Store에 나가는 빌드는 같은 파일
 준비된 것:
 
 - [x] 빌드 설정: `eas.json` production 프로필(빌드 번호는 EAS 원격 관리), `usesNonExemptEncryption: false`(암호화 신고 자동 처리)
-- [x] 스토어 정보: `store.config.json`(EAS Metadata)에 한국어·영어 제목·부제·설명·키워드·홍보 문구, 카테고리(의료 · 건강 및 피트니스), 연령 등급 설문, 저작권
+- [x] 스토어 정보: `store.config.json`(EAS Metadata)에 한국어·영어 제목·부제·설명·키워드·홍보 문구, 카테고리(의료 · 건강 및 피트니스), 저작권
 - [x] 지원·개인정보처리방침 페이지: `docs/`(GitHub Pages)
   - 지원: <https://seungahhong.github.io/kids-vaccination/>
   - 개인정보처리방침: <https://seungahhong.github.io/kids-vaccination/privacy.html>
@@ -161,10 +161,11 @@ TestFlight에 올라간 빌드와 App Store에 나가는 빌드는 같은 파일
    eas build -p ios --profile production
    eas submit -p ios --latest
    ```
-2. 스토어 정보 올리기: `eas metadata:push`(설명·URL·카테고리·연령 등급·스크린샷). 먼저 `eas metadata:lint`로 형식을 검사합니다
+2. 스토어 정보 올리기: `eas metadata:push`(설명·URL·카테고리·스크린샷). 먼저 `eas metadata:lint`로 형식을 검사합니다. 연령 등급은 넣지 않았습니다. Apple이 연령 등급 설문에 새 필수 항목(`socialMedia`)을 더했는데 EAS CLI 28.1.1이 아직 보내지 못해 업로드가 실패하기 때문입니다
 3. App Store Connect에서 직접 할 일
    - [ ] 앱 정보 → 기본 언어를 한국어로 지정
    - [ ] 앱 개인정보 보호 → "데이터를 수집하지 않음"
+   - [ ] 앱 정보 → 연령 등급 설문: 의료 또는 치료 정보 "가끔/가벼움", 건강 또는 웰니스 주제 "예", 소셜 미디어·메시지·사용자 생성 콘텐츠·광고·도박·폭력 등 나머지는 모두 "없음/아니요"
    - [ ] 가격 및 사용 가능 여부 → 무료, 출시 국가(EU 포함이면 DSA 판매자 신고)
    - [ ] 버전 1.0 → 빌드 선택, 스크린샷·설명이 올라왔는지 확인
    - [ ] 앱 심사 정보 → 연락처(이름·이메일·전화)와 메모. 메모 예: "로그인 없음. 홈에서 생년월일을 입력하면 일정이 보입니다. 접종 알림은 기기 로컬 알림이며 설정 탭에서 끌 수 있습니다. 일정 출처: 질병관리청 2026년 국가예방접종 지침, 대한소아청소년과학회 권장 일정"
