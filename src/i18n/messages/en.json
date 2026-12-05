@@ -1,6 +1,7 @@
 {
   "common": {
     "appName": "Baby Vaccination Schedule",
+    "headerName": "Baby Shots",
     "home": "Home",
     "schedule": "Schedule",
     "settings": "Settings",

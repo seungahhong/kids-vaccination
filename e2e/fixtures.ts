@@ -52,9 +52,9 @@ export const test = base.extend<Fixtures>({
   },
 });
 
-/** 화면 배경(tokens.background)의 computed 색: 라이트 #fafaf9, 다크 #1c1917 */
-export const LIGHT_BG = "rgb(250, 250, 249)";
-export const DARK_BG = "rgb(28, 25, 23)";
+/** 화면 배경(tokens.background)의 computed 색: 라이트 #fff8f1(크림), 다크 #211a1a(코코아) */
+export const LIGHT_BG = "rgb(255, 248, 241)";
+export const DARK_BG = "rgb(33, 26, 26)";
 
 /** 하단 탭의 한국어 접근 이름(탭 순서) */
 export const TAB_NAMES_KO = ["홈", "접종 일정", "설정"] as const;

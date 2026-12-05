@@ -53,7 +53,8 @@ import type {
 
 // 일정 화면(FR-03~07·12·16, 설계서 §2.2·§5.9). 저장된 아이가 없으면(손상 값 포함, AC-18.5) 제목과 EmptySchedule만 렌더한다
 // (필터·면책 미표시, P-12). 제목은 빈 상태에도 둔다 — 다른 화면처럼 화면 제목 heading으로 탐색할 수 있게 한다(리뷰 R1-08).
-// 있으면 제목(role=heading → 웹 <h1>) · 아이 선택 ChildSelector(FR-16, v1.6까지는 schedule-birthdate 줄) · Disclaimer(placement "top", U-14) · FilterTabs ·
+// 있으면 제목(role=heading → 웹 <h1>) · 제목 아래 안내 줄 Disclaimer(placement "caption", 2026-12-05 사용자 결정. 그 전에는 아이 선택과
+// 필터 사이의 상자, U-14) · 아이 선택 ChildSelector(FR-16, v1.6까지는 schedule-birthdate 줄) · FilterTabs ·
 // 목록 패널(role="tabpanel": 월령 그룹 GroupHeader + ScheduleCard) 순이다. 패널은 aria-labelledby로 선택된 필터 탭에 이어진다(리뷰 R1-05).
 // 패널은 sectionSchedule의 구역 순서다: "전체"는 접종할 구역(곧 접종·예정) → 완료 구역(완료 체크한 곧 접종·예정, U-19)
 // → 지난 구역이고(U-13), "예정"은 접종할 구역 → 완료 구역이다. 첫 구역이 아닌 구역 앞에만 구역 제목 SectionTitle
@@ -90,6 +91,7 @@ export default function ScheduleScreen(): ReactElement {
   return (
     <Screen testID="screen-schedule" scroll>
       <ScheduleTitle />
+      <Disclaimer placement="caption" />
       <ChildSelector
         items={children}
         selected={activeChild.id}
@@ -256,7 +258,6 @@ function ScheduleBody({ child }: { readonly child: Child }): ReactElement {
 
   return (
     <>
-      <Disclaimer placement="top" />
       <FilterTabs value={filter} onChange={setFilter} />
       <View
         role="tabpanel"
@@ -300,7 +301,7 @@ function ScheduleBody({ child }: { readonly child: Child }): ReactElement {
 }
 
 const styles = StyleSheet.create({
-  title: { fontSize: FONT_SIZE.xl, fontWeight: "700" },
+  title: { fontSize: FONT_SIZE.xl, fontWeight: "800" },
   group: { marginBottom: SPACING.lg },
   sectionTitle: {
     fontSize: FONT_SIZE.md,

@@ -1,6 +1,7 @@
 {
   "common": {
     "appName": "아기 예방접종 일정",
+    "headerName": "아기접종",
     "home": "홈",
     "schedule": "접종 일정",
     "settings": "설정",

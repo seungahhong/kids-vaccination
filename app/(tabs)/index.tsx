@@ -1,9 +1,10 @@
 import { useRouter } from "expo-router";
-import { Syringe } from "lucide-react-native";
 import type { ReactElement } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
+import { Sparkle } from "@/components/common/BabyMascot";
 import { Screen } from "@/components/common/Screen";
+import { VaccineCalendar } from "@/components/common/VaccineCalendar";
 import { AddChildForm } from "@/components/home/AddChildForm";
 import { SavedChildren } from "@/components/home/SavedChildren";
 import { useChildren } from "@/contexts/ChildrenContext";
@@ -40,10 +41,15 @@ export default function HomeScreen(): ReactElement {
   return (
     <Screen testID="screen-home" scroll>
       <View style={styles.hero}>
-        <View
-          style={[styles.iconCircle, { backgroundColor: tokens.primarySoft }]}
-        >
-          <Syringe color={tokens.onPrimarySoft} size={40} />
+        <View style={styles.heroArt}>
+          <View
+            style={[styles.iconCircle, { backgroundColor: tokens.primarySoft }]}
+          >
+            <VaccineCalendar testID="home-hero-art" size={68} />
+          </View>
+          <Sparkle size={22} style={styles.sparkleTopRight} />
+          <Sparkle size={14} tone="alt" style={styles.sparkleLeft} />
+          <Sparkle size={12} style={styles.sparkleBottomRight} />
         </View>
         <Text role="heading" style={[styles.title, { color: tokens.text }]}>
           {t("home.title")}
@@ -67,24 +73,29 @@ export default function HomeScreen(): ReactElement {
 }
 
 const styles = StyleSheet.create({
-  hero: { alignItems: "center", paddingVertical: SPACING.xl },
+  // 그림 원 96 · 위아래 여백 lg(2026-12-05 모바일 검증 L-8: 112 · xl이었을 때 320×568에서 제출 버튼이 첫 화면 밖이었다)
+  hero: { alignItems: "center", paddingVertical: SPACING.lg },
+  // 달력 + 주사기 그림 원(장식, 2026-12-05 아기자기 UI. 예전 주사기 아이콘을 테마 색 그림으로 바꿈). 반짝이는 원 둘레에 절대 위치라 제목 위치를 밀지 않는다
+  heroArt: { marginBottom: SPACING.lg },
   iconCircle: {
-    width: 80,
-    height: 80,
+    width: 96,
+    height: 96,
     borderRadius: RADIUS.full,
     alignItems: "center",
     justifyContent: "center",
-    marginBottom: SPACING.xl,
   },
+  sparkleTopRight: { position: "absolute", top: -4, right: -14 },
+  sparkleLeft: { position: "absolute", top: 34, left: -22 },
+  sparkleBottomRight: { position: "absolute", bottom: 6, right: -18 },
   title: {
     fontSize: FONT_SIZE.xxl,
-    fontWeight: "700",
+    fontWeight: "800",
     textAlign: "center",
     letterSpacing: -0.5,
   },
   subtitle: {
-    fontSize: FONT_SIZE.sm,
-    lineHeight: 22,
+    fontSize: FONT_SIZE.md,
+    lineHeight: 25,
     textAlign: "center",
     marginTop: SPACING.md,
   },

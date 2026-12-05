@@ -42,6 +42,10 @@ const SELECT_TEST_IDS: Readonly<Record<DatePart, string>> = {
   day: "birthdate-day",
 };
 
+/** react-native-web Text의 기본 글꼴과 같은 시스템 글꼴 목록 */
+const SYSTEM_FONT_STACK =
+  '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+
 export function BirthdatePicker({
   value,
   onChange,
@@ -84,10 +88,11 @@ export function BirthdatePicker({
     paddingLeft: SPACING.sm,
     paddingRight: SPACING.sm,
     fontSize: FONT_SIZE.md,
-    fontFamily: "inherit",
+    // 부모 div에 글꼴이 없어 inherit이 브라우저 기본(Times)이 되었다(2026-12-05 모바일 검증 L-9). RNW Text와 같은 시스템 글꼴을 쓴다
+    fontFamily: SYSTEM_FONT_STACK,
     color: tokens.text,
     backgroundColor: tokens.surface,
-    border: `1px solid ${tokens.border}`,
+    border: `1.5px solid ${tokens.inputBorder}`,
     borderRadius: RADIUS.md,
     // 브라우저 기본 펼침 목록이 앱 테마의 밝기를 따르게 한다
     colorScheme: scheme,

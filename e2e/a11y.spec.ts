@@ -151,7 +151,7 @@ test("G-6 (d) 홈: 하단 탭 3개·저장된 아이 바로가기·헤더의 아
   );
 });
 
-test("G-6 (d) 일정: 필터 3개(filter-all·upcoming·past)와 card-toggle 41개·완료 체크박스 complete-checkbox 28개(지난 카드 13개에는 없음, U-34)·면책 상자의 출처 링크 2개(U-38)의 boundingBox가 모두 48×48 이상이다", async ({
+test("G-6 (d) 일정: 필터 3개(filter-all·upcoming·past)와 card-toggle 41개·완료 체크박스 complete-checkbox 28개(지난 카드 13개에는 없음, U-34)·제목 아래 안내 줄의 출처 링크 2개(U-38)의 boundingBox가 모두 48×48 이상이다", async ({
   page,
   seed,
   screenOf,
@@ -481,7 +481,7 @@ for (const scheme of SCHEMES) {
       "완료",
       "접종 완료",
       "이 정보는 참고용이며",
-      // U-38: 면책 상자의 출처 링크(link on surface)
+      // U-38: 제목 아래 안내 줄의 출처 링크(link on background)
       "출처:",
       "질병관리청",
       "대한소아청소년과학회",
@@ -510,7 +510,7 @@ for (const scheme of SCHEMES) {
       `${scheme} 설정`,
       [...idle, ...confirming, ...languagePanel],
       [
-        "아기 예방접종 일정",
+        "아기접종",
         "라이트",
         "English",
         "저장된 아이 1명 (최대 10명)",

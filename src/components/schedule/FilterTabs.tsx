@@ -1,6 +1,7 @@
 import type { ReactElement } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
+import { withPressFeedback } from "@/components/common/pressFeedback";
 import { useI18n } from "@/contexts/I18nContext";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useRovingFocus } from "@/hooks/useRovingFocus";
@@ -69,14 +70,14 @@ export function FilterTabs({ value, onChange }: FilterTabsProps): ReactElement {
             aria-selected={selected}
             aria-controls={FILTER_PANEL_ID}
             onPress={() => onChange(key)}
-            style={[
+            style={withPressFeedback([
               styles.tab,
               {
                 backgroundColor: selected
                   ? tokens.primary
                   : tokens.chipBackground,
               },
-            ]}
+            ])}
           >
             <Text
               style={[
@@ -100,8 +101,8 @@ const styles = StyleSheet.create({
     minWidth: MIN_TOUCH_TARGET,
     alignItems: "center",
     justifyContent: "center",
-    paddingHorizontal: SPACING.md,
-    borderRadius: RADIUS.sm,
+    paddingHorizontal: SPACING.lg,
+    borderRadius: RADIUS.full,
   },
-  label: { fontSize: FONT_SIZE.sm, fontWeight: "600" },
+  label: { fontSize: FONT_SIZE.sm, fontWeight: "700" },
 });

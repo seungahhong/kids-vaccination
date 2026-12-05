@@ -1,6 +1,7 @@
 import type { ReactElement } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
+import { withPressFeedback } from "@/components/common/pressFeedback";
 import { useI18n } from "@/contexts/I18nContext";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useRovingFocus } from "@/hooks/useRovingFocus";
@@ -45,6 +46,7 @@ export function ChildSelector({
         horizontal
         showsHorizontalScrollIndicator={false}
         style={styles.scroll}
+        contentContainerStyle={styles.scrollContent}
       >
         <View
           testID="schedule-child-selector"
@@ -62,14 +64,14 @@ export function ChildSelector({
                 role="radio"
                 aria-checked={checked}
                 onPress={() => onSelect(child.id)}
-                style={[
+                style={withPressFeedback([
                   styles.chip,
                   {
                     backgroundColor: checked
                       ? tokens.primary
                       : tokens.chipBackground,
                   },
-                ]}
+                ])}
               >
                 <Text
                   numberOfLines={1}
@@ -103,7 +105,10 @@ const styles = StyleSheet.create({
     marginTop: SPACING.sm,
     marginBottom: SPACING.lg,
   },
-  scroll: { flexGrow: 0 },
+  // 가로 스크롤 줄은 화면 끝까지 닿게 본문 여백(lg)만큼 밖으로 넓히고 안쪽 여백으로 첫 칩 위치를 맞춘다.
+  // 본문 여백에서 칩이 잘려 다음 칩이 있다는 단서가 없었다(2026-12-05 모바일 검증 L-10)
+  scroll: { flexGrow: 0, marginHorizontal: -SPACING.lg },
+  scrollContent: { paddingHorizontal: SPACING.lg },
   row: { flexDirection: "row", gap: SPACING.sm },
   chip: {
     minHeight: MIN_TOUCH_TARGET,

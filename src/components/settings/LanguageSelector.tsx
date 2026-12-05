@@ -1,6 +1,7 @@
 import type { ReactElement } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
+import { withPressFeedback } from "@/components/common/pressFeedback";
 import { useI18n } from "@/contexts/I18nContext";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useRovingFocus } from "@/hooks/useRovingFocus";
@@ -67,12 +68,12 @@ export function LanguageSelector({
               onChange(code);
               onPick?.(code);
             }}
-            style={[
+            style={withPressFeedback([
               styles.option,
               {
                 backgroundColor: checked ? tokens.primarySoft : tokens.surface,
               },
-            ]}
+            ])}
           >
             <Text style={[styles.flag, { color }]}>{flag}</Text>
             <Text style={[styles.label, { color }]}>{nativeName}</Text>

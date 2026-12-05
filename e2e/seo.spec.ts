@@ -94,7 +94,7 @@ test.describe("SEO 기기 언어 ja-JP", () => {
   });
 });
 
-test("SEO head에 meta description·theme-color(라이트 #fafaf9·다크 #1c1917)·Open Graph 기본 태그(ko_KR + 대체 언어 3개)가 있다", async ({
+test("SEO head에 meta description·theme-color(라이트 #fff8f1·다크 #211a1a)·Open Graph 기본 태그(ko_KR + 대체 언어 3개)가 있다", async ({
   page,
   screenOf,
 }) => {
@@ -111,13 +111,13 @@ test("SEO head에 meta description·theme-color(라이트 #fafaf9·다크 #1c191
       page,
       '[name="theme-color"][media="(prefers-color-scheme: light)"]'
     )
-  ).toBe("#fafaf9");
+  ).toBe("#fff8f1");
   expect(
     await metaContent(
       page,
       '[name="theme-color"][media="(prefers-color-scheme: dark)"]'
     )
-  ).toBe("#1c1917");
+  ).toBe("#211a1a");
 
   expect(await metaContent(page, '[property="og:title"]')).toBe(TITLE_KO);
   expect(await metaContent(page, '[property="og:description"]')).toContain(

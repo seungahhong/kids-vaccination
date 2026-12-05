@@ -17,6 +17,7 @@ import {
   View,
 } from "react-native";
 
+import { withPressFeedback } from "@/components/common/pressFeedback";
 import { moveFocus } from "@/components/common/moveFocus";
 import { useChildren } from "@/contexts/ChildrenContext";
 import { useI18n } from "@/contexts/I18nContext";
@@ -168,7 +169,10 @@ function ChildRow({
               testID="child-delete-confirm"
               role="button"
               onPress={() => onConfirmDelete(id)}
-              style={[styles.action, { backgroundColor: tokens.danger }]}
+              style={withPressFeedback([
+                styles.action,
+                { backgroundColor: tokens.danger },
+              ])}
             >
               <Text style={[styles.actionLabel, { color: tokens.onDanger }]}>
                 {t("settings.confirm")}
@@ -178,10 +182,10 @@ function ChildRow({
               testID="child-delete-cancel"
               role="button"
               onPress={() => changeStep(false)}
-              style={[
+              style={withPressFeedback([
                 styles.action,
                 { backgroundColor: tokens.chipBackground },
-              ]}
+              ])}
             >
               <Text style={[styles.actionLabel, { color: tokens.chipText }]}>
                 {t("settings.cancel")}
@@ -197,7 +201,10 @@ function ChildRow({
           aria-label={formatMessage(t("settings.deleteChild"), { name: label })}
           onPress={() => changeStep(true)}
           onLayout={focusAfterLayout("deleteButton")}
-          style={[styles.deleteButton, { borderColor: tokens.danger }]}
+          style={withPressFeedback([
+            styles.deleteButton,
+            { borderColor: tokens.danger },
+          ])}
         >
           <Trash2 color={tokens.danger} size={16} />
           <Text style={[styles.deleteLabel, { color: tokens.danger }]}>
@@ -305,14 +312,16 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.md,
   },
   confirmText: { fontSize: FONT_SIZE.sm },
-  actions: { flexDirection: "row", gap: SPACING.sm },
+  // 확인·취소는 같은 폭으로 나눠 갖고 사이를 md만큼 띄운다(2026-12-05 모바일 검증 B-5: 56×48 두 개가 왼쪽에 붙어 작고 잘못 누르기 쉬웠다)
+  actions: { flexDirection: "row", gap: SPACING.md },
   action: {
+    flex: 1,
     minHeight: MIN_TOUCH_TARGET,
     minWidth: MIN_TOUCH_TARGET,
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: SPACING.lg,
-    borderRadius: RADIUS.sm,
+    borderRadius: RADIUS.full,
   },
   actionLabel: { fontSize: FONT_SIZE.sm, fontWeight: "600" },
 });

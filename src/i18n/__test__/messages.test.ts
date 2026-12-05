@@ -279,6 +279,7 @@ const LEGACY_RESET_TEXTS: readonly string[] = [
  */
 const EXPECTED_KEYS: readonly string[] = [
   "common.appName",
+  "common.headerName",
   "common.loading",
   "common.home",
   "common.schedule",
@@ -387,9 +388,9 @@ describe("G-5 §2.3.0-b 확정 번역 키(신규·변경·제거)", () => {
     }
   });
 
-  it("G-5 최종 키 집합은 원본 − 제거 11개 + 신규 8개 + 리뷰 추가 1개(R1-07) + U-13 추가 1개 + U-15 추가 2개 + FR-14 추가 3개 − U-24 제거 1개(settings.themeSystem) + FR-16 추가 12개 + 출처 1개(common.dataSource) + 접근성 3개(R4) + 출처 링크 3개(U-38) = 73개와 정확히 같다(초과 키 검사)", () => {
+  it("G-5 최종 키 집합은 원본 − 제거 11개 + 신규 8개 + 리뷰 추가 1개(R1-07) + U-13 추가 1개 + U-15 추가 2개 + FR-14 추가 3개 − U-24 제거 1개(settings.themeSystem) + FR-16 추가 12개 + 출처 1개(common.dataSource) + 접근성 3개(R4) + 출처 링크 3개(U-38) + 헤더 짧은 이름 1개(2026-12-05 모바일 검증 L-1) = 74개와 정확히 같다(초과 키 검사)", () => {
     expect(dotPaths(ko)).toEqual([...EXPECTED_KEYS].sort());
-    expect(EXPECTED_KEYS).toHaveLength(73);
+    expect(EXPECTED_KEYS).toHaveLength(74);
   });
 
   it("G-5 U-24 settings.themeSystem('시스템' 테마)은 4개 파일 모두에 없다", () => {
@@ -460,6 +461,10 @@ describe("U-15 분류 배지 키", () => {
 
 /** 다른 AC가 의존하는 원본 키의 값(§8 P-11: 그 밖의 원본 키는 값까지 유지) */
 const RETAINED_VALUES: readonly (readonly [string, ValuesByLocale])[] = [
+  [
+    "common.headerName",
+    { ko: "아기접종", en: "Baby Shots", ja: "赤ちゃん接種", zh: "宝宝疫苗" },
+  ],
   ["common.home", { ko: "홈", en: "Home", ja: "ホーム", zh: "首页" }],
   [
     "common.schedule",

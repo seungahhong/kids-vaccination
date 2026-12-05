@@ -86,7 +86,7 @@ describe("AC-11.5 ThemeProvider는 OS 색 모드와 무관하게 저장 선호(�
       expect(screen.getByTestId("ready")).toHaveTextContent("true")
     );
     expect(screen.getByTestId("container")).toHaveStyle({
-      backgroundColor: "#fafaf9",
+      backgroundColor: "#fff8f1",
     });
 
     spy.mockReturnValue("dark");
@@ -97,7 +97,7 @@ describe("AC-11.5 ThemeProvider는 OS 색 모드와 무관하게 저장 선호(�
     );
 
     expect(screen.getByTestId("container")).toHaveStyle({
-      backgroundColor: "#fafaf9",
+      backgroundColor: "#fff8f1",
     });
     expect(screen.getByTestId("scheme")).toHaveTextContent("light");
     expect(AsyncStorage.setItem).not.toHaveBeenCalled();

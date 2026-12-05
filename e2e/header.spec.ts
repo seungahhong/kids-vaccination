@@ -23,7 +23,7 @@ const SCREENS = [
   ["설정", "/settings", "settings"],
 ] as const;
 
-test("AC-20.1 홈·일정·설정 화면마다 맨 위 헤더에 앱 이름 '아기 예방접종 일정', 테마 스위치(role switch '다크모드', aria-checked=false), 언어 버튼(이름 '언어: 한국어', aria-expanded=false)이 있고 헤더는 화면 제목(level 1 heading)보다 위에 있다", async ({
+test("AC-20.1 홈·일정·설정 화면마다 맨 위 헤더에 짧은 앱 이름 '아기접종', 테마 스위치(role switch '다크모드', aria-checked=false), 언어 버튼(이름 '언어: 한국어', aria-expanded=false)이 있고 헤더는 화면 제목(level 1 heading)보다 위에 있다", async ({
   page,
   seed,
   screenOf,
@@ -37,9 +37,7 @@ test("AC-20.1 홈·일정·설정 화면마다 맨 위 헤더에 앱 이름 '아
     const scope = screenOf(name);
     const header = scope.getByTestId("app-header");
     await expect(header).toBeVisible();
-    await expect(header.getByTestId("header-app-name")).toHaveText(
-      "아기 예방접종 일정"
-    );
+    await expect(header.getByTestId("header-app-name")).toHaveText("아기접종");
     await expect(header.getByRole("heading")).toHaveCount(0);
     const themeSwitch = header.getByRole("switch", {
       name: "다크모드",
@@ -62,7 +60,7 @@ test("AC-20.1 홈·일정·설정 화면마다 맨 위 헤더에 앱 이름 '아
   ).toHaveText([...TAB_NAMES_KO]);
 });
 
-test("AC-20.2 일정 화면 헤더의 테마 스위치를 누르면 aria-checked=true·배경 rgb(28, 25, 23)·저장값 'dark'이고 설정 화면의 theme-option-dark가 checked이며, 새로고침 뒤에도 다크이고 다시 누르면 라이트·저장값 'light'다", async ({
+test("AC-20.2 일정 화면 헤더의 테마 스위치를 누르면 aria-checked=true·배경 rgb(33, 26, 26)·저장값 'dark'이고 설정 화면의 theme-option-dark가 checked이며, 새로고침 뒤에도 다크이고 다시 누르면 라이트·저장값 'light'다", async ({
   page,
   seed,
   screenOf,
@@ -136,9 +134,7 @@ test("AC-20.3 홈 헤더의 언어 버튼을 누르면 aria-expanded=true이고 
   await expect(languageButton).toBeFocused();
   await expect(languageButton).toHaveAttribute("aria-expanded", "false");
   await expect(languageButton).toHaveAccessibleName("Language: English");
-  await expect(home.getByTestId("header-app-name")).toHaveText(
-    "Baby Vaccination Schedule"
-  );
+  await expect(home.getByTestId("header-app-name")).toHaveText("Baby Shots");
   await expect(
     page.getByRole("tab", { name: "Settings", exact: true })
   ).toBeVisible();
@@ -265,9 +261,7 @@ test("AC-20.5 일정 화면에서 언어 메뉴를 열면 헤더 높이와 본�
   );
   await expect(upcomingFilter).toHaveAttribute("aria-selected", "false");
   await expect(schedule.getByTestId("header-language-button")).toBeFocused();
-  await expect(schedule.getByTestId("header-app-name")).toHaveText(
-    "아기 예방접종 일정"
-  );
+  await expect(schedule.getByTestId("header-app-name")).toHaveText("아기접종");
   expect(await readStorage(page, LOCALE_KEY)).toBeNull();
   expect(errors).toEqual([]);
 });

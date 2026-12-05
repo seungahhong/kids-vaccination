@@ -11,22 +11,24 @@ import { DATA_SOURCES, type DataSourceId } from "@/lib/dataSources";
 import { isoDateToDate } from "@/lib/date";
 import { formatDisplayDate } from "@/lib/format";
 import { VACCINATIONS_UPDATED_AT } from "@/lib/vaccinationData";
-import { FONT_SIZE, MIN_TOUCH_TARGET, RADIUS, SPACING } from "@/theme/tokens";
+import { FONT_SIZE, MIN_TOUCH_TARGET, SPACING } from "@/theme/tokens";
 
 // 의료 면책 문구(FR-12, 설계서 §5.8): 일정·설정 화면 공용. testID disclaimer, 텍스트는 t('common.disclaimer').
 // placement "bottom"(기본, 설정 화면 하단)은 자체 배경 없이 화면 배경 위에 가운데 정렬로 놓인다 → textSecondary on background.
 // 그 아래 줄(testID disclaimer-source)은 데이터 출처와 마지막 업데이트 날짜다. 면책 문구 자체(common.disclaimer)는 AC-16.4가 원문으로
 // 고정하므로 키를 따로 둔다.
-// "top"(일정 화면 목록 위, U-14)은 surface 배경 + border 안내 상자다 → textSecondary on surface. 둘 다 CONTRAST_PAIRS 등록 쌍이다.
-// "top"은 정보 아이콘 + 면책 문구 한 문장을 캡션 크기(12pt)로 둔다(U-36, 2026-11-29 모바일 가독성 리서치). 그 전에는 출처 줄까지
+// "caption"(일정 화면 제목 바로 아래)은 상자 없이 화면 배경 위에 놓인 부제 같은 안내 줄이다 → textSecondary on background.
+// 둘 다 CONTRAST_PAIRS 등록 쌍이다. 2026-12-05 사용자 결정: 그 전에는 surface 배경 + border 상자("top", U-14)로 아이 칩과 필터 사이에
+// 있었는데, 목록 중간에 낀 상자처럼 어색해 보였다. 맨 아래로 내리면 카드 41장 뒤라 보이지 않아 제목 아래 부제 자리로 옮겼다.
+// "caption"은 정보 아이콘 + 면책 문구 한 문장을 캡션 크기(13pt)로 둔다(U-36, 2026-11-29 모바일 가독성 리서치). 그 전에는 출처 줄까지
 // 14pt 3줄이라 첫 카드를 아래로 밀었다. 출처 문장 전체와 업데이트 날짜는 설정 화면 하단("bottom")에서만 보인다.
 // 그 아래 줄 disclaimer-sources는 출처를 짧은 바깥 링크로 보여 준다(U-38): "출처:" + 기관 이름 링크 disclaimer-source-link-{kdca|kps}
-// (DATA_SOURCES, 기관 누리집을 기기 브라우저로 연다). 링크 글자는 link on surface(CONTRAST_PAIRS 등록 쌍) + 밑줄이다(색만으로 구분하지 않음).
-// 링크의 터치 영역은 48×48(MIN_TOUCH_TARGET)이지만 글자는 12pt 한 줄이라, 줄을 위로 겹쳐(음수 marginTop) 상자가 길어지지 않게 한다.
-// 터치 영역은 상자 밖으로 내보내지 않는다(Android는 부모 밖으로 나간 자식의 터치를 받지 않는다) — 상자의 아래 여백을 없애고
+// (DATA_SOURCES, 기관 누리집을 기기 브라우저로 연다). 링크 글자는 link on background(CONTRAST_PAIRS 등록 쌍) + 밑줄이다(색만으로 구분하지 않음).
+// 링크의 터치 영역은 48×48(MIN_TOUCH_TARGET)이지만 글자는 13pt 한 줄이라, 줄을 위로 겹쳐(음수 marginTop) 상자가 길어지지 않게 한다.
+// 터치 영역은 안내 줄 밖으로 내보내지 않는다(Android는 부모 밖으로 나간 자식의 터치를 받지 않는다) — 아래 여백을 없애고
 // 링크 터치 영역의 아래쪽이 그 자리를 채운다.
 export type DisclaimerProps = {
-  readonly placement?: "top" | "bottom";
+  readonly placement?: "caption" | "bottom";
 };
 
 /** 출처 링크의 이름 키(기관 이름). 언어 누락·초과는 컴파일 오류다 */
@@ -41,14 +43,9 @@ export function Disclaimer({
   const { t, locale } = useI18n();
   const { tokens } = useTheme();
 
-  if (placement === "top") {
+  if (placement === "caption") {
     return (
-      <View
-        style={[
-          styles.topContainer,
-          { backgroundColor: tokens.surface, borderColor: tokens.border },
-        ]}
-      >
+      <View style={styles.topContainer}>
         <View style={styles.topIcon}>
           <Info color={tokens.textSecondary} size={TOP_ICON_SIZE} />
         </View>
@@ -105,11 +102,11 @@ export function Disclaimer({
   );
 }
 
-/** "top" 안내 상자의 정보 아이콘 크기(pt) */
+/** "caption" 안내 줄의 정보 아이콘 크기(pt) */
 const TOP_ICON_SIZE = 16;
 
-/** "top" 면책 문구 줄 높이(pt). 아이콘을 첫 줄 가운데에 맞춘다 */
-const TOP_LINE_HEIGHT = 18;
+/** "caption" 면책 문구 줄 높이(pt). 아이콘을 첫 줄 가운데에 맞춘다 */
+const TOP_LINE_HEIGHT = 19;
 
 /** 출처 링크의 터치 영역이 글자 한 줄 위·아래로 더 차지하는 높이(pt) */
 const TOP_LINK_PADDING = (MIN_TOUCH_TARGET - TOP_LINE_HEIGHT) / 2;
@@ -120,11 +117,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "flex-start",
     gap: SPACING.sm,
-    paddingTop: SPACING.sm,
-    paddingHorizontal: SPACING.md,
-    borderWidth: 1,
-    borderRadius: RADIUS.md,
-    marginBottom: SPACING.lg,
+    marginTop: SPACING.sm,
   },
   topIcon: { height: TOP_LINE_HEIGHT, justifyContent: "center" },
   topBody: { flex: 1 },
@@ -149,6 +142,6 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     textDecorationLine: "underline",
   },
-  text: { fontSize: FONT_SIZE.sm, lineHeight: 20, textAlign: "center" },
+  text: { fontSize: FONT_SIZE.sm, lineHeight: 23, textAlign: "center" },
   source: { marginTop: SPACING.xs },
 });

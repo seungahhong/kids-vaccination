@@ -2,6 +2,7 @@ import type { ReactElement } from "react";
 import { Linking, Pressable } from "react-native";
 
 import type { ExternalLinkProps } from "./ExternalLink.types";
+import { withPressFeedback } from "./pressFeedback";
 
 // 바깥 링크의 네이티브 구현(U-38): role="link" Pressable을 누르면 Linking.openURL로 기기의 기본 브라우저를 연다.
 // 웹 번들은 Metro가 같은 이름의 ExternalLink.web.tsx(<a target="_blank">)를 고른다.
@@ -22,7 +23,7 @@ export function ExternalLink({
       onPress={() => {
         Linking.openURL(href).catch(() => {});
       }}
-      style={style}
+      style={withPressFeedback(style)}
     >
       {children}
     </Pressable>

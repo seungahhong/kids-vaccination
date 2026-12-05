@@ -1,6 +1,7 @@
 {
   "common": {
     "appName": "宝宝疫苗接种日程",
+    "headerName": "宝宝疫苗",
     "home": "首页",
     "schedule": "接种日程",
     "settings": "设置",

@@ -1,6 +1,6 @@
 import { DATA_SOURCES } from "@/lib/dataSources";
 
-// U-38: 일정 화면 면책 상자의 출처 링크 목록. 주소는 기관 누리집 첫 화면(https)이고 화면 순서는 질병관리청 → 대한소아청소년과학회다.
+// U-38: 일정 화면 제목 아래 안내 줄의 출처 링크 목록. 주소는 기관 누리집 첫 화면(https)이고 화면 순서는 질병관리청 → 대한소아청소년과학회다.
 describe("U-38 DATA_SOURCES", () => {
   it("U-38 출처는 kdca(질병관리청 예방접종도우미) → kps(대한소아청소년과학회) 순서의 2개이고 id가 겹치지 않는다", () => {
     expect(DATA_SOURCES.map(({ id }) => id)).toEqual(["kdca", "kps"]);

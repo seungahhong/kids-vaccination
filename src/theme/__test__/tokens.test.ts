@@ -54,15 +54,11 @@ describe("G-6 (a) CONTRAST_PAIRS 토큰 대비 ≥ 4.5:1 (두 테마)", () => {
     }
   });
 
-  it("G-6 textSecondary는 surfaceMuted 위에 쓰지 않는다(원본 stone-500 on stone-100 = 4.40 미달 조합은 등록하지 않음)", () => {
+  it("G-6 textSecondary는 surfaceMuted 위에 쓰지 않는다(원본 stone-500 on stone-100 = 4.40 미달이라 등록하지 않은 조합. 옅은 카드 글자는 textPast)", () => {
     expect(CONTRAST_PAIRS).not.toContainEqual([
       "textSecondary",
       "surfaceMuted",
     ]);
-    // 배제 이유: light에서 4.5 미달
-    expect(
-      contrastRatio(lightTokens.textSecondary, lightTokens.surfaceMuted)
-    ).toBeLessThan(MIN_TEXT_CONTRAST);
   });
 
   it.each(["light", "dark"] as const)(
@@ -132,32 +128,16 @@ describe("G-6 (a) WCAG 대비 계산(src/theme/contrast.ts)", () => {
     );
   });
 
-  it("G-6 contrastRatio는 설계서 §4.5 실측값과 일치한다(소수 둘째 자리)", () => {
-    // light
-    expect(contrastRatio(lightTokens.text, lightTokens.background)).toBeCloseTo(
-      16.74,
-      2
-    );
-    expect(
-      contrastRatio(lightTokens.textSecondary, lightTokens.background)
-    ).toBeCloseTo(4.59, 2);
-    expect(
-      contrastRatio(lightTokens.onPrimary, lightTokens.primary)
-    ).toBeCloseTo(5.47, 2);
-    expect(
-      contrastRatio(lightTokens.badgeSoonText, lightTokens.badgeSoonBackground)
-    ).toBeCloseTo(4.88, 2);
-    expect(
-      contrastRatio(lightTokens.danger, lightTokens.background)
-    ).toBeCloseTo(4.62, 2);
-    // dark
-    expect(
-      contrastRatio(darkTokens.tabInactive, darkTokens.surface)
-    ).toBeCloseTo(6.01, 2);
-    expect(contrastRatio(darkTokens.danger, darkTokens.surface)).toBeCloseTo(
-      5.48,
-      2
-    );
+  it("G-6 contrastRatio는 설계서 §4.5 실측값과 일치한다(소수 둘째 자리, 옛 stone·teal 값으로 계산기만 교차 검증)", () => {
+    // light: text/background, textSecondary/background, onPrimary/primary, badgeSoon, danger/background
+    expect(contrastRatio("#1c1917", "#fafaf9")).toBeCloseTo(16.74, 2);
+    expect(contrastRatio("#78716c", "#fafaf9")).toBeCloseTo(4.59, 2);
+    expect(contrastRatio("#ffffff", "#0f766e")).toBeCloseTo(5.47, 2);
+    expect(contrastRatio("#c2410c", "#fff7ed")).toBeCloseTo(4.88, 2);
+    expect(contrastRatio("#dc2626", "#fafaf9")).toBeCloseTo(4.62, 2);
+    // dark: tabInactive/surface, danger/surface
+    expect(contrastRatio("#a8a29e", "#292524")).toBeCloseTo(6.01, 2);
+    expect(contrastRatio("#f87171", "#292524")).toBeCloseTo(5.48, 2);
   });
 
   it("G-6 MIN_TEXT_CONTRAST는 WCAG AA 본문 기준 4.5다", () => {
@@ -165,25 +145,48 @@ describe("G-6 (a) WCAG 대비 계산(src/theme/contrast.ts)", () => {
   });
 });
 
-// G-7 (NFR-06): light/dark 토큰 키 집합이 같고, primary(teal) 계열과 accent(orange) 계열, stone 배경 #fafaf9/#1c1917가 포함된다.
-// 값은 설계서 §4.5 토큰 표(PRD §3.4 요약)를 그대로 따른다 — E2E의 rgb 기대값(AC-11.x, AC-15.2)이 이 값에서 나온다.
+// G-7 (NFR-06): light/dark 토큰 키 집합이 같다. 값은 2026-12-05 아기자기 UI 개편의 따뜻한 파스텔 팔레트다(그 전 설계서 §4.5의 stone·teal).
+// E2E의 rgb 기대값(AC-11.x 배경, AC-15.2 탭 라벨, AC-8.2 배지, SEO theme-color)이 이 값에서 나온다.
 // U-35(2026-11-29)에서 상태 점을 없애며 그 색 토큰 4개(statusUpcoming·statusSoon·statusPast·statusCompleted)를 지웠다.
-// 원본의 teal·orange 톤은 상태 배지(badgeUpcoming*·badgeSoon*)가 이어 간다.
 describe("G-7 테마 토큰 키 동일성", () => {
-  it("G-7 THEME_TOKEN_KEYS는 설계서 §4.5의 28개 키 + 분류 배지 4개(U-15) + 완료 표시 4개(U-22: 배지 2·체크박스 2) + 헤더 메뉴 그림자 1개(U-25) − 상태 점 3개(U-35) + 링크 1개(U-38) = 35개이고 중복이 없다", () => {
-    expect(THEME_TOKEN_KEYS).toHaveLength(35);
-    expect(new Set(THEME_TOKEN_KEYS).size).toBe(35);
+  it("G-7 THEME_TOKEN_KEYS는 설계서 §4.5의 28개 키 + 분류 배지 4개(U-15) + 완료 표시 4개(U-22: 배지 2·체크박스 2) + 헤더 메뉴 그림자 1개(U-25) − 상태 점 3개(U-35) + 링크 1개(U-38) + 입력 테두리 1개(B-4) + 장식 그림 6개(마스코트 4·반짝이 2) = 42개이고 중복이 없다", () => {
+    expect(THEME_TOKEN_KEYS).toHaveLength(42);
+    expect(new Set(THEME_TOKEN_KEYS).size).toBe(42);
   });
 
-  it("U-38 link는 surface 위 등록 쌍이고 두 테마에서 primary(teal) 계열이다", () => {
+  it("U-38 link는 surface 위 등록 쌍이고 두 테마에서 주색(로즈) 계열이다", () => {
     expect(CONTRAST_PAIRS).toContainEqual(["link", "surface"]);
-    expect([lightTokens.link, darkTokens.link]).toEqual(["#0f766e", "#2dd4bf"]);
+    expect([lightTokens.link, darkTokens.link]).toEqual(["#b0344c", "#ff9fb0"]);
   });
+
+  it.each(["light", "dark"] as const)(
+    "B-4 %s 테마: 입력 칸 테두리(inputBorder)는 배경·surface와 3:1 이상이다(WCAG 1.4.11 비텍스트 대비)",
+    (scheme) => {
+      const tokens = THEMES[scheme];
+      expect(
+        contrastRatio(tokens.inputBorder, tokens.background)
+      ).toBeGreaterThanOrEqual(3);
+      expect(
+        contrastRatio(tokens.inputBorder, tokens.surface)
+      ).toBeGreaterThanOrEqual(3);
+    }
+  );
 
   it("U-35 상태 점 색 토큰(status*)은 없다", () => {
     expect(THEME_TOKEN_KEYS.filter((key) => key.startsWith("status"))).toEqual(
       []
     );
+  });
+
+  it("장식 그림 토큰(mascot*·sparkle*)은 글자가 아니라 CONTRAST_PAIRS에 없다", () => {
+    const decorative = THEME_TOKEN_KEYS.filter(
+      (key) => key.startsWith("mascot") || key.startsWith("sparkle")
+    );
+    expect(decorative).toHaveLength(6);
+    for (const [fg, bg] of CONTRAST_PAIRS) {
+      expect(decorative).not.toContain(fg);
+      expect(decorative).not.toContain(bg);
+    }
   });
 
   it("G-7 lightTokens와 darkTokens의 키 집합은 THEME_TOKEN_KEYS와 같다", () => {
@@ -199,70 +202,75 @@ describe("G-7 테마 토큰 키 동일성", () => {
     }
   });
 
-  it("G-7 primary(teal) 계열은 예정 배지, accent(orange) 계열은 곧 접종 배지가 두 테마에서 쓴다", () => {
+  it("G-7 예정 배지는 민트, 곧 접종 배지는 살구 계열이다(두 테마, AC-8.2 rgb 기대값)", () => {
     expect([
       lightTokens.badgeUpcomingText,
       lightTokens.badgeUpcomingBackground,
-    ]).toEqual(["#0f766e", "#f0fdfa"]);
+    ]).toEqual(["#17694c", "#e2f6ee"]);
     expect([
       darkTokens.badgeUpcomingText,
       darkTokens.badgeUpcomingBackground,
-    ]).toEqual(["#99f6e4", "#134e4a"]);
+    ]).toEqual(["#b4f0d8", "#1d4a3b"]);
     expect([
       lightTokens.badgeSoonText,
       lightTokens.badgeSoonBackground,
-    ]).toEqual(["#c2410c", "#fff7ed"]);
+    ]).toEqual(["#9c4a00", "#fff0d9"]);
     expect([darkTokens.badgeSoonText, darkTokens.badgeSoonBackground]).toEqual([
-      "#fed7aa",
-      "#7c2d12",
+      "#ffd9a8",
+      "#5c3410",
     ]);
+    expect([
+      lightTokens.badgePastBackground,
+      darkTokens.badgePastBackground,
+    ]).toEqual(["#f3ebe4", "#463936"]);
   });
 
-  it("G-7 stone 계열 배경은 light #fafaf9 / dark #1c1917이고 THEMES가 scheme별 토큰 객체를 가리킨다(AC-11.1·11.2 rgb 기대값)", () => {
-    expect(lightTokens.background).toBe("#fafaf9");
-    expect(darkTokens.background).toBe("#1c1917");
+  it("G-7 배경은 light 크림 #fff8f1 / dark 코코아 #211a1a이고 THEMES가 scheme별 토큰 객체를 가리킨다(AC-11.1·11.2 rgb 기대값)", () => {
+    expect(lightTokens.background).toBe("#fff8f1");
+    expect(darkTokens.background).toBe("#211a1a");
     expect(THEMES.light).toBe(lightTokens);
     expect(THEMES.dark).toBe(darkTokens);
   });
 
-  it("G-7 PRD §3.4 요약 값과 일치: 카드·지남 카드·본문·보조·지남 텍스트·CTA·탭·위험", () => {
+  it("G-7 카드·지남 카드·본문·보조·지남 텍스트·CTA·탭·위험 값", () => {
     expect([lightTokens.surface, darkTokens.surface]).toEqual([
       "#ffffff",
-      "#292524",
+      "#2f2525",
     ]);
     expect([lightTokens.surfaceMuted, darkTokens.surfaceMuted]).toEqual([
-      "#f5f5f4",
-      "#231f1d",
+      "#fbf1e7",
+      "#291f1f",
     ]);
-    expect([lightTokens.text, darkTokens.text]).toEqual(["#1c1917", "#fafaf9"]);
+    expect([lightTokens.text, darkTokens.text]).toEqual(["#3a2a26", "#fdf3ec"]);
     expect([lightTokens.textSecondary, darkTokens.textSecondary]).toEqual([
-      "#78716c",
-      "#a8a29e",
+      "#7a645b",
+      "#cdb8ae",
     ]);
     expect([lightTokens.textPast, darkTokens.textPast]).toEqual([
-      "#57534e",
-      "#a8a29e",
+      "#6a564e",
+      "#c2ada3",
     ]);
     expect([lightTokens.primary, darkTokens.primary]).toEqual([
-      "#0f766e",
-      "#0f766e",
+      "#c63d57",
+      "#f497a6",
     ]);
+    // 다크의 주색은 밝은 파스텔 핑크라 그 위 글자는 어두운 색이다
     expect([lightTokens.onPrimary, darkTokens.onPrimary]).toEqual([
       "#ffffff",
-      "#ffffff",
+      "#2b1216",
     ]);
-    // AC-15.2: 활성 탭 rgb(15, 118, 110), 비활성 탭 rgb(120, 113, 108)
+    // AC-15.2: 활성 탭 rgb(198, 61, 87), 비활성 탭 rgb(133, 105, 95)
     expect([lightTokens.tabActive, darkTokens.tabActive]).toEqual([
-      "#0f766e",
-      "#2dd4bf",
+      "#c63d57",
+      "#ff9fb0",
     ]);
     expect([lightTokens.tabInactive, darkTokens.tabInactive]).toEqual([
-      "#78716c",
-      "#a8a29e",
+      "#85695f",
+      "#bfa99f",
     ]);
     expect([lightTokens.danger, darkTokens.danger]).toEqual([
-      "#dc2626",
-      "#f87171",
+      "#d0342c",
+      "#ff8a80",
     ]);
   });
 });

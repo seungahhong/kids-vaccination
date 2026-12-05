@@ -37,7 +37,7 @@ test("AC-15.1 '/'에 진입하면 role=tab이 정확히 3개(홈·접종 일정�
   await expectOnlySelected(page, "홈");
 });
 
-test("AC-15.2 접종 일정 탭을 누르면 경로가 /schedule이 되고 그 탭만 selected이며 활성 라벨 rgb(15, 118, 110)·비활성 라벨 rgb(120, 113, 108)이다", async ({
+test("AC-15.2 접종 일정 탭을 누르면 경로가 /schedule이 되고 그 탭만 selected이며 활성 라벨 rgb(198, 61, 87)·비활성 라벨 rgb(133, 105, 95)이다", async ({
   page,
   screenOf,
 }) => {
@@ -55,8 +55,8 @@ test("AC-15.2 접종 일정 탭을 누르면 경로가 /schedule이 되고 그 �
   const inactiveLabel = page
     .getByRole("tab", { name: "홈", exact: true })
     .getByText("홈", { exact: true });
-  expect(await textColor(activeLabel)).toBe("rgb(15, 118, 110)");
-  expect(await textColor(inactiveLabel)).toBe("rgb(120, 113, 108)");
+  expect(await textColor(activeLabel)).toBe("rgb(198, 61, 87)");
+  expect(await textColor(inactiveLabel)).toBe("rgb(133, 105, 95)");
 });
 
 test("AC-15.3 /schedule에서 설정 탭, 이어서 홈 탭을 누르면 경로가 /settings, /가 되고 각 시점의 활성 탭이 selected다", async ({

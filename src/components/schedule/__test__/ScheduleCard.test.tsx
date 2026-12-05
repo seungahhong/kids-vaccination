@@ -52,6 +52,11 @@ function cardScope(id: string) {
 function expectCardTexts(id: string, texts: readonly string[]): void {
   const card = cardScope(id);
   for (const text of texts) {
+    // 기간은 조각(시작일 " ~ " / 끝날)마다 Text라(L-3) schedule-date 전체 글자로 확인한다
+    if (text.includes(" ~ ")) {
+      expect(card.getByTestId("schedule-date")).toHaveTextContent(text);
+      continue;
+    }
     expect(card.getByText(text)).toBeOnTheScreen();
   }
 }
@@ -378,9 +383,10 @@ describe("AC-19.1 [unit] 완료 체크박스", () => {
     expect(
       within(card.getByTestId("card-toggle")).queryByTestId("complete-checkbox")
     ).toBeNull();
+    // 폭 48, 높이는 헤더 전체로 늘어나되 최소 48(2026-12-05 모바일 검증 B-3: 카드 왼쪽 띠에 죽은 영역이 없게)
     expect(checkbox).toHaveStyle({
       width: MIN_TOUCH_TARGET,
-      height: MIN_TOUCH_TARGET,
+      minHeight: MIN_TOUCH_TARGET,
     });
 
     await fireEvent.press(checkbox);

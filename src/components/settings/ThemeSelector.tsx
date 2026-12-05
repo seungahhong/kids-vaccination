@@ -1,6 +1,7 @@
 import type { ReactElement } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
+import { withPressFeedback } from "@/components/common/pressFeedback";
 import { useI18n } from "@/contexts/I18nContext";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useRovingFocus } from "@/hooks/useRovingFocus";
@@ -53,14 +54,14 @@ export function ThemeSelector({
             role="radio"
             aria-checked={checked}
             onPress={() => onChange(preference)}
-            style={[
+            style={withPressFeedback([
               styles.option,
               {
                 backgroundColor: checked
                   ? tokens.primary
                   : tokens.chipBackground,
               },
-            ]}
+            ])}
           >
             <Text
               style={[
@@ -84,7 +85,7 @@ const styles = StyleSheet.create({
     minHeight: MIN_CONTROL_HEIGHT,
     alignItems: "center",
     justifyContent: "center",
-    borderRadius: RADIUS.md,
+    borderRadius: RADIUS.full,
     paddingHorizontal: SPACING.md,
   },
   label: { fontSize: FONT_SIZE.md, fontWeight: "600" },

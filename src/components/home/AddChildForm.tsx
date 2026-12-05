@@ -9,6 +9,7 @@ import {
   View,
 } from "react-native";
 
+import { withPressFeedback } from "@/components/common/pressFeedback";
 import { BirthdatePicker } from "@/components/home/BirthdatePicker";
 import { useChildren } from "@/contexts/ChildrenContext";
 import { useI18n } from "@/contexts/I18nContext";
@@ -139,7 +140,7 @@ export function AddChildForm({
             {
               color: tokens.text,
               backgroundColor: tokens.surface,
-              borderColor: tokens.border,
+              borderColor: tokens.inputBorder,
             },
           ]}
         />
@@ -149,10 +150,10 @@ export function AddChildForm({
         role="button"
         disabled={!canSubmit}
         onPress={submit}
-        style={[
+        style={withPressFeedback([
           styles.submit,
           { backgroundColor: tokens.primary, opacity: canSubmit ? 1 : 0.4 },
-        ]}
+        ])}
       >
         <Text style={[styles.submitText, { color: tokens.onPrimary }]}>
           {t("home.submit")}
@@ -165,15 +166,16 @@ export function AddChildForm({
 
 const styles = StyleSheet.create({
   form: { gap: SPACING.md },
-  heading: { fontSize: FONT_SIZE.md, fontWeight: "700" },
-  full: { fontSize: FONT_SIZE.sm, lineHeight: 20 },
+  heading: { fontSize: FONT_SIZE.md, fontWeight: "800" },
+  full: { fontSize: FONT_SIZE.sm, lineHeight: 23 },
   field: { gap: SPACING.xs },
   fieldLabel: { flexDirection: "row", alignItems: "baseline", gap: SPACING.sm },
   fieldLabelText: { fontSize: FONT_SIZE.sm, fontWeight: "600" },
   fieldMarker: { fontSize: FONT_SIZE.xs },
+  // 입력 칸 테두리는 배경과 3:1 이상(inputBorder, WCAG 1.4.11 — 2026-12-05 모바일 검증 B-4)
   nameInput: {
     minHeight: MIN_CONTROL_HEIGHT,
-    borderWidth: 1,
+    borderWidth: 1.5,
     borderRadius: RADIUS.md,
     paddingHorizontal: SPACING.md,
     fontSize: FONT_SIZE.md,
@@ -184,8 +186,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: SPACING.sm,
-    borderRadius: RADIUS.lg,
+    borderRadius: RADIUS.full,
     paddingHorizontal: SPACING.lg,
   },
-  submitText: { fontSize: FONT_SIZE.md, fontWeight: "600" },
+  submitText: { fontSize: FONT_SIZE.md, fontWeight: "700" },
 });

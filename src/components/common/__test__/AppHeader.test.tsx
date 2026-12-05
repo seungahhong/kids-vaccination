@@ -42,12 +42,10 @@ async function renderHeader() {
 }
 
 describe("AC-20.1 [unit] 헤더 구성", () => {
-  it("AC-20.1 [unit] 헤더에 앱 이름 '아기 예방접종 일정'(heading 아님), 테마 스위치(role switch, 이름 '다크모드', checked=false), 언어 버튼(role button, 이름 '언어: 한국어', expanded=false)이 있고 둘 다 44×44다", async () => {
+  it("AC-20.1 [unit] 헤더에 짧은 앱 이름 '아기접종'(heading 아님, L-1), 테마 스위치(role switch, 이름 '다크모드', checked=false), 언어 버튼(role button, 이름 '언어: 한국어', expanded=false)이 있고 둘 다 44×44다", async () => {
     const header = await renderHeader();
 
-    expect(header.getByTestId("header-app-name")).toHaveTextContent(
-      "아기 예방접종 일정"
-    );
+    expect(header.getByTestId("header-app-name")).toHaveTextContent("아기접종");
     expect(header.queryAllByRole("heading")).toHaveLength(0);
     const themeSwitch = header.getByRole("switch", { name: "다크모드" });
     expect(themeSwitch).toBe(header.getByTestId("header-theme-toggle"));
@@ -127,14 +125,14 @@ describe("AC-20.3 [unit] 헤더 언어 목록", () => {
     expect(header.queryByTestId("header-language-panel")).toBeNull();
   });
 
-  it("AC-20.3 [unit] 목록에서 English를 누르면 언어가 바뀌어 앱 이름이 'Baby Vaccination Schedule'·버튼 이름이 'Language: English'가 되고, 목록이 닫히며 저장값은 'en'이다", async () => {
+  it("AC-20.3 [unit] 목록에서 English를 누르면 언어가 바뀌어 헤더 이름이 'Baby Shots'·버튼 이름이 'Language: English'가 되고, 목록이 닫히며 저장값은 'en'이다", async () => {
     const header = await renderHeader();
     await fireEvent.press(header.getByTestId("header-language-button"));
 
     await fireEvent.press(header.getByTestId("header-locale-option-en"));
 
     expect(header.getByTestId("header-app-name")).toHaveTextContent(
-      "Baby Vaccination Schedule"
+      "Baby Shots"
     );
     expect(
       header.getByRole("button", { name: "Language: English", expanded: false })
@@ -229,9 +227,7 @@ describe("U-25 [unit] 덮이는 언어 메뉴", () => {
 
     expect(scope.queryByTestId("header-language-overlay")).toBeNull();
     expect(scope.getByTestId("header-language-button")).not.toBeExpanded();
-    expect(scope.getByTestId("header-app-name")).toHaveTextContent(
-      "아기 예방접종 일정"
-    );
+    expect(scope.getByTestId("header-app-name")).toHaveTextContent("아기접종");
     await flushMacrotask();
     expect(AsyncStorage.setItem).not.toHaveBeenCalled();
   });

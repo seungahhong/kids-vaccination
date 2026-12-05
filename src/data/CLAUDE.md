@@ -16,4 +16,4 @@
    - `public/index.html`의 "N종·N회차" 문구는 `src/__test__/html-template.test.ts`가 JSON과 대조하므로 테스트 실패로 드러난다.
 
 5. 인플루엔자 지원 연령과 HPV 남아 대상 출생 연도는 해마다 바뀐다. 출처는 질병관리청 국가예방접종 지침과 대한소아과학회 권장 일정이다.
-6. 출처와 다시 대조했으면 JSON 맨 위 `updatedAt`을 그날로 고친다. 면책 문구 아래 줄(`disclaimer-source`)이 이 날짜를 "최종 업데이트"로 보여 준다. 지침 연도가 바뀌면 4개 언어 `common.dataSource`의 "2026년"도 함께 고친다. 면책 문구 `common.disclaimer`는 AC-16.4가 원문으로 고정하므로 건드리지 않는다. 일정 화면 면책 상자의 출처 링크 주소는 `src/lib/dataSources.ts`에 있다(기관 누리집 첫 화면이라 보통 고칠 일이 없다).
+6. 출처와 다시 대조했으면 JSON 맨 위 `updatedAt`을 그날로 고친다. 면책 문구 아래 줄(`disclaimer-source`)이 이 날짜를 "최종 업데이트"로 보여 준다. 지침 연도가 바뀌면 4개 언어 `common.dataSource`의 "2026년"도 함께 고친다. 면책 문구 `common.disclaimer`는 AC-16.4가 원문으로 고정하므로 건드리지 않는다. 일정 화면 제목 아래 안내 줄의 출처 링크 주소는 `src/lib/dataSources.ts`에 있다(기관 누리집 첫 화면이라 보통 고칠 일이 없다).

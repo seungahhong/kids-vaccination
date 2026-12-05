@@ -8,7 +8,7 @@ import { LanguageSelector } from "@/components/settings/LanguageSelector";
 import { ThemeSelector } from "@/components/settings/ThemeSelector";
 import { useI18n } from "@/contexts/I18nContext";
 import { useTheme } from "@/contexts/ThemeContext";
-import { FONT_SIZE, RADIUS, SPACING } from "@/theme/tokens";
+import { FONT_SIZE, RADIUS, SOFT_SHADOW, SPACING } from "@/theme/tokens";
 
 // 설정 화면(설계서 §2.2·§5.9): 제목(role=heading) → 테마·언어·아기 정보 섹션 → 면책 문구(맨 아래, FR-12).
 // 세 Context의 setter를 섹션에 그대로 연결하고 저장은 Context가 맡는다(§2.1 규칙 4).
@@ -41,7 +41,7 @@ export default function SettingsScreen(): ReactElement {
   );
 }
 
-/** 설정 섹션 카드: surface 배경 + border, 제목(level 2 heading)은 text on surface(CONTRAST_PAIRS 등록 쌍) */
+/** 설정 섹션 카드: surface 배경 + border + 은은한 그림자(SOFT_SHADOW, 2026-12-05 아기자기 UI), 제목(level 2 heading)은 text on surface(CONTRAST_PAIRS 등록 쌍) */
 function SettingsSection({
   title,
   children,
@@ -55,7 +55,12 @@ function SettingsSection({
     <View
       style={[
         styles.section,
-        { backgroundColor: tokens.surface, borderColor: tokens.border },
+        {
+          backgroundColor: tokens.surface,
+          borderColor: tokens.border,
+          shadowColor: tokens.shadow,
+        },
+        SOFT_SHADOW,
       ]}
     >
       <Text
@@ -71,7 +76,7 @@ function SettingsSection({
 }
 
 const styles = StyleSheet.create({
-  title: { fontSize: FONT_SIZE.xl, fontWeight: "700" },
+  title: { fontSize: FONT_SIZE.xl, fontWeight: "800" },
   section: {
     marginTop: SPACING.lg,
     padding: SPACING.lg,
@@ -79,5 +84,6 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.lg,
     gap: SPACING.md,
   },
-  sectionTitle: { fontSize: FONT_SIZE.sm, fontWeight: "600" },
+  // 섹션 제목은 그 아래 항목(16)보다 작지 않게 둔다(2026-12-05 모바일 검증 T-4)
+  sectionTitle: { fontSize: FONT_SIZE.lg, fontWeight: "800" },
 });

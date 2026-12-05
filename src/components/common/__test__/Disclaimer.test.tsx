@@ -25,12 +25,12 @@ describe("G-5 공통 컴포넌트와 renderWithProviders", () => {
   });
 });
 
-// U-14: 일정 화면 목록 위에 두는 안내 상자. 상자 배경이 surface라 글자는 textSecondary on surface(CONTRAST_PAIRS 등록 쌍)다.
+// 일정 화면 제목 아래 안내 줄(2026-12-05 사용자 결정, 그 전에는 목록 위 상자 U-14). 상자 없이 화면 배경 위라 글자는 textSecondary on background(CONTRAST_PAIRS 등록 쌍)다.
 // U-36: 상자는 정보 아이콘 + 면책 문구 한 문장(캡션 12pt)을 담는다. 출처 문장(disclaimer-source)은 설정 화면 하단에만 있다.
 // U-38: 그 아래 줄에 출처를 짧은 바깥 링크로 둔다(아래 "U-38 출처 링크").
 describe("U-14 Disclaimer placement", () => {
-  it("U-14 placement 'top'이면 문구가 가운데 정렬이 아니고(캡션 12pt, textSecondary) 감싼 상자가 surface 배경·border 테두리이며, 출처 줄 disclaimer-source는 없다(U-36, 라이트 테마)", async () => {
-    await renderWithProviders(<Disclaimer placement="top" />);
+  it("U-14 placement 'caption'이면 문구가 가운데 정렬이 아니고(캡션 xs, textSecondary) 아이콘과 나란한 줄에 배경·테두리 상자가 없으며, 출처 줄 disclaimer-source는 없다(U-36, 라이트 테마)", async () => {
+    await renderWithProviders(<Disclaimer placement="caption" />);
 
     const text = await screen.findByTestId("disclaimer");
     expect(text).toHaveTextContent(
@@ -41,13 +41,11 @@ describe("U-14 Disclaimer placement", () => {
       color: lightTokens.textSecondary,
     });
     expect(text).not.toHaveStyle({ textAlign: "center" });
-    // 문구는 본문 열(topBody) 안에 있고, 그 부모가 아이콘과 나란한 상자다
-    expect(text.parent?.parent).toHaveStyle({
-      flexDirection: "row",
-      backgroundColor: lightTokens.surface,
-      borderColor: lightTokens.border,
-      borderWidth: 1,
-    });
+    // 문구는 본문 열(topBody) 안에 있고, 그 부모가 아이콘과 나란한 줄이다. 상자(배경·테두리)는 없다(부제처럼 보이게)
+    const row = text.parent?.parent;
+    expect(row).toHaveStyle({ flexDirection: "row" });
+    expect(row).not.toHaveStyle({ backgroundColor: lightTokens.surface });
+    expect(row).not.toHaveStyle({ borderWidth: 1 });
     expect(screen.queryByTestId("disclaimer-source")).toBeNull();
   });
 
@@ -63,10 +61,10 @@ describe("U-14 Disclaimer placement", () => {
 });
 
 // U-38: 일정 화면 상자의 출처 링크 줄. "출처:" + 기관 이름 링크 2개(질병관리청 예방접종도우미, 대한소아청소년과학회 누리집).
-// 누르면 기기 브라우저로 연다(Linking.openURL). 링크 글자는 link on surface + 밑줄, 터치 영역은 MIN_TOUCH_TARGET 이상이다.
+// 누르면 기기 브라우저로 연다(Linking.openURL). 링크 글자는 link on background + 밑줄, 터치 영역은 MIN_TOUCH_TARGET 이상이다.
 describe("U-38 출처 링크", () => {
-  it("U-38 placement 'top'이면 disclaimer-sources에 '출처:'와 링크 2개(role link, '질병관리청'·'대한소아청소년과학회')가 순서대로 있고, 글자는 link 색 + 밑줄, 터치 영역은 48×48 이상이다", async () => {
-    await renderWithProviders(<Disclaimer placement="top" />);
+  it("U-38 placement 'caption'이면 disclaimer-sources에 '출처:'와 링크 2개(role link, '질병관리청'·'대한소아청소년과학회')가 순서대로 있고, 글자는 link 색 + 밑줄, 터치 영역은 48×48 이상이다", async () => {
+    await renderWithProviders(<Disclaimer placement="caption" />);
     const sources = within(await screen.findByTestId("disclaimer-sources"));
 
     expect(sources.getByText("출처:")).toHaveStyle({
@@ -98,7 +96,7 @@ describe("U-38 출처 링크", () => {
     const openURL = jest.mocked(Linking.openURL);
     openURL.mockReset();
     openURL.mockResolvedValue(undefined);
-    await renderWithProviders(<Disclaimer placement="top" />);
+    await renderWithProviders(<Disclaimer placement="caption" />);
     await screen.findByTestId("disclaimer-sources");
 
     await fireEvent.press(screen.getByTestId("disclaimer-source-link-kdca"));
@@ -112,7 +110,7 @@ describe("U-38 출처 링크", () => {
 
   it("U-38 저장 로케일 en이면 'Sources:'와 링크 'KDCA'·'Korean Pediatric Society'다", async () => {
     await seedStorage({ [STORAGE_KEYS.locale]: "en" });
-    await renderWithProviders(<Disclaimer placement="top" />);
+    await renderWithProviders(<Disclaimer placement="caption" />);
     const sources = within(await screen.findByTestId("disclaimer-sources"));
 
     expect(sources.getByText("Sources:")).toBeOnTheScreen();

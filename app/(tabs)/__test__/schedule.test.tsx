@@ -476,7 +476,9 @@ describe("AC-12.2 [unit] 일본어 일정 화면", () => {
     );
     const bcg1 = within(schedule.getByTestId("schedule-card-bcg-1"));
     expect(bcg1.getByText("過去")).toBeOnTheScreen();
-    expect(bcg1.getByText("2026年4月30日 ~ 2026年5月30日")).toBeOnTheScreen();
+    expect(bcg1.getByTestId("schedule-date")).toHaveTextContent(
+      "2026年4月30日 ~ 2026年5月30日"
+    );
     expect(schedule.getByTestId("disclaimer")).toHaveTextContent(
       "この情報は参考用です。正確な内容は小児科医にご相談ください。"
     );
@@ -485,7 +487,7 @@ describe("AC-12.2 [unit] 일본어 일정 화면", () => {
 
 // E2E의 boundingBox 비교 대신 트리(문서) 순서로 "목록 위"를 본다.
 describe("AC-16.1 [unit] 일정 화면 면책 문구", () => {
-  it("AC-16.1 [unit] 생년월일 2026-04-30이면 disclaimer가 1개(한국어 문구)이고 트리 순서상 아이 선택(schedule-child-selector, v1.7) 바로 뒤, 필터 filter-all과 첫 카드 schedule-card-nirsevimab-1 앞에 있다", async () => {
+  it("AC-16.1 [unit] 생년월일 2026-04-30이면 disclaimer가 1개(한국어 문구)이고 트리 순서상 화면 제목 바로 아래 안내 줄이라 아이 선택(schedule-child-selector)·필터 filter-all·첫 카드 schedule-card-nirsevimab-1보다 앞에 있다(2026-12-05 사용자 결정)", async () => {
     const schedule = await openSchedule({
       [STORAGE_KEYS.birthdate]: "2026-04-30",
     });
@@ -500,8 +502,8 @@ describe("AC-16.1 [unit] 일정 화면 면책 문구", () => {
       .map((node) => String(node.props.testID));
     expect(order).toHaveLength(44);
     expect(order.slice(0, 4)).toEqual([
-      "schedule-child-selector",
       "disclaimer",
+      "schedule-child-selector",
       "filter-all",
       "schedule-card-nirsevimab-1",
     ]);

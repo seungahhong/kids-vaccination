@@ -1,6 +1,7 @@
 {
   "common": {
     "appName": "赤ちゃん予防接種スケジュール",
+    "headerName": "赤ちゃん接種",
     "home": "ホーム",
     "schedule": "接種日程",
     "settings": "設定",

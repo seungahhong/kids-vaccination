@@ -1,6 +1,7 @@
 import {
   DOSE_LABELS,
   formatDateRange,
+  formatDateRangeParts,
   formatDisplayDate,
   formatDoseLabel,
 } from "@/lib/format";
@@ -28,6 +29,24 @@ describe("AC-8.4 날짜 표시 포매터", () => {
     expect(
       formatDateRange(new Date(2027, 3, 30), new Date(2027, 6, 30), "en")
     ).toBe("April 30, 2027 ~ July 30, 2027");
+  });
+
+  it("L-3 formatDateRangeParts는 [시작일 + ' ~ ', 끝날]로 나누고 날짜 안의 공백만 U+00A0이다(이어 붙이면 formatDateRange와 같은 글자)", () => {
+    const nb = "\u00a0";
+    const start = new Date(2027, 3, 30);
+    const end = new Date(2027, 6, 30);
+    expect(formatDateRangeParts(start, end, "ko")).toEqual([
+      `2027년${nb}4월${nb}30일 ~ `,
+      `2027년${nb}7월${nb}30일`,
+    ]);
+    expect(formatDateRangeParts(start, undefined, "ko")).toEqual([
+      `2027년${nb}4월${nb}30일`,
+    ]);
+    for (const locale of ["ko", "en", "ja", "zh"] as const) {
+      expect(
+        formatDateRangeParts(start, end, locale).join("").split(nb).join(" ")
+      ).toBe(formatDateRange(start, end, locale));
+    }
   });
 
   it("AC-8.4 end가 undefined면 시작일만 → '2027년 4월 30일'", () => {

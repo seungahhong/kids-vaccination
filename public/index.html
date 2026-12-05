@@ -14,12 +14,12 @@
     <meta
       name="theme-color"
       media="(prefers-color-scheme: light)"
-      content="#fafaf9"
+      content="#fff8f1"
     />
     <meta
       name="theme-color"
       media="(prefers-color-scheme: dark)"
-      content="#1c1917"
+      content="#211a1a"
     />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="아기 예방접종 일정" />
@@ -86,6 +86,11 @@
       /* These styles disable body scrolling if you are using <ScrollView> */
       body {
         overflow: hidden;
+      }
+      /* Wrap Korean text between words, not between syllables. word-break is inherited and
+         react-native-web Text does not override it; words longer than a line still wrap (word-wrap: break-word) */
+      body {
+        word-break: keep-all;
       }
       /* These styles make the root element full-height */
       #root {

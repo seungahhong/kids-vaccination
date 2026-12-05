@@ -77,7 +77,7 @@ async function openSettings(
 
 // v1.5(U-24): "시스템"을 없애고 라이트로 합쳤다. 선택지는 라이트·다크 2개, 기본값 라이트이고 OS 색 모드(colorScheme)를 따르지 않는다.
 
-test("AC-11.1 라이트 OS·저장값 없음으로 /settings에 진입하면 테마 옵션 2개(라이트·다크)가 radio이고 theme-option-light만 aria-checked=true이며 '시스템' 옵션은 없고 배경은 rgb(250, 250, 249)다", async ({
+test("AC-11.1 라이트 OS·저장값 없음으로 /settings에 진입하면 테마 옵션 2개(라이트·다크)가 radio이고 theme-option-light만 aria-checked=true이며 '시스템' 옵션은 없고 배경은 rgb(255, 248, 241)다", async ({
   page,
   screenOf,
 }) => {
@@ -99,7 +99,7 @@ test("AC-11.1 라이트 OS·저장값 없음으로 /settings에 진입하면 테
 test.describe("AC-11.2 다크 OS", () => {
   test.use({ colorScheme: "dark" });
 
-  test("AC-11.2 다크 OS·저장값 없음으로 /settings에 진입해도 theme-option-light가 aria-checked=true이고 배경은 rgb(250, 250, 249)다(OS 색 모드를 따르지 않음)", async ({
+  test("AC-11.2 다크 OS·저장값 없음으로 /settings에 진입해도 theme-option-light가 aria-checked=true이고 배경은 rgb(255, 248, 241)다(OS 색 모드를 따르지 않음)", async ({
     page,
     screenOf,
   }) => {
@@ -110,7 +110,7 @@ test.describe("AC-11.2 다크 OS", () => {
   });
 });
 
-test("AC-11.3 '다크'를 누르면 배경 rgb(28, 25, 23), 저장값 'dark', theme-option-dark aria-checked=true이고 새로고침 뒤에도 유지된다", async ({
+test("AC-11.3 '다크'를 누르면 배경 rgb(33, 26, 26), 저장값 'dark', theme-option-dark aria-checked=true이고 새로고침 뒤에도 유지된다", async ({
   page,
   screenOf,
 }) => {
@@ -131,7 +131,7 @@ test("AC-11.3 '다크'를 누르면 배경 rgb(28, 25, 23), 저장값 'dark', th
   await expectChecked(reloaded, "theme-option-dark", true);
 });
 
-test("AC-11.4 저장값 'dark'에서 '라이트'를 누르면 배경 rgb(250, 250, 249)·저장값 'light'·theme-option-light aria-checked=true다", async ({
+test("AC-11.4 저장값 'dark'에서 '라이트'를 누르면 배경 rgb(255, 248, 241)·저장값 'light'·theme-option-light aria-checked=true다", async ({
   page,
   seed,
   screenOf,
@@ -148,7 +148,7 @@ test("AC-11.4 저장값 'dark'에서 '라이트'를 누르면 배경 rgb(250, 25
   await expectChecked(settings, "theme-option-dark", false);
 });
 
-test("AC-11.7 예전 저장값 'system'(v1.4까지의 기본값)으로 진입하면 theme-option-light가 checked·배경 rgb(250, 250, 249)이고, 새로고침 없이 emulateMedia로 OS 색 모드를 dark로 바꿔도 배경은 그대로이며 저장값 'system'은 덮어쓰지 않는다", async ({
+test("AC-11.7 예전 저장값 'system'(v1.4까지의 기본값)으로 진입하면 theme-option-light가 checked·배경 rgb(255, 248, 241)이고, 새로고침 없이 emulateMedia로 OS 색 모드를 dark로 바꿔도 배경은 그대로이며 저장값 'system'은 덮어쓰지 않는다", async ({
   page,
   seed,
   screenOf,
@@ -443,7 +443,7 @@ test("U-36 생년월일 '2026-04-30'이면 일정 화면에는 출처 줄 discla
 test.describe("AC-18.6 손상된 테마·언어 저장값", () => {
   test.use({ colorScheme: "dark", locale: "en-US" });
 
-  test("AC-18.6 다크 OS·en-US에서 저장값 theme 'blue'·locale 'fr'(손상)로 /settings에 진입하면 배경 rgb(250, 250, 249)(기본값 라이트, U-24), theme-option-light·locale-option-en이 checked, 탭 라벨 Home·Schedule·Settings이고 저장값은 'blue'·'fr' 그대로다", async ({
+  test("AC-18.6 다크 OS·en-US에서 저장값 theme 'blue'·locale 'fr'(손상)로 /settings에 진입하면 배경 rgb(255, 248, 241)(기본값 라이트, U-24), theme-option-light·locale-option-en이 checked, 탭 라벨 Home·Schedule·Settings이고 저장값은 'blue'·'fr' 그대로다", async ({
     page,
     seed,
     screenOf,

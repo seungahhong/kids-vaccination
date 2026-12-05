@@ -426,7 +426,7 @@ test("AC-8.1 생년월일 2026-04-30이면 bcg-1·hib-4·hepb-3 카드가 이름
 });
 
 // U-35(2026-11-29): 상태는 카드마다 status-badge 하나가 색 + 아이콘 + 글자로 알린다. 색 점 status-dot은 없앴다.
-test("AC-8.2 라이트 테마에서 status-badge 배경색이 hepb-3(곧 접종) rgb(255, 247, 237), hib-4(예정) rgb(240, 253, 250), bcg-1(지남) rgb(245, 245, 244)이고 배지마다 아이콘(svg)이 1개이며 status-dot은 0개다", async ({
+test("AC-8.2 라이트 테마에서 status-badge 배경색이 hepb-3(곧 접종) rgb(255, 240, 217), hib-4(예정) rgb(226, 246, 238), bcg-1(지남) rgb(243, 235, 228)이고 배지마다 아이콘(svg)이 1개이며 status-dot은 0개다", async ({
   page,
   seed,
   screenOf,
@@ -437,9 +437,9 @@ test("AC-8.2 라이트 테마에서 status-badge 배경색이 hepb-3(곧 접종)
 
   const badge = (id: string) => card(schedule, id).getByTestId("status-badge");
   await expect(badge("hepb-3")).toHaveCount(1);
-  await expect.poll(() => bgColor(badge("hepb-3"))).toBe("rgb(255, 247, 237)");
-  await expect.poll(() => bgColor(badge("hib-4"))).toBe("rgb(240, 253, 250)");
-  await expect.poll(() => bgColor(badge("bcg-1"))).toBe("rgb(245, 245, 244)");
+  await expect.poll(() => bgColor(badge("hepb-3"))).toBe("rgb(255, 240, 217)");
+  await expect.poll(() => bgColor(badge("hib-4"))).toBe("rgb(226, 246, 238)");
+  await expect.poll(() => bgColor(badge("bcg-1"))).toBe("rgb(243, 235, 228)");
   for (const [id, label] of [
     ["hepb-3", "곧 접종"],
     ["hib-4", "예정"],
@@ -659,10 +659,10 @@ test("U-15 생년월일 2026-04-30이면 카드마다 category-badge가 1개(41�
 // FR-12 면책 문구 (US-16)
 // ---------------------------------------------------------------------------
 
-// U-38(2026-11-30): 일정 화면 면책 상자에 출처를 짧은 바깥 링크로 둔다. 웹은 진짜 <a>(새 탭)이고 앱이 직접 보내는 요청은 없다
+// U-38(2026-11-30): 일정 화면 제목 아래 안내 줄(2026-12-05 전에는 면책 상자)에 출처를 짧은 바깥 링크로 둔다. 웹은 진짜 <a>(새 탭)이고 앱이 직접 보내는 요청은 없다
 // (AC-17.2가 요청 0건을 본다). 여기서는 링크를 누르지 않는다 — 누르면 테스트가 바깥 누리집에 접속한다.
 // 보조 테스트라 제목이 AC ID로 시작하지 않는다(AC 집계 제외).
-test("U-38 생년월일 2026-04-30이면 면책 상자 안 disclaimer-sources에 '출처:'와 링크 2개(질병관리청 → https://nip.kdca.go.kr, 대한소아청소년과학회 → https://www.pediatrics.or.kr)가 새 탭 링크(a, target=_blank, rel noopener)로 있고, Tab 순서는 아이 칩 → 링크 2개 → 필터다", async ({
+test("U-38 생년월일 2026-04-30이면 제목 아래 안내 줄의 disclaimer-sources에 '출처:'와 링크 2개(질병관리청 → https://nip.kdca.go.kr, 대한소아청소년과학회 → https://www.pediatrics.or.kr)가 새 탭 링크(a, target=_blank, rel noopener)로 있고, 안내 줄은 제목 아래·아이 칩 위이며 Tab 순서는 헤더 언어 버튼 → 링크 2개 → 아이 칩이다(2026-12-05)", async ({
   page,
   seed,
   screenOf,
@@ -692,31 +692,33 @@ test("U-38 생년월일 2026-04-30이면 면책 상자 안 disclaimer-sources에
         .evaluate((node) => getComputedStyle(node).textDecorationLine)
     ).toBe("underline");
   }
-  // 출처 줄은 면책 문구 아래, 필터 위에 있다
-  const [disclaimerBox, sourcesBox, filterBox] = await Promise.all([
+  // 출처 줄은 면책 문구 아래, 아이 칩 위에 있다(제목 아래 안내 줄)
+  const [disclaimerBox, sourcesBox, chipsBox] = await Promise.all([
     schedule.getByTestId("disclaimer").boundingBox(),
     sources.boundingBox(),
-    schedule.getByTestId("filter-all").boundingBox(),
+    schedule.getByTestId("schedule-child-selector").boundingBox(),
   ]);
-  if (disclaimerBox === null || sourcesBox === null || filterBox === null) {
-    throw new Error("면책 문구·출처 줄·필터의 boundingBox가 없다");
+  if (disclaimerBox === null || sourcesBox === null || chipsBox === null) {
+    throw new Error("면책 문구·출처 줄·아이 칩의 boundingBox가 없다");
   }
   expect(sourcesBox.y + sourcesBox.height).toBeGreaterThan(
     disclaimerBox.y + disclaimerBox.height
   );
-  expect(sourcesBox.y + sourcesBox.height).toBeLessThanOrEqual(filterBox.y);
+  expect(sourcesBox.y + sourcesBox.height).toBeLessThanOrEqual(chipsBox.y);
 
-  // Tab 순서: 선택된 아이 칩 → 출처 링크 2개 → 선택된 필터
-  await schedule.getByRole("radio", { name: "2026-04-30" }).focus();
+  // Tab 순서: 헤더 언어 버튼 → 출처 링크 2개 → 선택된 아이 칩
+  await schedule.getByTestId("header-language-button").focus();
   await page.keyboard.press("Tab");
   await expect(links.nth(0)).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(links.nth(1)).toBeFocused();
   await page.keyboard.press("Tab");
-  await expect(schedule.getByTestId("filter-all")).toBeFocused();
+  await expect(
+    schedule.getByRole("radio", { name: "2026-04-30" })
+  ).toBeFocused();
 });
 
-test("AC-16.1 생년월일 2026-04-30이면 disclaimer가 1개(한국어 문구)이고 DOM 순서상 아이 선택(schedule-child-selector, v1.7) 뒤, 필터 filter-all과 첫 카드 nirsevimab-1 앞(boundingBox y가 더 작음)에 있다", async ({
+test("AC-16.1 생년월일 2026-04-30이면 disclaimer가 1개(한국어 문구)이고 DOM 순서상 화면 제목(h1) 뒤, 아이 선택(schedule-child-selector)·필터 filter-all·첫 카드 nirsevimab-1 앞(boundingBox y가 더 작음)에 있다(제목 아래 안내 줄, 2026-12-05)", async ({
   page,
   seed,
   screenOf,
@@ -732,7 +734,8 @@ test("AC-16.1 생년월일 2026-04-30이면 disclaimer가 1개(한국어 문구)
     "data-testid",
     "schedule-card-nirsevimab-1"
   );
-  const birthdate = schedule.getByTestId("schedule-child-selector");
+  const title = schedule.getByRole("heading", { level: 1 });
+  const childSelector = schedule.getByTestId("schedule-child-selector");
   const filterAll = schedule.getByTestId("filter-all");
   const firstCard = card(schedule, "nirsevimab-1");
   const between = await disclaimer.evaluate(
@@ -749,20 +752,28 @@ test("AC-16.1 생년월일 2026-04-30이면 disclaimer가 1개(한국어 문구)
             0
       ),
     [
-      await birthdate.elementHandle(),
+      await title.elementHandle(),
+      await childSelector.elementHandle(),
       await filterAll.elementHandle(),
       await firstCard.elementHandle(),
     ] as const
   );
   expect(between).toBe(true);
-  const [disclaimerBox, filterBox, cardBox] = await Promise.all([
+  const [disclaimerBox, chipsBox, filterBox, cardBox] = await Promise.all([
     disclaimer.boundingBox(),
+    childSelector.boundingBox(),
     filterAll.boundingBox(),
     firstCard.boundingBox(),
   ]);
-  if (disclaimerBox === null || filterBox === null || cardBox === null) {
+  if (
+    disclaimerBox === null ||
+    chipsBox === null ||
+    filterBox === null ||
+    cardBox === null
+  ) {
     throw new Error("boundingBox를 읽지 못했다");
   }
+  expect(disclaimerBox.y).toBeLessThan(chipsBox.y);
   expect(disclaimerBox.y).toBeLessThan(filterBox.y);
   expect(disclaimerBox.y).toBeLessThan(cardBox.y);
 });

@@ -194,7 +194,7 @@ test("R2-01 탭을 오가도 화면 상태(필터 '지남'·bcg-1 펼침)는 그
   await expect(bcg1Toggle).toBeFocused();
 });
 
-test("R2-01 홈 추가 폼에 2024-01-31을 넣고 제출 버튼에 Enter를 눌러 일정 화면으로 가면 포커스가 떠난 홈 화면(aria-hidden)의 제출 버튼에 남지 않고 일정 화면 제목(h1)으로 옮겨 가며(R4-03), 다음 Tab은 제목 다음의 첫 컨트롤(아이 칩, FR-16)로 간다", async ({
+test("R2-01 홈 추가 폼에 2024-01-31을 넣고 제출 버튼에 Enter를 눌러 일정 화면으로 가면 포커스가 떠난 홈 화면(aria-hidden)의 제출 버튼에 남지 않고 일정 화면 제목(h1)으로 옮겨 가며(R4-03), 다음 Tab은 제목 다음의 첫 컨트롤(제목 아래 안내 줄의 첫 출처 링크, 2026-12-05)로 간다", async ({
   page,
   screenOf,
 }) => {
@@ -219,7 +219,7 @@ test("R2-01 홈 추가 폼에 2024-01-31을 넣고 제출 버튼에 Enter를 눌
   expect(await focusStop(page)).toEqual({
     where: "screen-schedule",
     hidden: false,
-    element: "child-option",
+    element: "disclaimer-source-link-kdca",
   });
 });
 

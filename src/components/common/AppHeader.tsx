@@ -1,5 +1,5 @@
 import { useRouter } from "expo-router";
-import { Languages, Moon, Sun, Syringe, UserPlus } from "lucide-react-native";
+import { Languages, Moon, Sun, UserPlus } from "lucide-react-native";
 import {
   type ReactElement,
   type ReactNode,
@@ -21,7 +21,9 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { BabyMascot } from "@/components/common/BabyMascot";
 import { moveFocus } from "@/components/common/moveFocus";
+import { withPressFeedback } from "@/components/common/pressFeedback";
 import { AddChildForm } from "@/components/home/AddChildForm";
 import { LanguageSelector } from "@/components/settings/LanguageSelector";
 import { useChildren } from "@/contexts/ChildrenContext";
@@ -39,7 +41,9 @@ import { FONT_SIZE, MIN_TOUCH_TARGET, RADIUS, SPACING } from "@/theme/tokens";
 // 앱 헤더(FR-15, U-23). 모든 탭 화면(Screen) 맨 위, 스크롤 밖에 고정된다. 설정 화면과 같은 Context 함수로 테마·언어를 바꾸고,
 // 아이가 한 명 이상이면 아이 추가도 여기서 한다(FR-16 U-30. 아이가 없을 때는 홈 화면에 추가 폼이 있다).
 //   app-header(surface 배경 + 아래 border, SafeArea top 패딩은 여기서 준다)
-//   └─ 줄: 주사기 아이콘 + 앱 이름(common.appName, heading 아님 — 화면 제목 h1은 각 화면이 둔다)
+//   └─ 줄: 아기 마스코트(장식, aria-hidden — 2026-12-05 아기자기 UI에서 주사기 아이콘을 바꿈) + 짧은 앱 이름(common.headerName,
+//      설치 이름과 같은 "아기접종". 긴 앱 이름은 en·ja에서 모든 폭, ko에서 320 폭에 잘렸다 — 2026-12-05 모바일 검증 L-1).
+//      heading 아님 — 화면 제목 h1은 각 화면이 둔다
 //          · header-add-child-button(아이가 있을 때만): role="button", aria-expanded, 이름 home.addChild("아이 추가"). 아이콘 사람+
 //          · header-theme-toggle: role="switch", aria-checked = 다크, 이름 settings.darkMode. 아이콘은 라이트면 달, 다크면 해
 //          · header-language-button: role="button", aria-expanded, 이름 "{settings.language}: {현재 언어 자국어명}". 아이콘 문A
@@ -197,10 +201,11 @@ export function AppHeader(): ReactElement {
   const ThemeIcon = dark ? Sun : Moon;
   const iconColor = (open: boolean) =>
     open ? tokens.onPrimarySoft : tokens.textSecondary;
-  const buttonStyle = (open: boolean) => [
-    styles.iconButton,
-    open ? { backgroundColor: tokens.primarySoft } : null,
-  ];
+  const buttonStyle = (open: boolean) =>
+    withPressFeedback([
+      styles.iconButton,
+      open ? { backgroundColor: tokens.primarySoft } : null,
+    ]);
   const panelColors = {
     backgroundColor: tokens.surface,
     borderColor: tokens.border,
@@ -225,13 +230,13 @@ export function AppHeader(): ReactElement {
       >
         <View style={styles.row}>
           <View style={styles.brand}>
-            <Syringe color={tokens.tabActive} size={20} />
+            <BabyMascot testID="header-mascot" size={28} />
             <Text
               testID="header-app-name"
               numberOfLines={1}
               style={[styles.appName, { color: tokens.text }]}
             >
-              {t("common.appName")}
+              {t("common.headerName")}
             </Text>
           </View>
           {canOpenAdd ? (
@@ -244,7 +249,10 @@ export function AppHeader(): ReactElement {
               onPress={() => toggleMenu("add")}
               style={buttonStyle(menu === "add")}
             >
-              <UserPlus color={iconColor(menu === "add")} size={20} />
+              <UserPlus
+                color={iconColor(menu === "add")}
+                size={HEADER_ICON_SIZE}
+              />
             </Pressable>
           ) : null}
           <Pressable
@@ -254,9 +262,9 @@ export function AppHeader(): ReactElement {
             aria-label={t("settings.darkMode")}
             onPress={toggleTheme}
             {...themeKeys}
-            style={styles.iconButton}
+            style={withPressFeedback(styles.iconButton)}
           >
-            <ThemeIcon color={tokens.textSecondary} size={20} />
+            <ThemeIcon color={tokens.textSecondary} size={HEADER_ICON_SIZE} />
           </Pressable>
           <Pressable
             ref={languageButtonRef}
@@ -267,7 +275,10 @@ export function AppHeader(): ReactElement {
             onPress={() => toggleMenu("language")}
             style={buttonStyle(menu === "language")}
           >
-            <Languages color={iconColor(menu === "language")} size={20} />
+            <Languages
+              color={iconColor(menu === "language")}
+              size={HEADER_ICON_SIZE}
+            />
           </Pressable>
         </View>
       </View>
@@ -331,12 +342,16 @@ export function AppHeader(): ReactElement {
   );
 }
 
+/** 헤더 아이콘 크기(pt). 20 → 24(Material 3 아이콘 버튼, 2026-12-05 모바일 검증 B-6) */
+const HEADER_ICON_SIZE = 24;
+
 const styles = StyleSheet.create({
   header: { borderBottomWidth: 1 },
   row: {
     minHeight: MIN_TOUCH_TARGET + SPACING.sm,
     flexDirection: "row",
     alignItems: "center",
+    // 아이콘 버튼은 48 터치 영역끼리 맞붙지 않게 xs만 띄운다. 320 폭에서도 짧은 이름("Baby Shots")이 잘리지 않는 폭을 남긴다
     gap: SPACING.xs,
     paddingLeft: SPACING.lg,
     paddingRight: SPACING.sm,
@@ -347,13 +362,13 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: SPACING.sm,
   },
-  appName: { flexShrink: 1, fontSize: FONT_SIZE.sm, fontWeight: "700" },
+  appName: { flexShrink: 1, fontSize: FONT_SIZE.sm, fontWeight: "800" },
   iconButton: {
     width: MIN_TOUCH_TARGET,
     height: MIN_TOUCH_TARGET,
     alignItems: "center",
     justifyContent: "center",
-    borderRadius: RADIUS.md,
+    borderRadius: RADIUS.full,
   },
   // 헤더 아래 ~ 화면 끝을 덮는 층. 언어 메뉴 상자는 오른쪽 위(언어 버튼 아래)에 붙고, 아이 추가 메뉴 상자는 폭을 채운다.
   // 아래 여백(SPACING.sm + 키보드가 가린 높이)은 HeaderOverlay가 인라인으로 준다

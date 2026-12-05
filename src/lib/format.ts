@@ -49,6 +49,26 @@ export function formatDateRange(
     : `${startText} ~ ${formatDisplayDate(end, locale)}`;
 }
 
+/** 줄바꿈 없는 공백(U+00A0) */
+const NO_BREAK_SPACE = "\u00a0";
+
+/**
+ * 카드 표시용 기간 조각: 시작일(끝날이 있으면 뒤에 " ~ ")과 끝날. 조각을 이어 붙이면 formatDateRange와 같은 글자다(날짜 안의 공백만 U+00A0).
+ * 카드는 조각마다 Text 하나를 줄바꿈되는 가로 줄에 놓아 줄이 두 날짜 사이에서만 바뀌게 한다(2026-12-05 모바일 검증 L-3:
+ * 좁은 폭에서 "2026년 10월 30 / 일"처럼 날짜 중간이 끊겼다. Android는 한글을 음절마다 끊을 수 있어 공백 처리만으로는 막지 못한다)
+ */
+export function formatDateRangeParts(
+  start: Date,
+  end: Date | undefined,
+  locale: Locale
+): readonly string[] {
+  const unbroken = (date: Date) =>
+    formatDisplayDate(date, locale).split(" ").join(NO_BREAK_SPACE);
+  return end === undefined
+    ? [unbroken(start)]
+    : [`${unbroken(start)} ~ `, unbroken(end)];
+}
+
 /** 로케일별 회차 표기(U-07 · AD-28). 언어 누락·초과는 컴파일 오류다 */
 export const DOSE_LABELS = {
   ko: (n: number) => `${n}차`,

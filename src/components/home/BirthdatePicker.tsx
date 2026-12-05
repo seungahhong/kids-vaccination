@@ -12,6 +12,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { withPressFeedback } from "@/components/common/pressFeedback";
 import { useI18n } from "@/contexts/I18nContext";
 import { useTheme } from "@/contexts/ThemeContext";
 import { isoDateToDate, toIsoDate } from "@/lib/date";
@@ -125,12 +126,12 @@ function AndroidBirthdatePicker({
                         role="radio"
                         aria-checked={checked}
                         onPress={() => pick(part, option)}
-                        style={[
+                        style={withPressFeedback([
                           styles.option,
                           checked
                             ? { backgroundColor: tokens.primarySoft }
                             : null,
-                        ]}
+                        ])}
                       >
                         <Text
                           style={[
@@ -238,7 +239,7 @@ function PickerSheet({
             <Pressable
               role="button"
               onPress={onCancel}
-              style={styles.sheetButton}
+              style={withPressFeedback(styles.sheetButton)}
             >
               <Text
                 style={[
@@ -252,7 +253,7 @@ function PickerSheet({
             <Pressable
               role="button"
               onPress={onConfirm}
-              style={styles.sheetButton}
+              style={withPressFeedback(styles.sheetButton)}
             >
               <Text
                 style={[
@@ -290,10 +291,10 @@ function PickerButton({
       role="button"
       aria-label={`${t("home.birthdateLabel")}, ${visibleText}`}
       onPress={onPress}
-      style={[
+      style={withPressFeedback([
         styles.button,
-        { backgroundColor: tokens.surface, borderColor: tokens.border },
-      ]}
+        { backgroundColor: tokens.surface, borderColor: tokens.inputBorder },
+      ])}
     >
       <Calendar color={tokens.textSecondary} size={20} />
       <Text
@@ -322,7 +323,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: SPACING.sm,
     paddingHorizontal: SPACING.lg,
-    borderWidth: 1,
+    // 입력 칸 테두리는 배경과 3:1 이상(inputBorder, WCAG 1.4.11 — 2026-12-05 모바일 검증 B-4)
+    borderWidth: 1.5,
     borderRadius: RADIUS.md,
   },
   buttonText: { fontSize: FONT_SIZE.md },
