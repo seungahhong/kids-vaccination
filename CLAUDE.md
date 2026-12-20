@@ -86,7 +86,7 @@
 
 그래서 섹션을 더하거나 빼면 이 기대값도 함께 고친다.
 
-**새 expo·네이티브 모듈을 쓸 때:** `src/lib`·`src/theme`·`src/i18n`에서는 import할 수 없으므로 hooks·contexts·components 쪽에서 쓴다. jest 프리셋의 기본 mock이 모자라면 `src/mocks/<패키지 이름>`에 수동 mock을 두고 `jest.setup.ts`에서 `jest.mock`으로 연결한다.
+**새 expo·네이티브 모듈을 쓸 때:** `src/lib`·`src/theme`·`src/i18n`에서는 import할 수 없으므로 hooks·contexts·components 쪽에서 쓴다. jest 프리셋의 기본 mock이 모자라면 `src/mocks/<패키지 이름>`에 수동 mock을 두고 `jest.setup.ts`에서 `jest.mock`으로 연결한다. **버전은 설치된 `expo`가 고른 버전으로 정확히 고정한다**(`node_modules/expo/bundledNativeModules.json`의 값, `npm install --save-exact`). `~58.0.9`처럼 두면 npm이 더 새로운 패치(다음 SDK 58.1.x용)를 받아 오고, 그 모듈이 설치된 `expo-modules-core`에 없는 함수를 찾아 앱이 켜지자마자 dyld 오류로 죽는다(2026-12-20 빌드 11: `expo-file-system` 58.0.18 → `ExpoModulesCore.EventEmitter.eventRuntime` 없음). jest·웹 E2E는 네이티브 코드를 싣지 않아 이 결함을 잡지 못하므로, 네이티브 모듈을 더하거나 올리면 시뮬레이터 빌드(`eas build -p ios --profile simulator`)를 `xcrun simctl launch --console-pty`로 켜 보고 TestFlight에 올린다.
 
 ## 주석의 ID와 참고 문서
 
