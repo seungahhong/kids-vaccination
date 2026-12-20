@@ -7,12 +7,13 @@ import {
   fillBirthdate,
   readChildren,
   readStorage,
+  tabOf,
   test,
 } from "./fixtures";
 
 // 여러 아이 E2E 판정 테스트: FR-16(US-21, U-26~U-30). 제목은 AC ID로 시작한다(PRD §7.3 집계 규칙).
 // - 아이는 최대 10명이다. 생년월일은 필수, 이름은 선택이고, 화면 이름표는 이름이 있으면 이름, 없으면 생년월일이다.
-//   이름이 있으면 홈 바로가기·일정 아이 선택 아래·설정 아이 줄에 "생년월일: YYYY-MM-DD" 줄도 보인다(U-33).
+//   이름이 있으면 홈 바로가기·접종/검진 화면 아이 선택 아래·설정 아이 줄에 "생년월일: YYYY-MM-DD" 줄도 보인다(U-33).
 // - 아이가 없으면 홈 화면에 추가 폼(생년월일 → 이름)이 있고, 한 명이라도 있으면 홈에는 목록만, 추가는 헤더 "아이 추가" 메뉴에서 한다.
 // - 저장은 웹 localStorage의 vaccination-app-children 키 하나(버전이 붙은 JSON)다. 아이를 지우면 저장값에서도 빠지고, 마지막 아이를
 //   지우면 키 자체가 없어진다.
@@ -27,11 +28,22 @@ const TWO_CHILDREN = JSON.stringify({
   ],
 });
 
-function chip(scope: Locator, name: string): Locator {
-  return scope.getByRole("radio", { name, exact: true });
+/** 정규식 특수문자를 글자로 */
+function escapeRegExp(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-test("AC-21.1 아이가 없으면 홈 추가 폼에 생년월일 2024-01-31(필수)과 이름 '민준'(선택)을 넣고 일정 확인하기를 누르면 일정 화면의 아이 칩 '민준'이 checked이고, 홈은 폼 대신 '민준 생년월일: 2024-01-31 일정 바로 보기' 목록이 되며(U-33) localStorage에 이름·생년월일이 JSON으로 저장된다", async ({
+/**
+ * 이름표가 name인 아이 칩(radio). 그 탭에 곧 할 일정이 있는 아이의 칩은 접근 이름 뒤에 건수가 붙으므로
+ * ("2026-04-30, 곧 8건", 2026-12-13 칩 배지) 건수 덧붙임은 있어도 없어도 맞춘다
+ */
+function chip(scope: Locator, name: string): Locator {
+  return scope.getByRole("radio", {
+    name: new RegExp(`^${escapeRegExp(name)}(, 곧 \\d+건)?$`),
+  });
+}
+
+test("AC-21.1 아이가 없으면 홈 추가 폼에 생년월일 2024-01-31(필수)과 이름 '민준'(선택)을 넣고 일정 확인하기를 누르면 접종 화면의 아이 칩 '민준'이 checked이고, 홈은 폼 대신 '민준 생년월일: 2024-01-31 일정 바로 보기' 목록이 되며(U-33) localStorage에 이름·생년월일이 JSON으로 저장된다", async ({
   page,
   screenOf,
 }) => {
@@ -126,7 +138,7 @@ test("AC-21.2 아이가 있으면 헤더 '아이 추가'를 눌러 본문 위에
   ]);
 });
 
-test("U-33 이름 있는 아이 '첫째'(2024-01-31)는 홈 바로가기·일정 아이 선택 아래·설정 아이 줄에 '생년월일: 2024-01-31'이 보이고, 이름 없는 아이(이름표가 곧 생년월일)는 따로 보이지 않는다", async ({
+test("U-33 이름 있는 아이 '첫째'(2024-01-31)는 홈 바로가기·접종/검진 화면 아이 선택 아래·설정 아이 줄에 '생년월일: 2024-01-31'이 보이고, 이름 없는 아이(이름표가 곧 생년월일)는 따로 보이지 않는다", async ({
   page,
   seed,
   screenOf,
@@ -145,7 +157,7 @@ test("U-33 이름 있는 아이 '첫째'(2024-01-31)는 홈 바로가기·일정
     })
   ).toBeVisible();
 
-  await page.getByRole("tab", { name: "접종 일정", exact: true }).click();
+  await tabOf(page, "접종").click();
   const schedule = screenOf("schedule");
   await expect(chip(schedule, "2026-04-30")).toHaveAttribute(
     "aria-checked",
@@ -157,13 +169,23 @@ test("U-33 이름 있는 아이 '첫째'(2024-01-31)는 홈 바로가기·일정
     "생년월일: 2024-01-31"
   );
 
+  // 검진 화면도 같은 아이 선택 줄을 쓴다(접종 화면에서 고른 아이가 그대로 선택돼 있다)
+  await tabOf(page, "검진").click();
+  const checkups = screenOf("checkups");
+  await expect(chip(checkups, "첫째")).toHaveAttribute("aria-checked", "true");
+  await expect(checkups.getByTestId("schedule-birthdate")).toHaveText(
+    "생년월일: 2024-01-31"
+  );
+  await chip(checkups, "2026-04-30").click();
+  await expect(checkups.getByTestId("schedule-birthdate")).toHaveCount(0);
+
   await page.getByRole("tab", { name: "설정", exact: true }).click();
   await expect(
     screenOf("settings").getByTestId("child-row-birthdate")
   ).toHaveText(["생년월일: 2024-01-31"]);
 });
 
-test("AC-21.3 아이 2명이면 일정 칩으로 아이를 바꿀 때마다 그 아이의 생년월일로 계산한 일정과 그 아이의 완료 기록이 보이고, 선택이 저장되어 새로고침 뒤에도 유지된다", async ({
+test("AC-21.3 아이 2명이면 접종 화면의 아이 칩으로 아이를 바꿀 때마다 그 아이의 생년월일로 계산한 일정과 그 아이의 완료 기록이 보이고, 선택이 저장되어 새로고침 뒤에도 유지되며, 검진 화면도 같은 아이 선택을 함께 쓴다", async ({
   page,
   seed,
   screenOf,
@@ -212,6 +234,30 @@ test("AC-21.3 아이 2명이면 일정 칩으로 아이를 바꿀 때마다 그 
     "aria-checked",
     "true"
   );
+
+  // 선택된 아이는 접종·검진 탭이 함께 쓴다(2026-12-13 탭 분리): 검진 탭도 첫째의 생년월일로 계산한 검진 일정이다
+  await tabOf(page, "검진").click();
+  await expect(page).toHaveURL("/checkups");
+  const checkups = screenOf("checkups");
+  await expect(chip(checkups, "첫째")).toHaveAttribute("aria-checked", "true");
+  const checkup1Date = checkups
+    .getByTestId("schedule-card-infant-checkup-1")
+    .getByTestId("schedule-date");
+  await expect(checkup1Date).toHaveText("2024년 2월 14일 ~ 2024년 3월 6일");
+  // 검진 탭에서 아이를 바꾸면 검진 일정이 그 아이의 것이 되고 접종 탭의 선택도 함께 바뀐다
+  await chip(checkups, "2026-04-30").click();
+  await expect(checkup1Date).toHaveText("2026년 5월 14일 ~ 2026년 6월 4일");
+  await expect.poll(() => readChildren(page)).toMatchObject({ activeId: "c2" });
+  await tabOf(page, "접종").click();
+  await expect(chip(screenOf("schedule"), "2026-04-30")).toHaveAttribute(
+    "aria-checked",
+    "true"
+  );
+  await expect(
+    screenOf("schedule")
+      .getByTestId("schedule-card-hpv-2")
+      .getByTestId("schedule-date")
+  ).toHaveText("2038년 10월 30일 ~ 2039년 4월 30일");
 });
 
 test("AC-21.4 아이 10명이 저장돼 있으면 헤더 '아이 추가' 메뉴에 '최대 10명까지 저장할 수 있어요…' 안내가 보이고 생년월일을 넣어도 일정 확인하기는 aria-disabled=true라 11번째 아이가 저장되지 않는다", async ({

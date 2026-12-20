@@ -28,7 +28,7 @@ import { childBirthdateNote, childLabel, MAX_CHILDREN } from "@/lib/children";
 import { FONT_SIZE, MIN_TOUCH_TARGET, RADIUS, SPACING } from "@/theme/tokens";
 import type { Child, ChildId } from "@/types";
 
-// 아기 정보: 저장된 아이 목록과 아이별 삭제(FR-10·FR-16, U-28). v1.6까지의 BabyInfoSection(생년월일 하나 + "생년월일 삭제")을 대신한다.
+// 아이 정보: 저장된 아이 목록과 아이별 삭제(FR-10·FR-16, U-28). v1.6까지의 BabyInfoSection(생년월일 하나 + "생년월일 삭제")을 대신한다.
 //   settings-children-count: "저장된 아이 N명 (최대 10명)". polite 라이브 영역이라 삭제 결과(줄어든 수)가 화면 낭독기에 알려진다(R2-06과 같은 방식)
 //   아이마다 child-row: 이름표(child-row-label, 이름이 있으면 이름, 없으면 생년월일)
 //     + (이름이 있으면) "생년월일: YYYY-MM-DD"(child-row-birthdate) + child-delete("삭제", 접근 이름 "{이름표} 삭제")

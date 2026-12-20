@@ -1,0 +1,551 @@
+{
+  "id": "school-dental",
+  "version": 1,
+  "title": {
+    "ko": "구강검진 문진표",
+    "en": "Dental Checkup Questionnaire",
+    "ja": "歯科検診問診票",
+    "zh": "口腔检查问诊表"
+  },
+  "formNumber": "학교건강검사규칙 [별지 제1호의4서식] <신설 2006.1.10>",
+  "legalBasis": "교육부령 「학교건강검사규칙」 제354호(2025. 3. 10.)",
+  "sourceUrl": "https://www.law.go.kr/LSW/flDownload.do?flSeq=149708863",
+  "respondent": "guardian",
+  "includesKdst": false,
+  "appliesTo": [
+    {
+      "entryId": "school-checkup",
+      "doseNumbers": [1, 2, 3, 4]
+    },
+    {
+      "entryId": "elementary-dental",
+      "doseNumbers": [1, 2, 3, 4]
+    }
+  ],
+  "intro": {
+    "ko": "학교에서 치과의사가 하는 구강검진(초등학교는 해마다, 중1·고1은 건강검진 때)에 앞서 미리 적는 문진표예요. 최근 1년 동안의 치아·잇몸 증상과 이 닦기·간식 같은 생활 습관을 물어요. 학생 본인이 쓰는 서식이라 아이와 함께 답해 주세요.",
+    "en": "This questionnaire is filled in before the school dental checkup a dentist gives (every year in elementary school, and with the health checkup in middle school year 1 and high school year 1). It asks about tooth and gum symptoms in the past year and habits such as toothbrushing and snacks. The form is meant to be filled in by the student, so please answer together with your child.",
+    "ja": "学校で歯科医師が行う歯科検診（小学校は毎年、中1・高1は健康診断のとき）の前に記入する問診票です。最近1年間の歯や歯ぐきの症状と、歯みがきや間食などの生活習慣を尋ねます。生徒本人が記入する様式なので、お子さんと一緒に答えてください。",
+    "zh": "这是在学校由牙医进行口腔检查（小学每年一次，初中1年级和高中1年级在健康检查时）之前预先填写的问诊表。它询问最近1年内牙齿和牙龈的症状，以及刷牙、吃零食等生活习惯。此表由学生本人填写，请与孩子一起作答。"
+  },
+  "respondentFields": [
+    {
+      "key": "schoolName",
+      "label": "학교명"
+    },
+    {
+      "key": "gradeClassNumber",
+      "label": "학년/반/번호"
+    },
+    {
+      "key": "childName",
+      "label": "성 명"
+    },
+    {
+      "key": "childSex",
+      "label": "성 별"
+    },
+    {
+      "key": "childBirthdate",
+      "label": "생년월일"
+    }
+  ],
+  "sections": [
+    {
+      "id": "s1",
+      "title": {
+        "ko": "구강 증상에 대한 물음",
+        "en": "Questions about oral symptoms",
+        "ja": "口の症状についての質問",
+        "zh": "关于口腔症状的提问"
+      },
+      "items": [
+        {
+          "id": "s1-q1",
+          "number": "1",
+          "text": {
+            "ko": "치아가 깨지거나 부러짐",
+            "en": "Chipped or broken tooth",
+            "ja": "歯が欠けたり折れたりした",
+            "zh": "牙齿碎裂或折断"
+          },
+          "help": {
+            "ko": "최근 1년 동안 이가 깨지거나 부러진 적이 있는지 묻는 문항이에요. 넘어지거나 부딪혀서, 또는 딱딱한 것을 씹다가 이가 조금이라도 깨진 적이 있으면 '①있다'를 고르세요. 잘 모르면 아이에게 물어보거나 검진 때 치과의사에게 말씀하세요.",
+            "en": "This asks whether a tooth has chipped or broken in the past year. If a tooth broke even a little, for example from a fall, a bump, or biting something hard, choose '①Yes'. If you are not sure, ask your child or tell the dentist at the checkup.",
+            "ja": "最近1年間に歯が欠けたり折れたりしたことがあるかを尋ねる質問です。転んだりぶつけたり、硬いものをかんだりして歯が少しでも欠けたことがあれば「①ある」を選んでください。よく分からなければ、お子さんに聞くか、検診のときに歯科医師に伝えてください。",
+            "zh": "这道题询问最近1年内牙齿是否有过碎裂或折断。如果因摔倒、碰撞或咬硬东西等原因牙齿哪怕碎了一点，请选“①有”。如果不确定，可以问问孩子，或在检查时告诉牙医。"
+          },
+          "note": {
+            "ko": "※ 최근 1년 동안 학생이 경험한 증상에 모두 \"V\"표시를 해 주십시오.",
+            "en": "※ Please mark \"V\" for every symptom the student has experienced in the past year.",
+            "ja": "※ 最近1年間に生徒が経験した症状すべてに「V」印を付けてください。",
+            "zh": "※ 请在学生最近1年内经历过的所有症状上标记“V”。"
+          },
+          "input": {
+            "type": "choice",
+            "multiple": false,
+            "options": [
+              {
+                "label": {
+                  "ko": "①있다",
+                  "en": "①Yes",
+                  "ja": "①ある",
+                  "zh": "①有"
+                }
+              },
+              {
+                "label": {
+                  "ko": "②없다",
+                  "en": "②No",
+                  "ja": "②ない",
+                  "zh": "②没有"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "s1-q2",
+          "number": "2",
+          "text": {
+            "ko": "차갑고 뜨거운 음료 혹은 음식을 마시거나 먹을 때 치아가 아픔",
+            "en": "Tooth pain when eating or drinking cold or hot food or drinks",
+            "ja": "冷たい・熱い飲み物や食べ物を飲んだり食べたりするときに歯が痛む",
+            "zh": "喝或吃冷的、热的饮料或食物时牙齿疼痛"
+          },
+          "help": {
+            "ko": "최근 1년 동안 찬 음료나 뜨거운 음식을 먹고 마실 때 이가 아프거나 시린 적이 있는지 묻는 문항이에요. '이가 시리다'는 찬 것이나 뜨거운 것이 닿을 때 이가 찌릿하게 아픈 느낌을 말해요. 치과의사가 이의 상태를 살펴볼 때 참고해요.",
+            "en": "This asks whether a tooth has hurt or felt sensitive when eating or drinking something cold or hot in the past year. 'Sensitive' means a sharp, sudden pain when something cold or hot touches the tooth. The dentist uses this when checking the teeth.",
+            "ja": "最近1年間に、冷たい飲み物や熱い食べ物を口にしたときに、歯が痛んだりしみたりしたことがあるかを尋ねる質問です。「しみる」とは、冷たいものや熱いものが触れたときに歯がキーンと痛む感じのことです。歯科医師が歯の状態を確かめるときの参考にします。",
+            "zh": "这道题询问最近1年内吃喝冷的或热的东西时，牙齿是否疼痛或发酸。“牙齿发酸（敏感）”是指冷或热的东西碰到牙齿时突然刺痛的感觉。牙医检查牙齿时会参考这一点。"
+          },
+          "input": {
+            "type": "choice",
+            "multiple": false,
+            "options": [
+              {
+                "label": {
+                  "ko": "①있다",
+                  "en": "①Yes",
+                  "ja": "①ある",
+                  "zh": "①有"
+                }
+              },
+              {
+                "label": {
+                  "ko": "②없다",
+                  "en": "②No",
+                  "ja": "②ない",
+                  "zh": "②没有"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "s1-q3",
+          "number": "3",
+          "text": {
+            "ko": "치아가 쑤시고 욱신거리고 아픔",
+            "en": "Aching, throbbing tooth pain",
+            "ja": "歯がうずき、ずきずきして痛む",
+            "zh": "牙齿酸胀、一阵阵作痛"
+          },
+          "help": {
+            "ko": "최근 1년 동안 이가 쑤시거나 욱신욱신 아픈 적이 있는지 묻는 문항이에요. 아이가 이가 아프다고 말한 적이 있는지 떠올려 보세요. 잘 모르면 검진 때 치과의사에게 말씀하세요.",
+            "en": "This asks whether a tooth has ached or throbbed with pain in the past year. Think about whether your child has said a tooth hurts. If you are not sure, tell the dentist at the checkup.",
+            "ja": "最近1年間に歯がうずいたり、ずきずき痛んだりしたことがあるかを尋ねる質問です。お子さんが歯が痛いと言ったことがあるか思い出してみてください。よく分からなければ、検診のときに歯科医師に伝えてください。",
+            "zh": "这道题询问最近1年内牙齿是否有过酸胀、一阵阵疼痛的情况。请回想孩子是否说过牙疼。如果不确定，请在检查时告诉牙医。"
+          },
+          "input": {
+            "type": "choice",
+            "multiple": false,
+            "options": [
+              {
+                "label": {
+                  "ko": "①있다",
+                  "en": "①Yes",
+                  "ja": "①ある",
+                  "zh": "①有"
+                }
+              },
+              {
+                "label": {
+                  "ko": "②없다",
+                  "en": "②No",
+                  "ja": "②ない",
+                  "zh": "②没有"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "s1-q4",
+          "number": "4",
+          "text": {
+            "ko": "잇몸이 아프거나 피가 남",
+            "en": "Sore or bleeding gums",
+            "ja": "歯ぐきが痛む、または血が出る",
+            "zh": "牙龈疼痛或出血"
+          },
+          "help": {
+            "ko": "최근 1년 동안 잇몸이 아프거나 잇몸에서 피가 난 적이 있는지 묻는 문항이에요. 잇몸은 이를 감싸고 있는 분홍색 살이에요. 이를 닦을 때 칫솔이나 침에 피가 묻어 나온 적이 있다면 여기에 해당해요.",
+            "en": "This asks whether the gums have been sore or have bled in the past year. The gums are the pink flesh around the teeth. If you have seen blood on the toothbrush or in spit while brushing, that counts.",
+            "ja": "最近1年間に歯ぐきが痛んだり、歯ぐきから血が出たりしたことがあるかを尋ねる質問です。歯ぐきは歯のまわりを包むピンク色の部分です。歯みがきのときに歯ブラシやつばに血がついたことがあれば、これに当たります。",
+            "zh": "这道题询问最近1年内牙龈是否疼痛或出过血。牙龈是包住牙齿的粉红色部分。如果刷牙时在牙刷上或吐出的口水里看到过血，也属于这种情况。"
+          },
+          "input": {
+            "type": "choice",
+            "multiple": false,
+            "options": [
+              {
+                "label": {
+                  "ko": "①있다",
+                  "en": "①Yes",
+                  "ja": "①ある",
+                  "zh": "①有"
+                }
+              },
+              {
+                "label": {
+                  "ko": "②없다",
+                  "en": "②No",
+                  "ja": "②ない",
+                  "zh": "②没有"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "s1-q5",
+          "number": "5",
+          "text": {
+            "ko": "혀 또는 입 안쪽 빰이 욱신거리며 아픔",
+            "en": "Throbbing pain in the tongue or the inside of the cheek",
+            "ja": "舌または頬の内側がずきずきして痛む",
+            "zh": "舌头或脸颊内侧一阵阵作痛"
+          },
+          "help": {
+            "ko": "최근 1년 동안 혀나 입 안쪽 볼이 욱신거리며 아픈 적이 있는지 묻는 문항이에요. 서식에 인쇄된 '빰'은 볼을 뜻하는 '뺨'이에요. 입 안의 혀나 볼 안쪽이 아팠던 적이 있으면 '①있다'를 고르세요.",
+            "en": "This asks whether the tongue or the inside of the cheek has throbbed with pain in the past year. The word '빰' printed on the Korean form means '뺨' (cheek). If the tongue or the inside of the cheek has hurt, choose '①Yes'.",
+            "ja": "最近1年間に舌や頬の内側がずきずき痛んだことがあるかを尋ねる質問です。韓国語の様式に印刷された「빰」は、頬を意味する「뺨」のことです。口の中の舌や頬の内側が痛んだことがあれば「①ある」を選んでください。",
+            "zh": "这道题询问最近1年内舌头或脸颊内侧是否有过一阵阵疼痛。韩文表格上印的“빰”是指脸颊（“뺨”）。如果口中的舌头或脸颊内侧疼过，请选“①有”。"
+          },
+          "input": {
+            "type": "choice",
+            "multiple": false,
+            "options": [
+              {
+                "label": {
+                  "ko": "①있다",
+                  "en": "①Yes",
+                  "ja": "①ある",
+                  "zh": "①有"
+                }
+              },
+              {
+                "label": {
+                  "ko": "②없다",
+                  "en": "②No",
+                  "ja": "②ない",
+                  "zh": "②没有"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "s1-q6",
+          "number": "6",
+          "text": {
+            "ko": "불쾌한 입 냄새가 남",
+            "en": "Unpleasant bad breath",
+            "ja": "不快な口臭がある",
+            "zh": "有难闻的口臭"
+          },
+          "help": {
+            "ko": "최근 1년 동안 입에서 불쾌한 냄새가 나는 적이 있는지 묻는 문항이에요. 아이 스스로 느꼈거나 가족이 느낀 적이 있는지 떠올려 보세요. 치과의사가 입 안 상태를 살펴볼 때 참고해요.",
+            "en": "This asks whether there has been unpleasant bad breath in the past year. Think about whether your child or family members have noticed it. The dentist uses this when checking the inside of the mouth.",
+            "ja": "最近1年間に口から不快なにおいがしたことがあるかを尋ねる質問です。お子さん自身や家族が気づいたことがあるか思い出してみてください。歯科医師が口の中の状態を確かめるときの参考にします。",
+            "zh": "这道题询问最近1年内嘴里是否有过难闻的气味。请回想孩子自己或家人是否注意到过。牙医检查口腔状况时会参考这一点。"
+          },
+          "input": {
+            "type": "choice",
+            "multiple": false,
+            "options": [
+              {
+                "label": {
+                  "ko": "①있다",
+                  "en": "①Yes",
+                  "ja": "①ある",
+                  "zh": "①有"
+                }
+              },
+              {
+                "label": {
+                  "ko": "②없다",
+                  "en": "②No",
+                  "ja": "②ない",
+                  "zh": "②没有"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "title": {
+        "ko": "구강건강행태에 대한 물음",
+        "en": "Questions about oral health habits",
+        "ja": "口の健康習慣についての質問",
+        "zh": "关于口腔健康行为的提问"
+      },
+      "items": [
+        {
+          "id": "s2-q7",
+          "number": "7",
+          "text": {
+            "ko": "지난 1년간 치과병(의)원에 간 적이 있습니까?",
+            "en": "Have you been to a dental hospital or clinic in the past year?",
+            "ja": "この1年間に歯科病院・歯科医院に行ったことがありますか？",
+            "zh": "过去1年内去过牙科医院（诊所）吗？"
+          },
+          "help": {
+            "ko": "지난 1년 동안 치과(치과병원이나 치과의원)에 간 적이 있는지 묻는 문항이에요. 검진이나 치료 등 어떤 이유로든 간 적이 있으면 '①있다'를 고르세요. 기억나지 않으면 '③모르겠다'를 고르면 돼요.",
+            "en": "This asks whether your child has been to a dentist (a dental hospital or clinic) in the past year. If they went for any reason, such as a checkup or treatment, choose '①Yes'. If you cannot remember, choose '③Don't know'.",
+            "ja": "この1年間に歯科（歯科病院や歯科医院）に行ったことがあるかを尋ねる質問です。検診や治療など、どんな理由でも行ったことがあれば「①ある」を選んでください。思い出せなければ「③わからない」を選んでください。",
+            "zh": "这道题询问过去1年内是否去过牙科（牙科医院或牙科诊所）。无论是检查还是治疗，只要因任何原因去过，请选“①有”。如果想不起来，请选“③不知道”。"
+          },
+          "note": {
+            "ko": "※ 학생의 구강건강행태에 해당하는 번호에 \"V\"표시를 하여 주십시오.",
+            "en": "※ Please mark \"V\" on the number that matches the student's oral health habits.",
+            "ja": "※ 生徒の口の健康習慣に当てはまる番号に「V」印を付けてください。",
+            "zh": "※ 请在符合学生口腔健康行为的编号上标记“V”。"
+          },
+          "input": {
+            "type": "choice",
+            "multiple": false,
+            "options": [
+              {
+                "label": {
+                  "ko": "①있다",
+                  "en": "①Yes",
+                  "ja": "①ある",
+                  "zh": "①有"
+                }
+              },
+              {
+                "label": {
+                  "ko": "②없다",
+                  "en": "②No",
+                  "ja": "②ない",
+                  "zh": "②没有"
+                }
+              },
+              {
+                "label": {
+                  "ko": "③모르겠다",
+                  "en": "③Don't know",
+                  "ja": "③わからない",
+                  "zh": "③不知道"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "s2-q8",
+          "number": "8",
+          "text": {
+            "ko": "어제 하루 동안 이를 닦은 때를 모두 표시해 주세요.",
+            "en": "Please mark all the times you brushed your teeth yesterday.",
+            "ja": "昨日1日のうち、歯をみがいたときをすべて選んでください。",
+            "zh": "请标出昨天一天中刷牙的所有时间。"
+          },
+          "help": {
+            "ko": "어제 하루 동안 이를 닦은 때를 모두 고르는 문항이에요. 해당하는 것을 여러 개 고를 수 있어요. 평소 습관이 아니라 어제 실제로 닦은 때를 기준으로 답하세요.",
+            "en": "This asks you to choose every time your child brushed their teeth yesterday. You can choose more than one. Answer based on what actually happened yesterday, not on usual habits.",
+            "ja": "昨日1日のうち歯をみがいたときをすべて選ぶ質問です。当てはまるものを複数選べます。ふだんの習慣ではなく、昨日実際にみがいたときを基準に答えてください。",
+            "zh": "这道题要选出昨天一天中刷牙的所有时间。可以选择多个。请按照昨天实际刷牙的时间回答，而不是平时的习惯。"
+          },
+          "input": {
+            "type": "choice",
+            "multiple": true,
+            "options": [
+              {
+                "label": {
+                  "ko": "①아침식사 전",
+                  "en": "①Before breakfast",
+                  "ja": "①朝食前",
+                  "zh": "①早餐前"
+                }
+              },
+              {
+                "label": {
+                  "ko": "②아침식사 후",
+                  "en": "②After breakfast",
+                  "ja": "②朝食後",
+                  "zh": "②早餐后"
+                }
+              },
+              {
+                "label": {
+                  "ko": "③점심식사 후",
+                  "en": "③After lunch",
+                  "ja": "③昼食後",
+                  "zh": "③午餐后"
+                }
+              },
+              {
+                "label": {
+                  "ko": "④저녁식사 후",
+                  "en": "④After dinner",
+                  "ja": "④夕食後",
+                  "zh": "④晚餐后"
+                }
+              },
+              {
+                "label": {
+                  "ko": "⑤잠자기 직전",
+                  "en": "⑤Right before bed",
+                  "ja": "⑤寝る直前",
+                  "zh": "⑤睡前"
+                }
+              },
+              {
+                "label": {
+                  "ko": "⑥간식섭취 후",
+                  "en": "⑥After eating snacks",
+                  "ja": "⑥間食をとった後",
+                  "zh": "⑥吃零食后"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "s2-q9",
+          "number": "9",
+          "text": {
+            "ko": "과자 등 단음식이나 콜라 등 청량음료를 즐겨 먹습니까?",
+            "en": "Do you often enjoy sweet foods such as snacks, or soft drinks such as cola?",
+            "ja": "お菓子などの甘い食べ物や、コーラなどの清涼飲料をよく口にしますか？",
+            "zh": "你喜欢吃零食等甜食或喝可乐等碳酸饮料吗？"
+          },
+          "help": {
+            "ko": "과자·사탕 같은 단 음식이나 콜라 같은 청량음료를 즐겨 먹는지 묻는 문항이에요. 청량음료는 콜라·사이다처럼 톡 쏘는 단 음료를 말해요. 평소 모습에 가장 가까운 것을 고르세요.",
+            "en": "This asks whether your child often enjoys sweet foods such as snacks and candy, or soft drinks such as cola. Soft drinks here mean fizzy, sweet drinks like cola or lemon-lime soda. Choose the answer closest to their usual habits.",
+            "ja": "お菓子やあめなどの甘い食べ物や、コーラなどの清涼飲料をよく口にするかを尋ねる質問です。清涼飲料とは、コーラやサイダーのようにシュワッとした甘い飲み物のことです。ふだんの様子にいちばん近いものを選んでください。",
+            "zh": "这道题询问孩子是否喜欢吃零食、糖果等甜食，或喝可乐等碳酸饮料。这里的碳酸饮料是指可乐、汽水这类冒泡的甜饮料。请选择最接近平时情况的答案。"
+          },
+          "input": {
+            "type": "choice",
+            "multiple": false,
+            "options": [
+              {
+                "label": {
+                  "ko": "①그렇다",
+                  "en": "①Yes",
+                  "ja": "①はい",
+                  "zh": "①是"
+                }
+              },
+              {
+                "label": {
+                  "ko": "②보통이다",
+                  "en": "②Moderately",
+                  "ja": "②ふつう",
+                  "zh": "②一般"
+                }
+              },
+              {
+                "label": {
+                  "ko": "③아니다",
+                  "en": "③No",
+                  "ja": "③いいえ",
+                  "zh": "③不是"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "s2-q10",
+          "number": "10",
+          "text": {
+            "ko": "현재 사용 중인 치약에 불소가 들어있습니까?",
+            "en": "Does the toothpaste you currently use contain fluoride?",
+            "ja": "今使っている歯みがき粉にフッ素は入っていますか？",
+            "zh": "你目前使用的牙膏含氟吗？"
+          },
+          "help": {
+            "ko": "지금 쓰는 치약에 불소가 들어 있는지 묻는 문항이에요. 불소는 충치를 막는 데 도움이 되는 성분으로, 치약 튜브나 상자의 성분 표시에 불화나트륨·일불소인산나트륨처럼 '불화'나 '불소'가 들어간 이름으로 적혀 있어요. 불소치약이 무엇인지 잘 모르겠으면 '③불소치약이 무엇인지 모름'을 고르세요.",
+            "en": "This asks whether the toothpaste your child uses now contains fluoride. Fluoride is an ingredient that helps prevent tooth decay, and it appears in the ingredients on the tube or box under names such as sodium fluoride or sodium monofluorophosphate (on Korean packaging, names containing '불화' or '불소'). If you are not sure what fluoride toothpaste is, choose '③Don't know what fluoride toothpaste is'.",
+            "ja": "今使っている歯みがき粉にフッ素が入っているかを尋ねる質問です。フッ素はむし歯を防ぐのに役立つ成分で、チューブや箱の成分表示に、フッ化ナトリウムやモノフルオロリン酸ナトリウムといった名前で書かれています（韓国の製品では「불화」や「불소」が入った名前）。フッ素入り歯みがき粉が何か分からなければ「③フッ素入り歯みがき粉が何か分からない」を選んでください。",
+            "zh": "这道题询问目前使用的牙膏是否含氟。氟是有助于预防龋齿（蛀牙）的成分，在牙膏管或包装盒的成分表上会写成氟化钠、单氟磷酸钠等名称（韩国产品上是含“불화”或“불소”的名称）。如果不清楚什么是含氟牙膏，请选“③不知道什么是含氟牙膏”。"
+          },
+          "input": {
+            "type": "choice",
+            "multiple": false,
+            "options": [
+              {
+                "label": {
+                  "ko": "①예",
+                  "en": "①Yes",
+                  "ja": "①はい",
+                  "zh": "①是"
+                }
+              },
+              {
+                "label": {
+                  "ko": "②아니오",
+                  "en": "②No",
+                  "ja": "②いいえ",
+                  "zh": "②否"
+                }
+              },
+              {
+                "label": {
+                  "ko": "③불소치약이 무엇인지 모름",
+                  "en": "③Don't know what fluoride toothpaste is",
+                  "ja": "③フッ素入り歯みがき粉が何か分からない",
+                  "zh": "③不知道什么是含氟牙膏"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "title": null,
+      "items": [
+        {
+          "id": "s3-q1",
+          "number": "",
+          "text": {
+            "ko": "※ 특별히 치과의사 선생님께 하고 싶은 말을 쓰십시오.",
+            "en": "※ Please write anything in particular you would like to tell the dentist.",
+            "ja": "※ 特に歯科医師の先生に伝えたいことがあれば書いてください。",
+            "zh": "※ 如有特别想对牙医说的话，请写下来。"
+          },
+          "help": {
+            "ko": "치과의사 선생님께 따로 전하고 싶은 말을 자유롭게 적는 칸이에요. 걱정되는 점, 지금 받고 있는 치과 치료나 교정, 궁금한 점 등을 적으면 돼요. 없으면 비워 두어도 괜찮아요.",
+            "en": "This is a free space for anything you want to tell the dentist. You can write about worries, dental treatment or braces your child is getting now, or questions. You can leave it blank if there is nothing.",
+            "ja": "歯科医師の先生に特に伝えたいことを自由に書く欄です。心配なこと、今受けている歯科治療や矯正、聞きたいことなどを書いてください。なければ空欄のままでかまいません。",
+            "zh": "这是自由填写想对牙医说的话的栏目。可以写担心的事、正在接受的牙科治疗或矫正、想问的问题等。没有的话可以留空。"
+          },
+          "input": {
+            "type": "text",
+            "multiline": true
+          }
+        }
+      ]
+    }
+  ]
+}

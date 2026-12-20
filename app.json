@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "아기접종",
+    "name": "아이수첩",
     "slug": "kids-vaccination",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -56,7 +56,8 @@
           "icon": "./assets/android-icon-monochrome.png",
           "color": "#c63d57"
         }
-      ]
+      ],
+      "expo-sharing"
     ],
     "experiments": {
       "typedRoutes": true

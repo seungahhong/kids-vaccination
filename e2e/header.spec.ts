@@ -3,9 +3,11 @@ import {
   collectErrors,
   DARK_BG,
   expect,
+  expectTabsInOrder,
   LIGHT_BG,
   readStorage,
   TAB_NAMES_KO,
+  tabOf,
   test,
 } from "./fixtures";
 
@@ -19,11 +21,12 @@ const THEME_KEY = "vaccination-app-theme";
 const LOCALE_KEY = "vaccination-app-locale";
 const SCREENS = [
   ["홈", "/", "home"],
-  ["접종 일정", "/schedule", "schedule"],
+  ["접종", "/schedule", "schedule"],
+  ["검진", "/checkups", "checkups"],
   ["설정", "/settings", "settings"],
 ] as const;
 
-test("AC-20.1 홈·일정·설정 화면마다 맨 위 헤더에 짧은 앱 이름 '아기접종', 테마 스위치(role switch '다크모드', aria-checked=false), 언어 버튼(이름 '언어: 한국어', aria-expanded=false)이 있고 헤더는 화면 제목(level 1 heading)보다 위에 있다", async ({
+test("AC-20.1 홈·접종·검진·설정 화면마다 맨 위 헤더에 짧은 앱 이름 '아이수첩', 테마 스위치(role switch '다크모드', aria-checked=false), 언어 버튼(이름 '언어: 한국어', aria-expanded=false)이 있고 헤더는 화면 제목(level 1 heading)보다 위에 있다", async ({
   page,
   seed,
   screenOf,
@@ -32,12 +35,12 @@ test("AC-20.1 홈·일정·설정 화면마다 맨 위 헤더에 짧은 앱 이�
   await page.goto("/");
 
   for (const [tab, path, name] of SCREENS) {
-    await page.getByRole("tab", { name: tab, exact: true }).click();
+    await tabOf(page, tab).click();
     await expect(page).toHaveURL(path);
     const scope = screenOf(name);
     const header = scope.getByTestId("app-header");
     await expect(header).toBeVisible();
-    await expect(header.getByTestId("header-app-name")).toHaveText("아기접종");
+    await expect(header.getByTestId("header-app-name")).toHaveText("아이수첩");
     await expect(header.getByRole("heading")).toHaveCount(0);
     const themeSwitch = header.getByRole("switch", {
       name: "다크모드",
@@ -55,12 +58,15 @@ test("AC-20.1 홈·일정·설정 화면마다 맨 위 헤더에 짧은 앱 이�
       .boundingBox();
     expect(headerBox && titleBox && headerBox.y < titleBox.y).toBe(true);
   }
-  await expect(
-    page.getByRole("tab", { name: /^(홈|접종 일정|설정)$/ })
-  ).toHaveText([...TAB_NAMES_KO]);
+  // 접종·검진 탭에는 곧 할 일정 건수 배지(aria-hidden)가 함께 그려지므로 라벨은 탭마다 정확히 찾는다
+  for (const name of TAB_NAMES_KO) {
+    await expect(
+      tabOf(page, name).getByText(name, { exact: true })
+    ).toHaveCount(1);
+  }
 });
 
-test("AC-20.2 일정 화면 헤더의 테마 스위치를 누르면 aria-checked=true·배경 rgb(33, 26, 26)·저장값 'dark'이고 설정 화면의 theme-option-dark가 checked이며, 새로고침 뒤에도 다크이고 다시 누르면 라이트·저장값 'light'다", async ({
+test("AC-20.2 접종 화면 헤더의 테마 스위치를 누르면 aria-checked=true·배경 rgb(33, 26, 26)·저장값 'dark'이고 설정 화면의 theme-option-dark가 checked이며, 새로고침 뒤에도 다크이고 다시 누르면 라이트·저장값 'light'다", async ({
   page,
   seed,
   screenOf,
@@ -134,10 +140,9 @@ test("AC-20.3 홈 헤더의 언어 버튼을 누르면 aria-expanded=true이고 
   await expect(languageButton).toBeFocused();
   await expect(languageButton).toHaveAttribute("aria-expanded", "false");
   await expect(languageButton).toHaveAccessibleName("Language: English");
-  await expect(home.getByTestId("header-app-name")).toHaveText("Baby Shots");
-  await expect(
-    page.getByRole("tab", { name: "Settings", exact: true })
-  ).toBeVisible();
+  await expect(home.getByTestId("header-app-name")).toHaveText("Kids Health");
+  // 홈 화면의 role=tab은 하단 탭뿐이라 4개 모두의 라벨을 순서대로 본다
+  await expectTabsInOrder(page, ["Home", "Vaccines", "Checkups", "Settings"]);
   await expect.poll(() => readStorage(page, LOCALE_KEY)).toBe("en");
   await page.getByRole("tab", { name: "Settings", exact: true }).click();
   await expect(
@@ -188,7 +193,7 @@ test("AC-20.4 키보드: 헤더 테마 스위치는 Space로 켜고 끄며, 언�
   expect(errors).toEqual([]);
 });
 
-test("AC-20.5 일정 화면에서 언어 메뉴를 열면 헤더 높이와 본문(화면 제목·필터) 위치가 그대로이고 메뉴는 헤더 바로 아래 본문 위에 겹쳐 그려지며, 메뉴 밖(필터 '예정' 위)을 누르면 필터는 바뀌지 않고 메뉴만 닫히며 포커스가 언어 버튼으로 돌아온다", async ({
+test("AC-20.5 접종 화면에서 언어 메뉴를 열면 헤더 높이와 본문(화면 제목·필터) 위치가 그대로이고 메뉴는 헤더 바로 아래 본문 위에 겹쳐 그려지며, 메뉴 밖(필터 '예정' 위)을 누르면 필터는 바뀌지 않고 메뉴만 닫히며 포커스가 언어 버튼으로 돌아온다", async ({
   page,
   seed,
   screenOf,
@@ -261,7 +266,7 @@ test("AC-20.5 일정 화면에서 언어 메뉴를 열면 헤더 높이와 본�
   );
   await expect(upcomingFilter).toHaveAttribute("aria-selected", "false");
   await expect(schedule.getByTestId("header-language-button")).toBeFocused();
-  await expect(schedule.getByTestId("header-app-name")).toHaveText("아기접종");
+  await expect(schedule.getByTestId("header-app-name")).toHaveText("아이수첩");
   expect(await readStorage(page, LOCALE_KEY)).toBeNull();
   expect(errors).toEqual([]);
 });

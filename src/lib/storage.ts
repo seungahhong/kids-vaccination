@@ -7,9 +7,20 @@ import {
   resolveChildrenHydration,
 } from "@/lib/children";
 import { isLocale } from "@/lib/locale";
+import {
+  decodeQuestionnaireAnswers,
+  encodeQuestionnaireAnswers,
+  isEmptyQuestionnaireAnswers,
+  NO_QUESTIONNAIRE_ANSWERS,
+} from "@/lib/questionnaireAnswers";
 import { isReminderSetting, type ReminderSetting } from "@/lib/reminderSetting";
 import { isThemePreference } from "@/lib/themePreference";
-import type { ChildrenState, Locale, ThemePreference } from "@/types";
+import type {
+  ChildrenState,
+  Locale,
+  QuestionnaireAnswersState,
+  ThemePreference,
+} from "@/types";
 
 // 저장소 어댑터(설계서 §5.5). src/lib에서 유일하게 IO를 한다. 값은 원시 문자열이고(JSON 아님, §4.3) 손상 값은 "없음"으로 읽는다.
 
@@ -24,6 +35,11 @@ export const STORAGE_KEYS = {
   children: "vaccination-app-children",
   /** 접종 알림 켜기·끄기 "on" | "off"(2026-12-05). 없으면 켜짐 */
   reminders: "vaccination-app-reminders",
+  /**
+   * 문진표 답(2026-12-13). 아이 목록 다음으로 두 번째 JSON 키다(src/lib/questionnaireAnswers.ts). 아이 목록과 키를 나눈 것은
+   * 문진표 값이 손상돼도 아이 목록이 사라지지 않게 하려는 것이다
+   */
+  questionnaires: "vaccination-app-questionnaires",
 } as const;
 export type StorageKey = (typeof STORAGE_KEYS)[keyof typeof STORAGE_KEYS];
 
@@ -59,6 +75,12 @@ export const reminderSettingCodec: Codec<ReminderSetting> =
 export const childrenCodec: Codec<ChildrenState> = {
   decode: decodeChildren,
   encode: encodeChildren,
+};
+
+/** 문진표 답 코덱. 형식은 src/lib/questionnaireAnswers.ts가 정하고, 손상 값은 null로 읽는다 */
+export const questionnaireAnswersCodec: Codec<QuestionnaireAnswersState> = {
+  decode: decodeQuestionnaireAnswers,
+  encode: encodeQuestionnaireAnswers,
 };
 
 type StorageOp = "get" | "set" | "remove";
@@ -199,4 +221,32 @@ export async function commitChildrenMigration(
     removeValue(STORAGE_KEYS.completed, store),
   ]);
   return true;
+}
+
+/** 문진표 답 하이드레이션. 값 없음·손상 값·읽기 실패는 답 없음이다(손상 값을 지우거나 덮어쓰지 않는다). 절대 reject하지 않는다 */
+export async function loadQuestionnaireAnswers(
+  store: KeyValueStore = defaultStore
+): Promise<QuestionnaireAnswersState> {
+  return (
+    (await readValue(
+      STORAGE_KEYS.questionnaires,
+      questionnaireAnswersCodec,
+      store
+    )) ?? NO_QUESTIONNAIRE_ANSWERS
+  );
+}
+
+/** 문진표 답을 저장한다. 답이 하나도 없으면 키 자체를 지운다(아이 목록과 같은 규칙). 성공 true, 실패 false */
+export function saveQuestionnaireAnswers(
+  state: QuestionnaireAnswersState,
+  store: KeyValueStore = defaultStore
+): Promise<boolean> {
+  return isEmptyQuestionnaireAnswers(state)
+    ? removeValue(STORAGE_KEYS.questionnaires, store)
+    : writeValue(
+        STORAGE_KEYS.questionnaires,
+        questionnaireAnswersCodec,
+        state,
+        store
+      );
 }

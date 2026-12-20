@@ -6,10 +6,10 @@
       name="viewport"
       content="width=device-width, initial-scale=1, shrink-to-fit=no"
     />
-    <title>아기 예방접종 일정</title>
+    <title>아이수첩</title>
     <meta
       name="description"
-      content="아기의 생년월일을 입력하면 질병관리청 표준 예방접종 일정과 학회 권장 선택접종을 기준으로 14종 백신 41회차의 접종 시기를 자동으로 계산해 드립니다. 입력한 정보는 기기에만 저장됩니다."
+      content="아이의 생년월일을 입력하면 14종 백신 41회차 예방접종 일정과 영유아·학생 건강검진·구강검진 일정을 한눈에 보여 주는 접종·검진 수첩입니다. 입력한 정보는 기기에만 저장됩니다."
     />
     <meta
       name="theme-color"
@@ -22,10 +22,10 @@
       content="#211a1a"
     />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="아기 예방접종 일정" />
+    <meta property="og:title" content="아이수첩" />
     <meta
       property="og:description"
-      content="아기 생년월일만 입력하면 질병관리청·학회 기준 14종 백신 41회차 맞춤 예방접종 일정을 확인할 수 있어요."
+      content="아이 생년월일만 입력하면 14종 백신 41회차 예방접종 일정과 건강검진·구강검진 일정을 확인할 수 있어요."
     />
     <meta property="og:locale" content="ko_KR" />
     <meta property="og:locale:alternate" content="en_US" />
@@ -35,13 +35,9 @@
       {
         "@context": "https://schema.org",
         "@type": "WebApplication",
-        "name": "아기 예방접종 일정",
-        "alternateName": [
-          "Baby Vaccination Schedule",
-          "赤ちゃん予防接種スケジュール",
-          "宝宝疫苗接种日程"
-        ],
-        "description": "아기의 생년월일을 입력하면 질병관리청 표준 예방접종 일정과 학회 권장 선택접종을 기준으로 14종 백신 41회차의 접종 시기를 자동으로 계산해 주는 앱입니다. 입력한 정보는 기기에만 저장되며 외부 서버로 보내지 않습니다.",
+        "name": "아이수첩",
+        "alternateName": ["Kids Health Book", "子ども手帳", "儿童手册"],
+        "description": "아이의 생년월일을 입력하면 질병관리청 표준 예방접종 일정과 학회 권장 선택접종을 기준으로 14종 백신 41회차의 접종 시기를, 보건복지부 건강검진 실시기준과 학교보건법을 기준으로 영유아·학생 건강검진·구강검진 시기를 계산해 주는 앱입니다. 입력한 정보는 기기에만 저장되며 외부 서버로 보내지 않습니다.",
         "inLanguage": ["ko", "en", "ja", "zh"],
         "applicationCategory": "HealthApplication",
         "operatingSystem": "iOS, Android, Web",
@@ -50,10 +46,12 @@
         "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" },
         "audience": {
           "@type": "Audience",
-          "audienceType": "영유아 부모·보호자"
+          "audienceType": "영유아·어린이·청소년 부모·보호자"
         },
         "featureList": [
           "생년월일 기반 14종 백신 41회차 접종 일정 자동 계산",
+          "영유아 건강검진·구강검진과 학생 건강검진·구강검진 일정",
+          "건강검진·구강검진 문진표 작성과 인쇄",
           "월령별 타임라인과 예정·곧 접종·지남 상태 표시",
           "백신별 대상 질병·부작용·참고사항 안내",
           "한국어·영어·일본어·중국어 지원",
@@ -72,7 +70,7 @@
         "usageInfo": {
           "@type": "CreativeWork",
           "name": "의료 면책 고지",
-          "text": "이 정보는 참고용이며, 정확한 내용은 소아과 의사와 상담하세요."
+          "text": "이 정보는 참고용이며, 정확한 내용은 의료진과 상담하세요."
         }
       }
     </script>
@@ -90,6 +88,28 @@
       /* Wrap Korean text between words, not between syllables. word-break is inherited and
          react-native-web Text does not override it; words longer than a line still wrap (word-wrap: break-word) */
       body {
+        word-break: keep-all;
+      }
+      /* keep-all also forbids breaks between Japanese/Chinese characters, which have no spaces, so a long CJK
+         organization name in an outside link (ExternalLink, <a target="_blank">) could not wrap and spilled out of its
+         touch area on a 320px screen (2026-12-10). Only those links wrap between characters; elsewhere keep-all still
+         breaks Japanese/Chinese titles at brackets and punctuation, e.g. before "(高校1年)" */
+      html[lang="ja"] a[target="_blank"],
+      html[lang="zh"] a[target="_blank"] {
+        word-break: normal;
+      }
+      /* Long Japanese/Chinese prose (questionnaire questions and plain-language help, the disclaimer sentence) broke
+         only at "、" or left a lone "。" on its own line under keep-all (2026-12-13 browser check). There it wraps
+         between characters, and line-break: strict keeps closing punctuation off the start of a line. Korean
+         originals inside (lang="ko-KR" spans) stay keep-all */
+      html[lang="ja"] [data-testid="screen-questionnaire"],
+      html[lang="zh"] [data-testid="screen-questionnaire"],
+      html[lang="ja"] [data-testid="disclaimer"],
+      html[lang="zh"] [data-testid="disclaimer"] {
+        word-break: normal;
+        line-break: strict;
+      }
+      [data-testid="screen-questionnaire"] [lang|="ko"] {
         word-break: keep-all;
       }
       /* These styles make the root element full-height */
@@ -113,15 +133,16 @@
 
   <body>
     <noscript>
-      <h1>아기 예방접종 일정</h1>
+      <h1>아이수첩</h1>
       <p>
-        아기 생년월일을 입력하면 질병관리청 표준 예방접종 일정을 바탕으로
-        BCG·B형간염·DTaP·MMR 등 14종 백신 41회차의 접종 시기를 계산해 주는
-        앱입니다. 일정은 월령별로 묶여 예정·곧 접종·지남 상태로 표시되고,
+        아이 생년월일을 입력하면 질병관리청 표준 예방접종 일정을 바탕으로
+        BCG·B형간염·DTaP·MMR 등 14종 백신 41회차의 접종 시기를 계산하고,
+        영유아·학생 건강검진과 구강검진 일정도 함께 보여 주는 앱입니다. 일정은
+        월령별로 묶여 예정·곧 접종·지남 상태로 표시되고,
         한국어·영어·일본어·중국어를 지원합니다. 입력한 생년월일은 기기에만
         저장되며 외부 서버로 보내지 않습니다.
       </p>
-      <p>이 정보는 참고용이며, 정확한 내용은 소아과 의사와 상담하세요.</p>
+      <p>이 정보는 참고용이며, 정확한 내용은 의료진과 상담하세요.</p>
       <p>앱을 사용하려면 브라우저에서 JavaScript를 켜 주세요.</p>
     </noscript>
     <!-- The root element for your Expo app. -->

@@ -2,9 +2,11 @@ import type { ReactElement } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { withPressFeedback } from "@/components/common/pressFeedback";
+import { SoonBadge } from "@/components/common/SoonBadge";
 import { useI18n } from "@/contexts/I18nContext";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useRovingFocus } from "@/hooks/useRovingFocus";
+import { formatMessage } from "@/i18n/translate";
 import { childBirthdateNote, childLabel } from "@/lib/children";
 import { FONT_SIZE, MIN_TOUCH_TARGET, RADIUS, SPACING } from "@/theme/tokens";
 import type { Child, ChildId } from "@/types";
@@ -16,17 +18,22 @@ import type { Child, ChildId } from "@/types";
 // "생년월일: YYYY-MM-DD"(schedule-birthdate, textSecondary on background)를 보여 준다(이름 없는 아이는 칩이 이미 생년월일).
 // 웹 키보드(Space 선택·방향키 이동·선택 칩만 Tab 정지)는 useRovingFocus가 맡는다(리뷰 R1-04와 같은 방식, 네이티브는 no-op).
 // 색: 선택 onPrimary on primary, 비선택 chipText on chipBackground(CONTRAST_PAIRS 등록 쌍, 필터 탭과 같다).
+// 곧 해야 할 일정(2026-12-13 사용자 결정): 그 탭(접종·검진)의 "곧" 항목이 있는 아이의 칩에는 이름 뒤에 숫자 배지(child-soon-badge)를 두고,
+// 접근 이름을 "{이름표}, 곧 {n}건"으로 둔다(배지 숫자는 접근성 트리에서 숨김). 탭 배지는 모든 아이의 합이라 어느 아이인지 칩이 알린다.
 
 export type ChildSelectorProps = {
   readonly items: readonly Child[];
   readonly selected: ChildId;
   readonly onSelect: (id: ChildId) => void;
+  /** 아이별 그 탭의 "곧" 항목 수. 0이거나 없으면 배지를 두지 않는다 */
+  readonly soonCounts?: ReadonlyMap<ChildId, number>;
 };
 
 export function ChildSelector({
   items,
   selected,
   onSelect,
+  soonCounts,
 }: ChildSelectorProps): ReactElement {
   const { t } = useI18n();
   const { tokens } = useTheme();
@@ -56,6 +63,8 @@ export function ChildSelector({
         >
           {items.map((child) => {
             const checked = child.id === selected;
+            const label = childLabel(child);
+            const soon = soonCounts?.get(child.id) ?? 0;
             return (
               <Pressable
                 key={child.id}
@@ -63,6 +72,14 @@ export function ChildSelector({
                 testID="child-option"
                 role="radio"
                 aria-checked={checked}
+                aria-label={
+                  soon > 0
+                    ? formatMessage(t("common.soonCount"), {
+                        name: label,
+                        count: soon,
+                      })
+                    : undefined
+                }
                 onPress={() => onSelect(child.id)}
                 style={withPressFeedback([
                   styles.chip,
@@ -80,8 +97,13 @@ export function ChildSelector({
                     { color: checked ? tokens.onPrimary : tokens.chipText },
                   ]}
                 >
-                  {childLabel(child)}
+                  {label}
                 </Text>
+                <SoonBadge
+                  testID="child-soon-badge"
+                  count={soon}
+                  variant={checked ? "soft" : "strong"}
+                />
               </Pressable>
             );
           })}
@@ -113,10 +135,13 @@ const styles = StyleSheet.create({
   chip: {
     minHeight: MIN_TOUCH_TARGET,
     maxWidth: 200,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: SPACING.xs,
     justifyContent: "center",
     paddingHorizontal: SPACING.lg,
     borderRadius: RADIUS.full,
   },
-  label: { fontSize: FONT_SIZE.sm, fontWeight: "600" },
+  label: { flexShrink: 1, fontSize: FONT_SIZE.sm, fontWeight: "600" },
   birthdate: { fontSize: FONT_SIZE.sm },
 });

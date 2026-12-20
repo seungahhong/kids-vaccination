@@ -41,7 +41,7 @@ import { FONT_SIZE, MIN_TOUCH_TARGET, RADIUS, SPACING } from "@/theme/tokens";
 // 아이가 한 명 이상이면 아이 추가도 여기서 한다(FR-16 U-30. 아이가 없을 때는 홈 화면에 추가 폼이 있다).
 //   app-header(surface 배경 + 아래 border, SafeArea top 패딩은 여기서 준다)
 //   └─ 줄: 짧은 앱 이름(common.headerName, 그림 없음 — 2026-12-05 아기 마스코트를 넣었다가 사용자 결정으로 뺐다,
-//      설치 이름과 같은 "아기접종". 긴 앱 이름은 en·ja에서 모든 폭, ko에서 320 폭에 잘렸다 — 2026-12-05 모바일 검증 L-1).
+//      설치 이름과 같은 "아이수첩". 긴 앱 이름은 en·ja에서 모든 폭, ko에서 320 폭에 잘렸다 — 2026-12-05 모바일 검증 L-1).
 //      heading 아님 — 화면 제목 h1은 각 화면이 둔다
 //          · header-add-child-button(아이가 있을 때만): role="button", aria-expanded, 이름 home.addChild("아이 추가"). 아이콘 사람+
 //          · header-theme-toggle: role="switch", aria-checked = 다크, 이름 settings.darkMode. 아이콘은 라이트면 달, 다크면 해
@@ -349,7 +349,7 @@ const styles = StyleSheet.create({
     minHeight: MIN_TOUCH_TARGET + SPACING.sm,
     flexDirection: "row",
     alignItems: "center",
-    // 아이콘 버튼은 48 터치 영역끼리 맞붙지 않게 xs만 띄운다. 320 폭에서도 짧은 이름("Baby Shots")이 잘리지 않는 폭을 남긴다
+    // 아이콘 버튼은 48 터치 영역끼리 맞붙지 않게 xs만 띄운다. 320 폭에서도 짧은 이름("Kids Health")이 잘리지 않는 폭을 남긴다
     gap: SPACING.xs,
     paddingLeft: SPACING.lg,
     paddingRight: SPACING.sm,

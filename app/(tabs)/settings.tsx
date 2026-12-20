@@ -12,10 +12,10 @@ import { useReminders } from "@/contexts/RemindersContext";
 import { useTheme } from "@/contexts/ThemeContext";
 import { FONT_SIZE, RADIUS, SOFT_SHADOW, SPACING } from "@/theme/tokens";
 
-// 설정 화면(설계서 §2.2·§5.9): 제목(role=heading) → 테마·언어·아기 정보·접종 알림 섹션 → 면책 문구(맨 아래, FR-12).
+// 설정 화면(설계서 §2.2·§5.9): 제목(role=heading) → 테마·언어·아이 정보·접종 알림 섹션 → 면책 문구(맨 아래, FR-12).
 // 접종 알림 섹션(RemindersSection, 2026-12-05)은 알림을 보낼 수 있는 플랫폼(네이티브)에서만 그린다. 웹은 알림이 없다.
 // 세 Context의 setter를 섹션에 그대로 연결하고 저장은 Context가 맡는다(§2.1 규칙 4).
-// 아기 정보 섹션(ChildrenSection, FR-16)은 저장된 아이 목록과 아이별 삭제다. 삭제는 그 아이와 완료 기록만 지우고
+// 아이 정보 섹션(ChildrenSection, FR-16)은 저장된 아이 목록과 아이별 삭제다. 삭제는 그 아이와 완료 기록만 지우고
 // 언어·테마 저장값은 건드리지 않는다(§5.9 D-13, AC-14.5, U-28).
 // 제목 계층: 화면 제목은 role="heading"(웹 <h1>), 섹션 제목은 role="heading" + aria-level={2}(웹 <h2>)다(리뷰 R1-09).
 // aria-level은 RN 0.88 타입에 선언돼 있지 않지만 하이픈 JSX 속성이라 타입 검사를 통과하고 네이티브에서는 무시된다

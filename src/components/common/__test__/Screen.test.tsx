@@ -1,5 +1,6 @@
-import { screen } from "@testing-library/react-native";
-import { Platform, Text } from "react-native";
+import { fireEvent, screen } from "@testing-library/react-native";
+import { type ReactElement, useEffect, useState } from "react";
+import { Platform, Pressable, Text } from "react-native";
 
 import { Disclaimer } from "@/components/common/Disclaimer";
 import { Screen } from "@/components/common/Screen";
@@ -30,7 +31,7 @@ describe("G-5 공통 컴포넌트와 renderWithProviders", () => {
     );
 
     expect(await screen.findByTestId("disclaimer")).toHaveTextContent(
-      "이 정보는 참고용이며, 정확한 내용은 소아과 의사와 상담하세요."
+      "이 정보는 참고용이며, 정확한 내용은 의료진과 상담하세요."
     );
     expect(screen.getByTestId("screen-settings")).toHaveStyle({
       backgroundColor: lightTokens.background,
@@ -51,6 +52,51 @@ describe("R1-02 홈 본문 스크롤", () => {
       null
     );
     expect(screen.getByTestId("screen-home")).toBeOnTheScreen();
+  });
+});
+
+describe("본문 내용이 바뀌면 스크롤 위치를 처음으로", () => {
+  function Mounted({ onMount }: { readonly onMount: () => void }) {
+    useEffect(onMount, [onMount]);
+    return <Text testID="screen-body">본문</Text>;
+  }
+
+  function Harness({
+    onMount,
+  }: {
+    readonly onMount: () => void;
+  }): ReactElement {
+    const [content, setContent] = useState("a");
+    const [other, setOther] = useState(0);
+    return (
+      <Screen testID="screen-questionnaire" scroll contentKey={content}>
+        <Mounted onMount={onMount} />
+        <Pressable testID="same-content" onPress={() => setOther((n) => n + 1)}>
+          <Text>{String(other)}</Text>
+        </Pressable>
+        <Pressable testID="other-content" onPress={() => setContent("b")}>
+          <Text>다른 내용</Text>
+        </Pressable>
+      </Screen>
+    );
+  }
+
+  it("contentKey가 바뀌면 스크롤 영역을 다시 마운트하고(맨 위에서 시작), 같으면 그대로 둔다", async () => {
+    const onMount = jest.fn();
+    await renderWithProviders(<Harness onMount={onMount} />);
+    const before = closestScrollView(await screen.findByTestId("screen-body"));
+    expect(onMount).toHaveBeenCalledTimes(1);
+
+    await fireEvent.press(screen.getByTestId("same-content"));
+    expect(
+      closestScrollView(screen.getByTestId("screen-body")) === before
+    ).toBe(true);
+    expect(onMount).toHaveBeenCalledTimes(1);
+
+    await fireEvent.press(screen.getByTestId("other-content"));
+    const after = closestScrollView(screen.getByTestId("screen-body"));
+    expect(after === null || after === before).toBe(false);
+    expect(onMount).toHaveBeenCalledTimes(2);
   });
 });
 

@@ -5,6 +5,7 @@ import {
   expectOnlyLocalRequests,
   readStorage,
   recordRequests,
+  tabOf,
   test,
 } from "./fixtures";
 
@@ -14,15 +15,15 @@ import {
 // dev 서버는 '/'와 그 밖의 경로(history fallback) 모두 이 템플릿으로 HTML을 만든다. export 결과(dist/index.html)는 verify 단계에서 확인한다.
 
 const LOCALE_KEY = "vaccination-app-locale";
-const TITLE_KO = "아기 예방접종 일정";
+const TITLE_KO = "아이수첩";
 /** 언어별 문서 제목 = i18n common.appName */
 const TITLES = {
-  en: "Baby Vaccination Schedule",
-  ja: "赤ちゃん予防接種スケジュール",
-  zh: "宝宝疫苗接种日程",
+  en: "Kids Health Book",
+  ja: "子ども手帳",
+  zh: "儿童手册",
 } as const;
 const DISCLAIMER_KO =
-  "이 정보는 참고용이며, 정확한 내용은 소아과 의사와 상담하세요.";
+  "이 정보는 참고용이며, 정확한 내용은 의료진과 상담하세요.";
 /** noscript 요약에 든 사실 문구(JS 없이 HTML만 읽는 크롤러·생성형 검색용, GEO) */
 const NOSCRIPT_FACT = "14종 백신 41회차";
 const KDCA_URL = "https://nip.kdca.go.kr";
@@ -41,7 +42,7 @@ async function metaContent(
   return meta.getAttribute("content");
 }
 
-test("SEO 기본 진입('/')에서 html lang이 ko, 문서 제목이 '아기 예방접종 일정'이고 noscript 요약은 JS 실행 중 본문 텍스트에 섞이지 않는다", async ({
+test("SEO 기본 진입('/')에서 html lang이 ko, 문서 제목이 '아이수첩'이고 noscript 요약은 JS 실행 중 본문 텍스트에 섞이지 않는다", async ({
   page,
   screenOf,
 }) => {
@@ -77,6 +78,47 @@ test("SEO 설정에서 English를 고르면 html lang이 en·영어 제목, 中�
   await expect(screenOf("settings")).toBeVisible();
   await expect(htmlOf(page)).toHaveAttribute("lang", "zh");
   await expect(page).toHaveTitle(`设置 · ${TITLES.zh}`);
+});
+
+// 2026-12-13 탭 분리: 접종(/schedule)·검진(/checkups) 화면의 문서 제목은 '탭 라벨 · 앱 이름'이다(Screen의 SCREEN_TITLE_KEYS).
+// 탭의 접근 이름에는 곧 할 일정 건수가 붙지만("접종, 곧 8건") 문서 제목은 탭 라벨만 쓴다.
+test("SEO 생년월일 2026-04-30으로 접종 탭·검진 탭을 열면 문서 제목이 '접종 · 아이수첩'·'검진 · 아이수첩'이고(곧 할 일정 건수 없음) 홈으로 돌아오면 앱 이름만이며, 저장값 locale 'en'이면 'Vaccines · …'·'Checkups · …'다", async ({
+  page,
+  seed,
+  screenOf,
+}) => {
+  await seed({ "vaccination-app-birthdate": "2026-04-30" });
+  await page.goto("/");
+  await expect(screenOf("home")).toBeVisible();
+  await expect(page).toHaveTitle(TITLE_KO);
+
+  await tabOf(page, "접종").click();
+  await expect(page).toHaveURL("/schedule");
+  // 전제: 탭의 접근 이름에는 건수가 붙어 있다(건수 자체는 soon-badge.spec.ts가 판정한다)
+  await expect(tabOf(page, "접종")).toHaveAccessibleName(/^접종, 곧 \d+건$/);
+  await expect(page).toHaveTitle(`접종 · ${TITLE_KO}`);
+
+  await tabOf(page, "검진").click();
+  await expect(page).toHaveURL("/checkups");
+  await expect(tabOf(page, "검진")).toHaveAccessibleName(/^검진, 곧 \d+건$/);
+  await expect(page).toHaveTitle(`검진 · ${TITLE_KO}`);
+
+  await page.getByRole("tab", { name: "홈", exact: true }).click();
+  await expect(page).toHaveURL("/");
+  await expect(page).toHaveTitle(TITLE_KO);
+
+  // 주소로 바로 들어와도(새 문서) 그 화면의 제목이고, 언어를 따른다
+  await page.evaluate(
+    (key) => window.localStorage.setItem(key, "en"),
+    LOCALE_KEY
+  );
+  await page.goto("/checkups");
+  await expect(screenOf("checkups")).toBeVisible();
+  await expect(htmlOf(page)).toHaveAttribute("lang", "en");
+  await expect(page).toHaveTitle(`Checkups · ${TITLES.en}`);
+  await tabOf(page, "Vaccines").click();
+  await expect(page).toHaveURL("/schedule");
+  await expect(page).toHaveTitle(`Vaccines · ${TITLES.en}`);
 });
 
 test.describe("SEO 기기 언어 ja-JP", () => {
@@ -180,7 +222,7 @@ test.describe("SEO JavaScript 없이 읽는 HTML", () => {
   });
 });
 
-test("SEO 템플릿과 언어 동기화는 외부 요청을 만들지 않는다: 진입·탭 이동·언어 전환·새로고침 동안 모든 요청 origin이 localhost:8081이다", async ({
+test("SEO 템플릿과 언어 동기화는 외부 요청을 만들지 않는다: 진입·탭 이동(접종·검진·설정)·언어 전환·새로고침 동안 모든 요청 origin이 localhost:8081이다", async ({
   page,
   screenOf,
 }) => {
@@ -189,6 +231,14 @@ test("SEO 템플릿과 언어 동기화는 외부 요청을 만들지 않는다:
 
   await page.goto("/");
   await expect(screenOf("home")).toBeVisible();
+  for (const [tab, path] of [
+    ["접종", "/schedule"],
+    ["검진", "/checkups"],
+  ] as const) {
+    await tabOf(page, tab).click();
+    await expect(page).toHaveURL(path);
+    await expect(page).toHaveTitle(`${tab} · ${TITLE_KO}`);
+  }
   await page.getByRole("tab", { name: "설정", exact: true }).click();
   await expect(page).toHaveURL("/settings");
   const settings = screenOf("settings");

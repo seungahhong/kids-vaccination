@@ -1,8 +1,8 @@
 {
   "ios": {
-    "CFBundleDisplayName": "Baby Shots"
+    "CFBundleDisplayName": "Kids Health"
   },
   "android": {
-    "app_name": "Baby Shots"
+    "app_name": "Kids Health"
   }
 }

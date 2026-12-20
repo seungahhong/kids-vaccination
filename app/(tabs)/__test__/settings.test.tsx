@@ -8,6 +8,7 @@ import { darkTokens, lightTokens } from "@/theme/tokens";
 
 import {
   flushRouterMacrotask,
+  getTabButton,
   getTabButtons,
   mockSystemScheme,
   openSettings,
@@ -17,19 +18,19 @@ import {
   TAB_NAMES_KO,
 } from "../../../test-utils/render";
 
-// 설정 화면(FR-08 테마, FR-09 언어, FR-10 아기 정보·초기화, FR-12 면책, 영속화 공통) 화면 수준 테스트.
+// 설정 화면(FR-08 테마, FR-09 언어, FR-10 아이 정보·초기화, FR-12 면책, 영속화 공통) 화면 수준 테스트.
 // TDD 판정: AC-14.5, AC-18.3(화면), AC-19.7. 거울([unit], 공식 판정 미사용): AC-11.1~11.4, 12.1, 14.1, 14.2, 14.4, 16.2(P10),
-// 홈·일정 화면을 함께 관찰하는 AC-14.3·16.3(P11).
+// 홈·접종·검진 화면을 함께 관찰하는 AC-14.3·16.3(P11).
 // renderApp은 실제 app/ 디렉터리를 renderRouter로 로드하므로 루트 레이아웃·LoadingGate·탭이 모두 포함된다(설계서 §9.5).
 // 설정 화면 요소는 screen-settings 범위(within)에서 찾고, 하단 탭은 role button + 이름으로 전역 조회한다(P7 메모).
 
 const THEME_NAMES_KO = ["라이트", "다크"] as const;
 const LOCALE_NAMES = ["한국어", "English", "日本語", "中文"] as const;
-const TAB_NAMES_EN = ["Home", "Schedule", "Settings"] as const;
+const TAB_NAMES_EN = ["Home", "Vaccines", "Checkups", "Settings"] as const;
 const DISCLAIMER_KO =
-  "이 정보는 참고용이며, 정확한 내용은 소아과 의사와 상담하세요.";
+  "이 정보는 참고용이며, 정확한 내용은 의료진과 상담하세요.";
 const DISCLAIMER_EN =
-  "This information is for reference only. Please consult a pediatrician for accurate medical advice.";
+  "This information is for reference only. Please consult a healthcare provider for accurate medical advice.";
 const EMPTY_SCHEDULE_KO = "생년월일을 먼저 입력해주세요";
 /** 원본 웹앱의 "전체 초기화" 확인 문구 — 동작(생년월일만 삭제)과 맞지 않아 U-06에서 교체했다 */
 const LEGACY_RESET_CONFIRM_KO = "모든 데이터를 초기화하시겠습니까?";
@@ -140,7 +141,7 @@ describe("AC-11.4 [unit] 다크에서 라이트 복귀", () => {
 });
 
 describe("AC-12.1 [unit] 언어 옵션과 English 전환", () => {
-  it("AC-12.1 [unit] 언어 옵션 4개(한국어·English·日本語·中文)가 radio이고 locale-option-ko만 checked이며, 'English'를 누르면 탭 라벨 Home·Schedule·Settings, 제목 'Settings', 저장값 'en', locale-option-en checked이고 다시 렌더해도 영어 탭이다", async () => {
+  it("AC-12.1 [unit] 언어 옵션 4개(한국어·English·日本語·中文)가 radio이고 locale-option-ko만 checked이며, 'English'를 누르면 탭 라벨 Home·Vaccines·Checkups·Settings, 제목 'Settings', 저장값 'en', locale-option-en checked이고 다시 렌더해도 영어 탭이다", async () => {
     const first = await openSettings();
 
     const radios = first.settings.getAllByRole("radio", {
@@ -157,7 +158,7 @@ describe("AC-12.1 [unit] 언어 옵션과 English 전환", () => {
         first.settings.getByTestId(`locale-option-${code}`)
       ).not.toBeChecked();
     }
-    expect(getTabButtons(TAB_NAMES_KO)).toHaveLength(3);
+    expect(getTabButtons(TAB_NAMES_KO)).toHaveLength(4);
     expect(
       first.settings.getByRole("heading", { name: "설정" })
     ).toBeOnTheScreen();
@@ -167,7 +168,7 @@ describe("AC-12.1 [unit] 언어 옵션과 English 전환", () => {
     );
 
     const tabs = getTabButtons(TAB_NAMES_EN);
-    expect(tabs).toHaveLength(3);
+    expect(tabs).toHaveLength(4);
     TAB_NAMES_EN.forEach((name, index) => {
       expect(tabs[index]).toHaveAccessibleName(name);
     });
@@ -191,7 +192,7 @@ describe("AC-12.1 [unit] 언어 옵션과 English 전환", () => {
     const second = await openSettings();
 
     const reloadedTabs = getTabButtons(TAB_NAMES_EN);
-    expect(reloadedTabs).toHaveLength(3);
+    expect(reloadedTabs).toHaveLength(4);
     expect(
       second.settings.getByRole("heading", { name: "Settings" })
     ).toBeOnTheScreen();
@@ -199,11 +200,11 @@ describe("AC-12.1 [unit] 언어 옵션과 English 전환", () => {
   });
 });
 
-// FR-10·FR-16(v1.7 U-28): "아기 정보"는 저장된 아이 목록과 아이별 삭제다(ChildrenSection). 예전 생년월일 키 시드는 하이드레이션에서
+// FR-10·FR-16(v1.7 U-28): "아이 정보"는 저장된 아이 목록과 아이별 삭제다(ChildrenSection). 예전 생년월일 키 시드는 하이드레이션에서
 // 이름 없는 아이 1명(이름표 = 생년월일)으로 옮겨진다. 줄 안의 포커스·결과 고지는 src/components/settings/__test__/ChildrenSection.test.tsx.
 const RESET_CHILD_CONFIRM_KO = "2024-01-31 정보를 삭제할까요?";
 
-describe("AC-14.1 [unit] 설정 아기 정보 표시", () => {
+describe("AC-14.1 [unit] 설정 아이 정보 표시", () => {
   it("AC-14.1 [unit] (a) 예전 저장값 생년월일 '2024-01-31'로 /settings에 진입하면 아이 수가 '저장된 아이 1명 (최대 10명)'이고 이름표 '2024-01-31' 줄과 '2024-01-31 삭제' 버튼이 있다", async () => {
     await seedStorage({ [STORAGE_KEYS.birthdate]: "2024-01-31" });
     const { settings } = await openSettings();
@@ -259,8 +260,8 @@ describe("AC-14.2 [unit] 삭제 확인 UI와 취소", () => {
   });
 });
 
-describe("AC-14.3 [unit] 아이 삭제(테마·언어 유지)와 홈·일정 반영", () => {
-  it("AC-14.3 [unit] 라이트 OS에서 저장값 생년월일 '2024-01-31'·theme 'dark'·locale 'ko'로 '2024-01-31 삭제'→'확인'을 누르면 아이 0명·저장 키 없음·theme 'dark'·locale 'ko'·다크 배경이 유지되고, 홈 탭은 아이 추가 폼(목록 없음), 일정 탭은 빈 상태 문구다", async () => {
+describe("AC-14.3 [unit] 아이 삭제(테마·언어 유지)와 홈·접종·검진 반영", () => {
+  it("AC-14.3 [unit] 라이트 OS에서 저장값 생년월일 '2024-01-31'·theme 'dark'·locale 'ko'로 '2024-01-31 삭제'→'확인'을 누르면 아이 0명·저장 키 없음·theme 'dark'·locale 'ko'·다크 배경이 유지되고, 홈 탭은 아이 추가 폼(목록 없음), 접종·검진 탭은 빈 상태 문구다", async () => {
     mockSystemScheme("light");
     await seedStorage({
       [STORAGE_KEYS.birthdate]: "2024-01-31",
@@ -285,8 +286,8 @@ describe("AC-14.3 [unit] 아이 삭제(테마·언어 유지)와 홈·일정 반
     expect(await AsyncStorage.getItem(STORAGE_KEYS.locale)).toBe("ko");
     expect(container).toHaveStyle({ backgroundColor: darkTokens.background });
 
-    const [homeTab, scheduleTab] = getTabButtons(TAB_NAMES_KO);
-    if (!homeTab || !scheduleTab) throw new Error("탭이 없다");
+    const [homeTab, scheduleTab, checkupsTab] = getTabButtons(TAB_NAMES_KO);
+    if (!homeTab || !scheduleTab || !checkupsTab) throw new Error("탭이 없다");
     await fireEvent.press(homeTab);
     const home = within(await screen.findByTestId("screen-home"));
     expect(home.getByTestId("home-add-child")).toBeOnTheScreen();
@@ -294,6 +295,9 @@ describe("AC-14.3 [unit] 아이 삭제(테마·언어 유지)와 홈·일정 반
     await fireEvent.press(scheduleTab);
     const schedule = within(await screen.findByTestId("screen-schedule"));
     expect(schedule.getByText(EMPTY_SCHEDULE_KO)).toBeOnTheScreen();
+    await fireEvent.press(checkupsTab);
+    const checkups = within(await screen.findByTestId("screen-checkups"));
+    expect(checkups.getByText(EMPTY_SCHEDULE_KO)).toBeOnTheScreen();
   });
 });
 
@@ -393,8 +397,8 @@ describe("AC-16.2 [unit] 설정 화면 면책 문구", () => {
   });
 });
 
-describe("AC-16.3 [unit] 영어 로케일의 일정·설정 면책 문구", () => {
-  it("AC-16.3 [unit] 저장값 locale 'en'·생년월일 '2026-04-30'이면 일정 화면과 설정 화면의 disclaimer 텍스트가 모두 영어 면책 문구다", async () => {
+describe("AC-16.3 [unit] 영어 로케일의 접종·검진·설정 면책 문구", () => {
+  it("AC-16.3 [unit] 저장값 locale 'en'·생년월일 '2026-04-30'이면 접종·검진 화면과 설정 화면의 disclaimer 텍스트가 모두 영어 면책 문구다", async () => {
     await seedStorage({
       [STORAGE_KEYS.locale]: "en",
       [STORAGE_KEYS.birthdate]: "2026-04-30",
@@ -404,6 +408,14 @@ describe("AC-16.3 [unit] 영어 로케일의 일정·설정 면책 문구", () =
     const scheduleDisclaimers = schedule.getAllByTestId("disclaimer");
     expect(scheduleDisclaimers).toHaveLength(1);
     expect(scheduleDisclaimers[0]).toHaveTextContent(DISCLAIMER_EN);
+
+    // 검진 탭 이름 뒤에는 곧 검진 건수가 붙는다("Checkups, 1 due soon")
+    await fireEvent.press(getTabButton("Checkups"));
+    expect(screen).toHavePathname("/checkups");
+    const checkups = within(await screen.findByTestId("screen-checkups"));
+    const checkupDisclaimers = checkups.getAllByTestId("disclaimer");
+    expect(checkupDisclaimers).toHaveLength(1);
+    expect(checkupDisclaimers[0]).toHaveTextContent(DISCLAIMER_EN);
 
     await fireEvent.press(screen.getByRole("button", { name: "Settings" }));
     expect(screen).toHavePathname("/settings");
@@ -483,12 +495,12 @@ describe("G-6 (c) 언어 옵션 role·접근 이름 조회", () => {
 // R1-03(초기화 확인 단계의 포커스): v1.7에서 아이별 삭제로 바뀌어 줄 단위 테스트로 옮겼다
 // (src/components/settings/__test__/ChildrenSection.test.tsx의 R1-03·V-01·U-28·R2-06). 실제 브라우저 포커스는 e2e/review-r1-a11y.spec.ts.
 
-// R1-09: 설정 섹션 제목(테마·언어·아기 정보)은 role heading + aria-level 2다(RNW <h2>). 화면 제목만 level 1(<h1>)이다.
+// R1-09: 설정 섹션 제목(테마·언어·아이 정보)은 role heading + aria-level 2다(RNW <h2>). 화면 제목만 level 1(<h1>)이다.
 describe("R1-09 설정 섹션 제목 heading", () => {
-  it("R1-09 섹션 제목 테마·언어·아기 정보·접종 알림은 role heading + aria-level 2이고, 화면 제목 '설정'은 aria-level 없는(웹 h1) heading이며 heading은 모두 5개다(접종 알림 섹션은 네이티브만, 2026-12-05)", async () => {
+  it("R1-09 섹션 제목 테마·언어·아이 정보·접종·검진 알림은 role heading + aria-level 2이고, 화면 제목 '설정'은 aria-level 없는(웹 h1) heading이며 heading은 모두 5개다(알림 섹션은 네이티브만, 2026-12-05. 2026-12-10 검진 추가로 이름 변경)", async () => {
     const { settings } = await openSettings();
 
-    for (const name of ["테마", "언어", "아기 정보", "접종 알림"]) {
+    for (const name of ["테마", "언어", "아이 정보", "접종·검진 알림"]) {
       expect(settings.getByRole("heading", { name })).toHaveProp(
         "aria-level",
         2
@@ -521,16 +533,18 @@ describe("R1-16 언어 옵션 이름의 언어 표시", () => {
   });
 });
 
-// 접종 알림 설정(2026-12-05 사용자 결정: 설정 스위치, 기본 켜짐). 예약은 expo-notifications 수동 mock으로 관찰한다.
-describe("접종 알림 설정 섹션", () => {
-  it("기본은 켜짐: reminders-toggle은 이름 '접종 알림 받기'인 switch(aria-checked true)이고 안내 문구가 보이며, 누르면 꺼지고 off를 저장한다", async () => {
+// 접종·검진 알림 설정(2026-12-05 사용자 결정: 설정 스위치, 기본 켜짐. 2026-12-10 검진 추가). 예약은 expo-notifications 수동 mock으로 관찰한다.
+describe("접종·검진 알림 설정 섹션", () => {
+  it("기본은 켜짐: reminders-toggle은 이름 '접종·검진 알림 받기'인 switch(aria-checked true)이고 안내 문구가 보이며, 누르면 꺼지고 off를 저장한다", async () => {
     const { settings } = await openSettings();
-    const toggle = settings.getByRole("switch", { name: "접종 알림 받기" });
+    const toggle = settings.getByRole("switch", {
+      name: "접종·검진 알림 받기",
+    });
 
     expect(toggle).toHaveProp("testID", "reminders-toggle");
     expect(toggle).toBeChecked();
     expect(settings.getByTestId("reminders-hint")).toHaveTextContent(
-      "시작일과 종료일 한 달 전 오전 9시에 알려 드려요. 완료 체크한 접종과 지난 접종은 알리지 않아요."
+      "시작일과 종료일 한 달 전 오전 9시에 알려 드려요. 완료 체크한 일정과 지난 일정은 알리지 않아요."
     );
 
     await fireEvent.press(toggle);

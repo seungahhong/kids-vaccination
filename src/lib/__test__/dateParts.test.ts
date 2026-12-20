@@ -14,16 +14,23 @@ import type { Locale } from "@/types";
 
 import { day, FIXED_NOW } from "../../../test-utils/render";
 
-// 연·월·일 나눠 고르기(v1.8 U-32). 기준 범위는 FIXED_NOW(2026-10-18)의 생년월일 허용 범위 2017-01-01 ~ 2026-10-18이다(U-05).
+// 연·월·일 나눠 고르기(v1.8 U-32). 기준 범위는 FIXED_NOW(2026-10-18)의 생년월일 허용 범위 2006-10-19 ~ 2026-10-18이다(만 20세 미만, 2026-12-10).
 const RANGE = getBirthdateRange(FIXED_NOW);
 /** 하한이 1월 1일이 아닌 범위(하한 쪽 자르기 확인용): 2024-03-15 ~ 2026-10-18 */
 const MID_RANGE = { min: day("2024-03-15"), max: RANGE.max };
 
 describe("U-32 선택지(허용 범위 안만)", () => {
-  it("U-32 yearOptions는 2026부터 2017까지 최근 연도가 먼저인 10개다", () => {
+  it("U-32 yearOptions는 2026부터 2006까지 최근 연도가 먼저인 21개다", () => {
     expect(yearOptions(RANGE)).toEqual([
-      2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019, 2018, 2017,
+      2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019, 2018, 2017, 2016, 2015,
+      2014, 2013, 2012, 2011, 2010, 2009, 2008, 2007, 2006,
     ]);
+  });
+
+  it("U-32 하한 연도(2006)는 하한 2006-10-19 쪽만 남는다: 월은 10~12월, 2006-10은 19일부터", () => {
+    expect(monthOptions(RANGE, 2006)).toEqual([10, 11, 12]);
+    expect(dayOptions(RANGE, 2006, 10)[0]).toBe(19);
+    expect(dayOptions(RANGE, 2006, 11)).toHaveLength(30);
   });
 
   it("U-32 monthOptions: 연도 미선택·중간 연도는 1~12, 올해(2026)는 10월까지, 하한 연도(2024-03-15)는 3월부터", () => {
@@ -80,8 +87,8 @@ describe("U-32 맞추기·합치기", () => {
     expect(normalizeParts({ year: 2024, month: 1, day: 1 }, MID_RANGE)).toEqual(
       { year: 2024, month: 3, day: 15 }
     );
-    expect(normalizeParts({ year: 2010, month: null, day: 5 }, RANGE)).toEqual({
-      year: 2017,
+    expect(normalizeParts({ year: 2000, month: null, day: 5 }, RANGE)).toEqual({
+      year: 2006,
       month: null,
       day: 5,
     });

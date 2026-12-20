@@ -1,8 +1,19 @@
 import { NO_COMPLETIONS } from "@/lib/completion";
-import { addDays, addMonthsClamped, compareDay, startOfDay } from "@/lib/date";
+import {
+  addDays,
+  addMonthsClamped,
+  compareDay,
+  isoDateToDate,
+  schoolYearRange,
+  startOfDay,
+  wholeMonthsBetween,
+} from "@/lib/date";
 import type {
   Locale,
   RecommendedAge,
+  Child,
+  ChildId,
+  ScheduleKind,
   ScheduleFilter,
   ScheduleGroup,
   ScheduleItem,
@@ -10,6 +21,7 @@ import type {
   ScheduleSection,
   ScheduleSectionKind,
   ScheduleStatus,
+  ScheduleTab,
   Vaccination,
 } from "@/types";
 
@@ -18,11 +30,36 @@ import type {
 /** 시작일이 오늘부터 이 일수 안이면 "곧 접종" */
 export const SOON_WINDOW_DAYS = 30;
 
+/**
+ * 권장 시기의 시작일·끝날(둘 다 로컬 자정). period가 없으면 접종 규칙(minMonths·maxMonths개월이 되는 날)이고,
+ * 검진은 AgePeriod(src/types)의 규칙을 따른다(2026-12-10)
+ */
 export function calculateScheduleDate(
   birthdate: Date,
-  age: Pick<RecommendedAge, "minMonths" | "maxMonths">
+  age: Pick<RecommendedAge, "minMonths" | "maxMonths" | "period">
 ): { start: Date; end?: Date } {
+  const { period } = age;
+  if (period?.type === "days") {
+    return {
+      start: addDays(birthdate, period.minDays),
+      end: addDays(birthdate, period.maxDays),
+    };
+  }
+  if (period?.type === "schoolYear") {
+    // 만 6세가 된 해(출생 연도 + 6)의 다음 해 3월 1일에 입학한다(초·중등교육법 제13조)
+    const range = schoolYearRange(
+      birthdate.getFullYear() + 7 + period.gradeIndex
+    );
+    return { start: range.min, end: range.max };
+  }
   const start = addMonthsClamped(birthdate, age.minMonths);
+  if (period?.type === "throughMaxMonth" && age.maxMonths !== undefined) {
+    // maxMonths개월이 "끝나는 날" = (maxMonths + 1)개월이 되는 날의 전날
+    return {
+      start,
+      end: addDays(addMonthsClamped(birthdate, age.maxMonths + 1), -1),
+    };
+  }
   const end =
     age.maxMonths === undefined
       ? undefined
@@ -66,6 +103,11 @@ export function generateSchedule(
         scheduledDate: start,
         scheduledEndDate: end,
         status: determineStatus(start, end, now),
+        // 학년 기준 검진은 아이마다 시작 나이가 달라(1~12월생이 같은 학년) 실제 시작일로 그룹을 정한다
+        ageMonths:
+          dose.recommendedAge.period?.type === "schoolYear"
+            ? wholeMonthsBetween(birthdate, start)
+            : dose.recommendedAge.minMonths,
       });
     }
   }
@@ -98,13 +140,76 @@ export function filterSchedule(
   }
 }
 
-/** 권장 월령(minMonths)별 그룹. minMonths 오름차순, 그룹 안에서는 입력 순서 유지. 빈 입력 → [] (AC-6.4) */
+/** 항목의 일정 종류. 데이터에 kind가 없으면 예방접종이다 */
+export function kindOf(item: ScheduleItem): ScheduleKind {
+  return item.vaccination.kind ?? "vaccination";
+}
+
+/** 일정 탭의 항목만(2026-12-13): 'vaccination' → 접종, 'checkup' → 건강검진·구강검진. 원래 순서 유지, 입력 불변 */
+export function filterScheduleByKind(
+  items: readonly ScheduleItem[],
+  tab: ScheduleTab
+): ScheduleItem[] {
+  return items.filter((item) =>
+    tab === "vaccination"
+      ? kindOf(item) === "vaccination"
+      : kindOf(item) !== "vaccination"
+  );
+}
+
+/** 탭 배지가 세는 항목인가: "곧 접종"·"곧 검진"(status soon)이고 아직 완료 체크하지 않았다 */
+export function isSoonPending(
+  item: ScheduleItem,
+  completed: ReadonlySet<ScheduleItemId>
+): boolean {
+  return item.status === "soon" && !completed.has(item.id);
+}
+
+/** 아이 한 명의 탭별 곧 해야 할 항목 수 */
+export type SoonCounts = Readonly<Record<ScheduleTab, number>>;
+
+/**
+ * 아이마다 탭별 "곧" 항목 수(2026-12-13 사용자 결정: 하단 탭과 아이 칩의 숫자 배지는 저장된 아이 전체 기준).
+ * entries는 접종과 검진을 함께 담은 일정 데이터(SCHEDULE_ENTRIES)다. 결과는 children 순서의 Map이다
+ */
+export function soonCountsByChild(
+  children: readonly Pick<Child, "id" | "birthdate" | "completed">[],
+  entries: readonly Vaccination[],
+  now: Date
+): ReadonlyMap<ChildId, SoonCounts> {
+  const counts = new Map<ChildId, SoonCounts>();
+  for (const child of children) {
+    const completed = new Set(child.completed);
+    const soon = generateSchedule(
+      isoDateToDate(child.birthdate),
+      entries,
+      now
+    ).filter((item) => isSoonPending(item, completed));
+    counts.set(child.id, {
+      vaccination: soon.filter((item) => kindOf(item) === "vaccination").length,
+      checkup: soon.filter((item) => kindOf(item) !== "vaccination").length,
+    });
+  }
+  return counts;
+}
+
+/** 탭의 배지 수 = 모든 아이의 그 탭 "곧" 항목 수 합 */
+export function totalSoon(
+  counts: ReadonlyMap<ChildId, SoonCounts>,
+  tab: ScheduleTab
+): number {
+  let total = 0;
+  for (const value of counts.values()) total += value[tab];
+  return total;
+}
+
+/** 월령(ageMonths)별 그룹. 월령 오름차순, 그룹 안에서는 입력 순서 유지. 빈 입력 → [] (AC-6.4) */
 export function groupScheduleByAge(
   items: readonly ScheduleItem[]
 ): ScheduleGroup[] {
   const groups = new Map<number, ScheduleItem[]>();
   for (const item of items) {
-    const key = item.dose.recommendedAge.minMonths;
+    const key = item.ageMonths;
     const existing = groups.get(key);
     if (existing) {
       existing.push(item);
@@ -149,7 +254,7 @@ const SECTION_ORDER: Readonly<
 /**
  * 화면 목록 구역(AC-6.5·U-13, AC-19.2·19.3·U-19). 필터에 드는 항목(filterSchedule)을 구역으로 나눈다.
  * 'all'은 접종할 구역(완료 전 soon|upcoming) → 완료 구역(완료 체크한 soon|upcoming) → 지난 구역 순이라 완료 항목이
- * "지난 접종" 바로 위에 온다. 'upcoming'은 접종할 구역 → 완료 구역이라 완료 항목이 맨 아래에 온다. 'past'는 지난 구역 하나다.
+ * "지난 일정" 바로 위에 온다. 'upcoming'은 접종할 구역 → 완료 구역이라 완료 항목이 맨 아래에 온다. 'past'는 지난 구역 하나다.
  * 구역마다 groupScheduleByAge로 묶으므로 한 월령 그룹이 여러 구역에 나뉠 수 있다. 빈 구역은 뺀다(빈 입력 → [])
  */
 export function sectionSchedule(

@@ -163,6 +163,25 @@ describe("U-26 아이 목록 조작", () => {
 });
 
 describe("U-29 저장 형식(JSON)", () => {
+  it("2026-12-10 검진을 완료 체크한 아이도 다시 읽힌다(하이픈이 든 검진 id가 손상 값으로 읽혀 목록이 사라지던 결함)", () => {
+    const raw = JSON.stringify({
+      v: 1,
+      activeId: "c1",
+      children: [
+        {
+          id: "c1",
+          birthdate: "2026-04-30",
+          completed: ["hepb-3", "infant-checkup-2", "infant-dental-1"],
+        },
+      ],
+    });
+    expect(decodeChildren(raw)?.children[0]?.completed).toEqual([
+      "hepb-3",
+      "infant-checkup-2",
+      "infant-dental-1",
+    ]);
+  });
+
   it("U-29 encodeChildren은 버전 1 JSON이고(이름 없는 아이는 name 키 없음) decodeChildren과 왕복한다", () => {
     const raw = encodeChildren(THREE);
 

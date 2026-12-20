@@ -24,9 +24,9 @@ import { isoDateToDate, toIsoDate } from "@/lib/date";
 import { DEFAULT_REMINDER_SETTING } from "@/lib/reminderSetting";
 import { planReminders } from "@/lib/reminders";
 import { reminderSettingCodec, STORAGE_KEYS } from "@/lib/storage";
-import { VACCINATIONS } from "@/lib/vaccinationData";
+import { SCHEDULE_ENTRIES } from "@/lib/vaccinationData";
 
-// 접종 알림(2026-12-05 사용자 결정): 저장된 아이 전원의 접종 시작일·종료일 한 달 전 오전 9시에 기기 로컬 알림을 보낸다.
+// 접종·검진 알림(2026-12-05 사용자 결정, 2026-12-10 검진 추가): 저장된 아이 전원의 접종·검진 시작일·종료일 한 달 전 오전 9시에 기기 로컬 알림을 보낸다.
 // 무엇을 언제 알릴지는 src/lib/reminders.ts(planReminders)가 정하고, 이 Provider는 그 계획을 기기 예약과 맞춘다.
 // - 설정 스위치(기본 켜짐, 저장값 vaccination-app-reminders "on" | "off")가 꺼져 있으면 예약을 모두 지운다.
 // - 아이·완료 체크·언어·날짜·스위치가 바뀌거나 앱이 다시 앞으로 오면(AppState active: OS 설정에서 권한을 바꿨을 수 있음) 다시 맞춘다.
@@ -80,7 +80,12 @@ export function RemindersProvider(props: {
   const plan = useMemo(
     () =>
       enabled
-        ? planReminders(children, VACCINATIONS, locale, isoDateToDate(todayKey))
+        ? planReminders(
+            children,
+            SCHEDULE_ENTRIES,
+            locale,
+            isoDateToDate(todayKey)
+          )
         : [],
     [enabled, children, locale, todayKey]
   );

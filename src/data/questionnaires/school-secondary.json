@@ -1,0 +1,533 @@
+{
+  "id": "school-secondary",
+  "version": 1,
+  "title": {
+    "ko": "문진표(중학생ㆍ고등학생용)",
+    "en": "Health Questionnaire (for Middle and High School Students)",
+    "ja": "問診票（中学生・高校生用）",
+    "zh": "问诊表（初中生·高中生用）"
+  },
+  "formNumber": "학교건강검사규칙 [별지 제1호의3서식] <개정 2020. 1. 9.>",
+  "legalBasis": "교육부령 「학교건강검사규칙」 제354호(2025. 3. 10.)",
+  "sourceUrl": "https://www.law.go.kr/LSW/flDownload.do?flSeq=149708857",
+  "respondent": "student",
+  "includesKdst": false,
+  "appliesTo": [
+    {
+      "entryId": "school-checkup",
+      "doseNumbers": [3, 4]
+    }
+  ],
+  "intro": {
+    "ko": "중학교 1학년과 고등학교 1학년 학생 건강검진 때 쓰는 문진표예요. 검진 전에 학생의 건강 상태를 미리 알려 진찰할 때 참고하게 해요. 학생 본인이 작성하고, 5번 문항과 잘 모르는 문항은 부모님(보호자)과 상의해서 적어요.",
+    "en": "This is the questionnaire used for the student health checkup in the first year of middle school and the first year of high school. It tells the doctor about the student's health before the checkup so it can be used during the examination. The student fills it out, and discusses question 5 and any unclear questions with their parents (guardian).",
+    "ja": "中学1年生と高校1年生の学生健康診断で使う問診票です。健診の前に生徒の健康状態を知らせ、診察のときの参考にします。生徒本人が記入し、5番の質問とよくわからない質問は保護者の方と相談して書きます。",
+    "zh": "这是初中一年级和高中一年级学生健康体检时使用的问诊表。它在体检前提前说明学生的健康状况，供检查时参考。由学生本人填写，第5题和不太清楚的问题要和父母（监护人）商量后填写。"
+  },
+  "respondentFields": [
+    {
+      "key": "schoolName",
+      "label": "학교명"
+    },
+    {
+      "key": "gradeClassNumber",
+      "label": "학년 / 반 / 번호"
+    },
+    {
+      "key": "childName",
+      "label": "성명"
+    },
+    {
+      "key": "childSex",
+      "label": "성별"
+    },
+    {
+      "key": "childBirthdate",
+      "label": "생년월일"
+    }
+  ],
+  "sections": [
+    {
+      "id": "s1",
+      "title": null,
+      "items": [
+        {
+          "id": "s1-q1",
+          "number": "1",
+          "text": {
+            "ko": "병원에서 진단 받고 현재 치료 중인 질환이 있습니까?",
+            "en": "Do you have a disease diagnosed at a hospital that you are currently being treated for?",
+            "ja": "病院で診断を受け、現在治療中の病気がありますか？",
+            "zh": "是否有经医院诊断、目前正在治疗的疾病？"
+          },
+          "help": {
+            "ko": "병원에서 병이라고 진단을 받고 지금 치료하고 있는 병이 있는지 묻는 문항이에요. 꾸준히 약을 먹거나 병원에 다니며 치료받는 병이 있으면 '예'를 골라요. 의사가 진찰할 때 참고하려고 물어요.",
+            "en": "This asks whether you have a disease that a hospital diagnosed and that you are being treated for now. If you regularly take medicine or visit a hospital for treatment of a disease, choose \"Yes\". The doctor asks this to refer to it during the examination.",
+            "ja": "病院で病気と診断され、いま治療を受けている病気があるかをたずねる質問です。薬を続けて飲んでいたり、治療のために病院に通っていたりする病気があれば「はい」を選びます。医師が診察のときに参考にするためにたずねます。",
+            "zh": "这道题询问是否有经医院诊断、目前正在治疗的疾病。如果因某种疾病长期吃药或去医院治疗，请选择\"是\"。医生询问这个问题是为了在检查时作参考。"
+          },
+          "input": {
+            "type": "choice",
+            "multiple": false,
+            "options": [
+              {
+                "label": {
+                  "ko": "예",
+                  "en": "Yes",
+                  "ja": "はい",
+                  "zh": "是"
+                }
+              },
+              {
+                "label": {
+                  "ko": "아니오",
+                  "en": "No",
+                  "ja": "いいえ",
+                  "zh": "否"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "s1-q1-1",
+          "number": "1-1",
+          "text": {
+            "ko": "있다면 질환명을 기록하여 주십시오.",
+            "en": "If yes, please write the name of the disease.",
+            "ja": "ある場合は、病名を記入してください。",
+            "zh": "如有，请填写疾病名称。"
+          },
+          "help": {
+            "ko": "1번에 '예'라고 답했다면 그 병의 이름을 적어요. 정확한 이름을 모르면 병원에서 들은 대로 적거나, 검진 때 의사에게 말씀하세요.",
+            "en": "If you answered \"Yes\" to question 1, write the name of that disease. If you do not know the exact name, write it the way the hospital told you, or tell the doctor at the checkup.",
+            "ja": "1番で「はい」と答えた場合は、その病気の名前を書きます。正確な名前がわからなければ、病院で聞いたとおりに書くか、健診のときに医師に伝えてください。",
+            "zh": "如果第1题回答了\"是\"，请写下该疾病的名称。如果不知道准确名称，可以按医院告诉你的写，或在体检时告诉医生。"
+          },
+          "input": {
+            "type": "text",
+            "multiline": false
+          }
+        },
+        {
+          "id": "s1-q2",
+          "number": "2",
+          "text": {
+            "ko": "최근 1개월 이내에 약을 복용한 적이 있습니까?",
+            "en": "Have you taken any medicine in the past month?",
+            "ja": "最近1か月以内に薬を飲んだことがありますか？",
+            "zh": "最近1个月内是否服用过药物？"
+          },
+          "help": {
+            "ko": "최근 한 달 안에 약을 먹은 적이 있는지 묻는 문항이에요. 병원에서 처방받은 약과 약국에서 산 약을 모두 떠올려 보세요. 먹은 약은 진찰할 때 참고가 돼요.",
+            "en": "This asks whether you have taken any medicine in the past month. Think of both medicine prescribed at a hospital and medicine bought at a pharmacy. The medicine you took helps the doctor during the examination.",
+            "ja": "最近1か月の間に薬を飲んだことがあるかをたずねる質問です。病院で処方された薬と薬局で買った薬の両方を思い出してみてください。飲んだ薬は診察のときの参考になります。",
+            "zh": "这道题询问最近一个月内是否吃过药。请想一想医院开的药和在药店买的药。吃过的药可以在检查时作参考。"
+          },
+          "input": {
+            "type": "choice",
+            "multiple": false,
+            "options": [
+              {
+                "label": {
+                  "ko": "예",
+                  "en": "Yes",
+                  "ja": "はい",
+                  "zh": "是"
+                }
+              },
+              {
+                "label": {
+                  "ko": "아니오",
+                  "en": "No",
+                  "ja": "いいえ",
+                  "zh": "否"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "s1-q2-1",
+          "number": "2-1",
+          "text": {
+            "ko": "있다면 질환명, 약 종류를 기록하여 주십시오.",
+            "en": "If yes, please write the name of the disease and the type of medicine.",
+            "ja": "ある場合は、病名と薬の種類を記入してください。",
+            "zh": "如有，请填写疾病名称和药物种类。"
+          },
+          "help": {
+            "ko": "2번에 '예'라고 답했다면 어떤 병 때문에 어떤 약을 먹었는지 적어요. 약 이름은 약 봉투나 처방전에서 찾아볼 수 있어요. 잘 모르면 검진 때 의사에게 말씀하세요.",
+            "en": "If you answered \"Yes\" to question 2, write which disease you took medicine for and what kind of medicine it was. You can find the medicine name on the medicine bag or the prescription. If you are not sure, tell the doctor at the checkup.",
+            "ja": "2番で「はい」と答えた場合は、どの病気のためにどんな薬を飲んだかを書きます。薬の名前は薬袋や処方せんで確かめられます。よくわからなければ、健診のときに医師に伝えてください。",
+            "zh": "如果第2题回答了\"是\"，请写下因为什么病吃了什么药。药名可以在药袋或处方上找到。如果不清楚，请在体检时告诉医生。"
+          },
+          "input": {
+            "type": "text",
+            "multiline": false
+          }
+        },
+        {
+          "id": "s1-q3",
+          "number": "3",
+          "text": {
+            "ko": "병원에서 진단 받고 정기적으로 추적 관찰 중인 질환이 있습니까?",
+            "en": "Do you have a disease diagnosed at a hospital that is being checked regularly (follow-up observation)?",
+            "ja": "病院で診断を受け、定期的に経過観察中の病気がありますか？",
+            "zh": "是否有经医院诊断、正在定期随访观察的疾病？"
+          },
+          "help": {
+            "ko": "병원에서 진단을 받고, 정해진 때마다 병원에 가서 검사나 진료를 받으며 지켜보는 병이 있는지 묻는 문항이에요. 이렇게 지켜보는 것을 '추적 관찰'이라고 해요.",
+            "en": "This asks whether you have a disease that a hospital diagnosed and that is being watched by going back to the hospital for tests or check-ups at set times. Watching a disease this way is called \"follow-up observation\".",
+            "ja": "病院で診断を受け、決まった時期ごとに病院で検査や診察を受けながら様子を見ている病気があるかをたずねる質問です。このように様子を見ることを「経過観察」といいます。",
+            "zh": "这道题询问是否有经医院诊断、需要按时去医院检查或就诊、持续观察的疾病。这样持续观察就叫\"随访观察\"。"
+          },
+          "input": {
+            "type": "choice",
+            "multiple": false,
+            "options": [
+              {
+                "label": {
+                  "ko": "예",
+                  "en": "Yes",
+                  "ja": "はい",
+                  "zh": "是"
+                }
+              },
+              {
+                "label": {
+                  "ko": "아니오",
+                  "en": "No",
+                  "ja": "いいえ",
+                  "zh": "否"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "s1-q3-1",
+          "number": "3-1",
+          "text": {
+            "ko": "있다면 질환명을 기록하여 주십시오.",
+            "en": "If yes, please write the name of the disease.",
+            "ja": "ある場合は、病名を記入してください。",
+            "zh": "如有，请填写疾病名称。"
+          },
+          "help": {
+            "ko": "3번에 '예'라고 답했다면 병원에서 지켜보고 있는 병의 이름을 적어요. 잘 모르면 검진 때 의사에게 말씀하세요.",
+            "en": "If you answered \"Yes\" to question 3, write the name of the disease the hospital is watching. If you are not sure, tell the doctor at the checkup.",
+            "ja": "3番で「はい」と答えた場合は、病院で様子を見ている病気の名前を書きます。よくわからなければ、健診のときに医師に伝えてください。",
+            "zh": "如果第3题回答了\"是\"，请写下医院正在观察的疾病名称。如果不清楚，请在体检时告诉医生。"
+          },
+          "input": {
+            "type": "text",
+            "multiline": false
+          }
+        },
+        {
+          "id": "s1-q4",
+          "number": "4",
+          "text": {
+            "ko": "학생이 건강에 대하여 걱정되거나 궁금한 것이 있습니까?",
+            "en": "Do you (the student) have any worries or questions about your health?",
+            "ja": "生徒本人が健康について心配なことや知りたいことがありますか？",
+            "zh": "学生本人对健康是否有担心或想了解的问题？"
+          },
+          "help": {
+            "ko": "학생 본인이 자기 건강에 대해 걱정되거나 궁금한 점이 있는지 묻는 문항이에요. 작은 것이라도 괜찮아요. 적어 두면 진찰할 때 의사에게 물어볼 수 있어요.",
+            "en": "This asks whether you, the student, have any worries or questions about your own health. Even small things are fine. If you write them down, you can ask the doctor during the examination.",
+            "ja": "生徒本人が自分の健康について心配なことや知りたいことがあるかをたずねる質問です。小さなことでもかまいません。書いておけば、診察のときに医師に聞くことができます。",
+            "zh": "这道题询问学生本人对自己的健康是否有担心或想了解的地方。小事也没关系。写下来就可以在检查时问医生。"
+          },
+          "input": {
+            "type": "choice",
+            "multiple": false,
+            "options": [
+              {
+                "label": {
+                  "ko": "예",
+                  "en": "Yes",
+                  "ja": "はい",
+                  "zh": "是"
+                }
+              },
+              {
+                "label": {
+                  "ko": "아니오",
+                  "en": "No",
+                  "ja": "いいえ",
+                  "zh": "否"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "s1-q4-1",
+          "number": "4-1",
+          "text": {
+            "ko": "있다면 기록하여 주십시오.",
+            "en": "If yes, please write them down.",
+            "ja": "ある場合は、記入してください。",
+            "zh": "如有，请填写。"
+          },
+          "help": {
+            "ko": "4번에 '예'라고 답했다면 걱정되거나 궁금한 내용을 자유롭게 적어요.",
+            "en": "If you answered \"Yes\" to question 4, freely write what you are worried or curious about.",
+            "ja": "4番で「はい」と答えた場合は、心配なことや知りたいことを自由に書きます。",
+            "zh": "如果第4题回答了\"是\"，请自由写下担心或想了解的内容。"
+          },
+          "input": {
+            "type": "text",
+            "multiline": true
+          }
+        },
+        {
+          "id": "s1-q5",
+          "number": "5",
+          "text": {
+            "ko": "학부모님께서 학생의 건강에 대하여 걱정되거나 궁금한 것이 있습니까?",
+            "en": "Do your parents have any worries or questions about your health?",
+            "ja": "保護者の方が、生徒の健康について心配なことや知りたいことがありますか？",
+            "zh": "家长对学生的健康是否有担心或想了解的问题？"
+          },
+          "help": {
+            "ko": "이번에는 부모님(보호자)이 학생의 건강에 대해 걱정되거나 궁금한 점이 있는지 묻는 문항이에요. 서식 안내에 따라 이 문항은 부모님(보호자)과 상의해서 답해요.",
+            "en": "This time, the question asks whether your parents (guardian) have any worries or questions about your health. As the form instructs, answer this question after talking with your parents (guardian).",
+            "ja": "今度は、保護者の方が生徒の健康について心配なことや知りたいことがあるかをたずねる質問です。用紙の案内のとおり、この質問は保護者の方と相談して答えます。",
+            "zh": "这道题询问父母（监护人）对学生的健康是否有担心或想了解的地方。按照表格的说明，这道题要和父母（监护人）商量后回答。"
+          },
+          "note": {
+            "ko": "본인이 작성하되 5번 문항 및 잘 모르는 문항은 부모님(보호자)과 상의하여 작성하기 바랍니다.",
+            "en": "Fill this out yourself, but please discuss question 5 and any questions you are unsure about with your parents (guardian).",
+            "ja": "本人が記入しますが、5番の質問とよくわからない質問は保護者の方と相談して記入してください。",
+            "zh": "请本人填写，但第5题以及不太清楚的问题请与父母（监护人）商量后填写。"
+          },
+          "input": {
+            "type": "choice",
+            "multiple": false,
+            "options": [
+              {
+                "label": {
+                  "ko": "예",
+                  "en": "Yes",
+                  "ja": "はい",
+                  "zh": "是"
+                }
+              },
+              {
+                "label": {
+                  "ko": "아니오",
+                  "en": "No",
+                  "ja": "いいえ",
+                  "zh": "否"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "s1-q5-1",
+          "number": "5-1",
+          "text": {
+            "ko": "있다면 기록하여 주십시오.",
+            "en": "If yes, please write them down.",
+            "ja": "ある場合は、記入してください。",
+            "zh": "如有，请填写。"
+          },
+          "help": {
+            "ko": "5번에 '예'라고 답했다면 부모님(보호자)이 걱정되거나 궁금한 내용을 적어요.",
+            "en": "If you answered \"Yes\" to question 5, write what your parents (guardian) are worried or curious about.",
+            "ja": "5番で「はい」と答えた場合は、保護者の方が心配なことや知りたいことを書きます。",
+            "zh": "如果第5题回答了\"是\"，请写下父母（监护人）担心或想了解的内容。"
+          },
+          "input": {
+            "type": "text",
+            "multiline": true
+          }
+        },
+        {
+          "id": "s1-q6",
+          "number": "6",
+          "text": {
+            "ko": "최근 한 달간 학생이 경험한 증상에 모두 \"Ｖ\"표시를 하여 주십시오.",
+            "en": "Please mark \"Ｖ\" for all the symptoms you (the student) have had in the past month.",
+            "ja": "最近1か月間に生徒が経験した症状すべてに「Ｖ」印をつけてください。",
+            "zh": "请在学生最近一个月出现过的所有症状上标记\"Ｖ\"。"
+          },
+          "help": {
+            "ko": "증상마다 최근 한 달 동안 겪었으면 '예', 겪지 않았으면 '아니오'를 골라요. 증상은 서식에서 전신상태(몸 전체), 호흡기(코·목·숨), 순환기(심장·혈관), 소화기(위·장), 혈액, 그 밖의 증상으로 묶여 있어요. 잘 모르는 증상은 부모님(보호자)과 상의하거나 검진 때 의사에게 말씀하세요.",
+            "en": "For each symptom, choose \"Yes\" if you had it in the past month, or \"No\" if you did not. On the form, the symptoms are grouped into general condition (the whole body), respiratory (nose, throat, breathing), circulatory (heart and blood vessels), digestive (stomach and intestines), blood, and other symptoms. If you are unsure about a symptom, talk with your parents (guardian) or tell the doctor at the checkup.",
+            "ja": "症状ごとに、最近1か月の間にあれば「はい」、なければ「いいえ」を選びます。用紙では、症状が全身状態（体全体）、呼吸器（鼻・のど・呼吸）、循環器（心臓・血管）、消化器（胃・腸）、血液、その他の症状に分けられています。よくわからない症状は、保護者の方と相談するか、健診のときに医師に伝えてください。",
+            "zh": "请针对每个症状，最近一个月出现过就选\"是\"，没有出现过就选\"否\"。表格中的症状分为全身状态（整个身体）、呼吸系统（鼻子、喉咙、呼吸）、循环系统（心脏、血管）、消化系统（胃、肠）、血液和其他症状。不太清楚的症状，请和父母（监护人）商量，或在体检时告诉医生。"
+          },
+          "input": {
+            "type": "grid",
+            "rows": [
+              {
+                "ko": "감기에 잘 걸린다.",
+                "en": "I catch colds easily.",
+                "ja": "風邪をひきやすい。",
+                "zh": "容易感冒。"
+              },
+              {
+                "ko": "온 몸에 힘이 없고 쉽게 피로하다.",
+                "en": "I feel weak all over and get tired easily.",
+                "ja": "全身に力が入らず、疲れやすい。",
+                "zh": "全身无力，容易疲劳。"
+              },
+              {
+                "ko": "건강하지 않다고 생각한다.",
+                "en": "I think I am not healthy.",
+                "ja": "健康ではないと思う。",
+                "zh": "觉得自己不健康。"
+              },
+              {
+                "ko": "재채기와 함께 코와 눈이 가렵고 맑은 콧물이 흐를 때가 있다.",
+                "en": "I sometimes sneeze, my nose and eyes itch, and I have a clear runny nose.",
+                "ja": "くしゃみとともに鼻や目がかゆく、透明な鼻水が出ることがある。",
+                "zh": "有时打喷嚏，同时鼻子和眼睛发痒，流清鼻涕。"
+              },
+              {
+                "ko": "숨 쉴 때 숨이 가쁘면서 가슴에서 쌕쌕하는 소리나 휘파람 소리가 들릴 때가 많다.",
+                "en": "I often get short of breath, with a wheezing or whistling sound from my chest when I breathe.",
+                "ja": "呼吸するときに息苦しく、胸からゼーゼー、ヒューヒューという音が聞こえることが多い。",
+                "zh": "呼吸时常常气急，胸部发出喘鸣声或口哨样的声音。"
+              },
+              {
+                "ko": "기침과 함께 누런 가래가 올라온다.",
+                "en": "I cough up yellow phlegm.",
+                "ja": "せきとともに黄色いたんが出る。",
+                "zh": "咳嗽时咳出黄痰。"
+              },
+              {
+                "ko": "열이 많이 나면서 목이 따가울 때가 자주 있다.",
+                "en": "I often have a high fever with a sore throat.",
+                "ja": "高い熱が出て、のどがひりひり痛むことがよくある。",
+                "zh": "经常发高烧并伴有喉咙刺痛。"
+              },
+              {
+                "ko": "평소 코로 숨쉬기가 불편하고 코가 막힌다.",
+                "en": "It is usually hard to breathe through my nose, and my nose is stuffy.",
+                "ja": "ふだんから鼻で息をしにくく、鼻がつまっている。",
+                "zh": "平时用鼻子呼吸不畅，鼻塞。"
+              },
+              {
+                "ko": "코를 심하게 곤다는 말을 듣는다.",
+                "en": "I am told that I snore heavily.",
+                "ja": "いびきがひどいと言われる。",
+                "zh": "有人说我打鼾很严重。"
+              },
+              {
+                "ko": "목에서 몽우리가 만져진다.",
+                "en": "I can feel a lump in my neck.",
+                "ja": "首にしこりが触れる。",
+                "zh": "颈部能摸到肿块。"
+              },
+              {
+                "ko": "혈색이 안 좋고, 가만히 있어도 심장이 두근거린다.",
+                "en": "I look pale, and my heart pounds even when I am resting.",
+                "ja": "顔色が悪く、じっとしていても胸がドキドキする。",
+                "zh": "气色不好，安静不动时也会心慌。"
+              },
+              {
+                "ko": "운동을 조금만 해도 다른 사람보다 숨이 심하게 차다.",
+                "en": "Even with a little exercise, I get much more out of breath than others.",
+                "ja": "少し運動しただけでも、ほかの人よりひどく息切れする。",
+                "zh": "稍微运动一下就比别人喘得厉害。"
+              },
+              {
+                "ko": "속이 쓰리거나 아플 때가 있다.",
+                "en": "I sometimes have a burning feeling or pain in my stomach.",
+                "ja": "胃が焼けるような感じがしたり、痛んだりすることがある。",
+                "zh": "有时胃部有烧灼感或疼痛。"
+              },
+              {
+                "ko": "속이 답답하거나 가득 찬 듯한 느낌이 있다.",
+                "en": "My stomach feels uncomfortable or as if it is too full.",
+                "ja": "胃がもたれたり、いっぱいに詰まったような感じがある。",
+                "zh": "胃部有闷胀或饱满的感觉。"
+              },
+              {
+                "ko": "배가 팽팽하거나 가스가 찬 것 같다.",
+                "en": "My belly feels tight or bloated with gas.",
+                "ja": "おなかが張ったり、ガスがたまった感じがしたりする。",
+                "zh": "肚子发胀或像有胀气。"
+              },
+              {
+                "ko": "아랫배가 살살 아프거나 설사를 자주 한다.",
+                "en": "I often have a mild ache in my lower belly or diarrhea.",
+                "ja": "下腹がしくしく痛んだり、よく下痢をしたりする。",
+                "zh": "经常小腹隐隐作痛或腹泻。"
+              },
+              {
+                "ko": "코피가 자주 나고 다치면 피가 잘 멈추지 않는다.",
+                "en": "I often get nosebleeds, and bleeding does not stop easily when I get hurt.",
+                "ja": "鼻血がよく出て、けがをすると血が止まりにくい。",
+                "zh": "经常流鼻血，受伤后血不容易止住。"
+              },
+              {
+                "ko": "몸에 멍이 잘 든다.",
+                "en": "I bruise easily.",
+                "ja": "体にあざができやすい。",
+                "zh": "身上容易出现瘀青。"
+              },
+              {
+                "ko": "두통이나 편두통이 심하다.",
+                "en": "I have severe headaches or migraines.",
+                "ja": "頭痛や片頭痛がひどい。",
+                "zh": "头痛或偏头痛严重。"
+              },
+              {
+                "ko": "귓속이 아프거나 귀에서 분비물이 나온다.",
+                "en": "The inside of my ear hurts, or fluid comes out of my ear.",
+                "ja": "耳の中が痛んだり、耳から分泌物（耳だれ）が出たりする。",
+                "zh": "耳朵里疼痛或耳朵有分泌物流出。"
+              },
+              {
+                "ko": "귀에서 매미우는 소리나 윙하는 소리가 들린다.",
+                "en": "I hear a cicada-like or buzzing sound in my ears.",
+                "ja": "耳の中でセミが鳴くような音やブーンという音が聞こえる。",
+                "zh": "耳朵里听到像蝉鸣或嗡嗡的声音。"
+              },
+              {
+                "ko": "턱관절이 아프거나 입이 잘 벌어지지 않는다.",
+                "en": "My jaw joint hurts, or I cannot open my mouth well.",
+                "ja": "あごの関節が痛んだり、口が開きにくかったりする。",
+                "zh": "下颌关节疼痛或嘴巴不容易张开。"
+              },
+              {
+                "ko": "목ㆍ허리ㆍ무릎 등이 쑤시거나 아프다.",
+                "en": "My neck, lower back, knees, etc. ache or hurt.",
+                "ja": "首・腰・ひざなどがうずいたり痛んだりする。",
+                "zh": "脖子、腰、膝盖等处酸痛或疼痛。"
+              },
+              {
+                "ko": "(여학생) 생리통이 심하다.",
+                "en": "(Girls) I have severe menstrual cramps.",
+                "ja": "（女子生徒）生理痛がひどい。",
+                "zh": "（女生）痛经严重。"
+              }
+            ],
+            "columns": [
+              {
+                "ko": "예",
+                "en": "Yes",
+                "ja": "はい",
+                "zh": "是"
+              },
+              {
+                "ko": "아니오",
+                "en": "No",
+                "ja": "いいえ",
+                "zh": "否"
+              }
+            ],
+            "cell": "choice"
+          }
+        }
+      ]
+    }
+  ]
+}

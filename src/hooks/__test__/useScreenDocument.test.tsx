@@ -73,12 +73,12 @@ describe("R4-03 화면별 문서 제목", () => {
     const { rerender } = await renderWebHook(
       `s${screenSeq}`,
       frameRefWith(null),
-      "접종 일정 · 아기 예방접종 일정"
+      "일정 · 아이수첩"
     );
-    expect(fakeDocument.title).toBe("접종 일정 · 아기 예방접종 일정");
+    expect(fakeDocument.title).toBe("일정 · 아이수첩");
 
-    await rerender({ title: "Schedule · Baby Vaccination Schedule" });
-    expect(fakeDocument.title).toBe("Schedule · Baby Vaccination Schedule");
+    await rerender({ title: "Schedule · Kids Health Book" });
+    expect(fakeDocument.title).toBe("Schedule · Kids Health Book");
   });
 
   it("R4-03 웹: 떠난(보이지 않는) 화면은 문서 제목을 바꾸지 않는다", async () => {

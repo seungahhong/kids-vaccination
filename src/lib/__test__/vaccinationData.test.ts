@@ -100,6 +100,10 @@ describe("AC-4.5 vaccinations.json 검증", () => {
     let textCount = 0;
     let rangeCount = 0;
     for (const v of VACCINATIONS) {
+      // 백신은 질병·부작용이 필수다(검진만 없다)
+      if (v.disease === undefined || v.sideEffects === undefined) {
+        throw new Error(`${v.id}: 백신에 disease·sideEffects가 없다`);
+      }
       for (const text of [
         v.name,
         v.disease,

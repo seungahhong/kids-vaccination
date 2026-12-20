@@ -13,8 +13,12 @@ export type CompletionRecord = {
 
 const FIELD_SEPARATOR = "|";
 const ID_SEPARATOR = ",";
-/** `${vaccination.id}-${doseNumber}`. 백신 id는 소문자로 시작하는 영숫자, 회차는 양의 정수 */
-const SCHEDULE_ITEM_ID = /^[a-z][a-z0-9]*-[1-9][0-9]*$/;
+/**
+ * `${vaccination.id}-${doseNumber}`. 일정 id는 소문자로 시작하는 영숫자 조각을 하이픈으로 이은 것(검진 "infant-checkup" 등,
+ * 2026-12-10), 회차는 양의 정수다. 데이터 검증(vaccinationData.ts)이 모든 일정 항목 id가 이 형식인지 확인한다.
+ * 형식이 어긋나면 저장된 아이 목록 전체가 손상 값으로 읽히기 때문이다
+ */
+const SCHEDULE_ITEM_ID = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*-[1-9][0-9]*$/;
 
 /** 완료가 없을 때 돌려주는 공유 빈 집합(useMemo 의존성이 매번 바뀌지 않게) */
 export const NO_COMPLETIONS: ReadonlySet<ScheduleItemId> = new Set();

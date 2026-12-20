@@ -16,12 +16,13 @@ import {
 } from "react-native";
 
 import { withPressFeedback } from "@/components/common/pressFeedback";
+import { QuestionnaireLinks } from "@/components/schedule/QuestionnaireLinks";
 import { useI18n } from "@/contexts/I18nContext";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useToggleKeys } from "@/hooks/useToggleKeys";
 import type { TranslationKey } from "@/i18n/types";
-import { formatDateRangeParts, formatDoseLabel } from "@/lib/format";
-import { canToggleCompleted } from "@/lib/schedule";
+import { formatDateRangeParts, formatItemTitle } from "@/lib/format";
+import { canToggleCompleted, kindOf } from "@/lib/schedule";
 import {
   FONT_SIZE,
   MIN_TOUCH_TARGET,
@@ -31,10 +32,11 @@ import {
   type ThemeTokenKey,
 } from "@/theme/tokens";
 import type {
+  ChildId,
   ScheduleItem,
   ScheduleItemId,
+  ScheduleKind,
   ScheduleStatus,
-  Vaccination,
   VaccinationCategory,
 } from "@/types";
 
@@ -44,6 +46,7 @@ import type {
 //   │   ├─ (지난 카드에는 없음, U-34) Pressable complete-checkbox(role="checkbox", aria-checked, 이름 "{이름+회차}: 접종 완료") — 48×48 터치 영역
 //   │   └─ Pressable card-toggle(role="button", aria-expanded): 이름+회차(+ 펼침 화살표) / status-badge(status-icon + 글자) · category-badge / schedule-date
 //   └─ (펼쳤을 때만) 형제 View card-details: (이름과 다를 때) 질병 card-disease + 소제목 3개(role="heading", aria-level 3) + 본문
+//       + (검진 회차에 문진표가 붙어 있고 화면이 questionnaire 연결을 주면) 문진표 진입 버튼 card-questionnaires(QuestionnaireLinks, 2026-12-13)
 // 접힌 카드는 훑어보기용 3줄(이름 / 배지 / 날짜)이다(U-35, 2026-11-29 모바일 가독성 리서치 → 2026-12-05 모바일 검증 L-2에서 배지를 자기 줄로).
 // - 상태는 카드마다 한 번만 보여 준다: 색 점(status-dot)을 없애고 status-badge가 색 + 아이콘 + 짧은 글자로 말한다
 //   (색만으로 구분하지 않음, WCAG 1.4.1. 아이콘만 두지 않고 글자를 남김). 아이콘 색은 배지 글자색이라 대비 등록 쌍 그대로다.
@@ -59,11 +62,14 @@ import type {
 // 체크를 누르면 onToggleCompleted(id)를 부른다. 웹 Space는 useToggleKeys가, Enter·탭·화면 낭독기 두 번 탭은 onPress가 받는다.
 // 화면은 registerCheckbox로 체크박스 호스트를 모아 토글 뒤 포커스를 옮기고(U-22), 네이티브에서 새로 마운트된 체크박스는
 // onCheckboxLayout(네이티브 뷰 배치 뒤, V-01) 시점에 옮긴다.
-// 제목은 로케일별 회차 표기 formatDoseLabel(lt(name), doseNumber, locale)이다(U-07, AD-28).
+// 제목은 formatItemTitle(item, locale)이다: 접종은 로케일별 회차 표기(U-07, AD-28), 검진은 차수 또는 학년.
 // 색은 CONTRAST_PAIRS 등록 쌍만 쓴다: 지남 카드(surfaceMuted) 글자는 textPast, 그 밖의 카드(surface)는 text/textSecondary,
 // 상세 소제목은 text(surface·surfaceMuted 둘 다 등록), 배지는 badge*Text on badge*Background.
 // category-badge는 분류(필수 = 국가예방접종, 선택 = 기타예방접종, U-15)다. 회차 category가 있으면 그것이(수두 2차),
 // 없으면 백신 category다. 상태·완료와 무관하게 지남 카드에서도 같은 색이다.
+// 검진 카드(2026-12-10)는 category-badge 대신 종류 배지 kind-badge(건강검진·구강검진, badgeCheckup*)를 둔다.
+// 검진에는 질병·부작용이 없어 상세는 "자세히"(설명 + 상세 설명)와 "참고"(검진 기간 규칙·근거)뿐이다.
+// "곧 접종"·"접종 완료" 글자는 검진이면 "곧 검진"·"검진 완료"다(STATUS_LABEL_KEYS·MARK_COMPLETED_KEYS).
 // 모양(2026-12-05 아기자기 UI): 모서리 lg(20) · 옅은 테두리 + 은은한 그림자(SOFT_SHADOW, 옅은 지난·완료 카드는 그림자 없이 가라앉힘) ·
 // 둥근 체크박스(모서리 7). 줄 구성·크기·여백은 그대로다.
 // 체크박스 색: 체크 전 테두리는 textSecondary다(체크 전 카드는 항상 surface다 — 옅은 카드는 체크박스가 없는 지난 카드이거나
@@ -81,6 +87,14 @@ export type ScheduleCardProps = {
   ) => void;
   /** 체크박스의 네이티브 배치가 끝났을 때(onLayout, V-01) */
   readonly onCheckboxLayout?: (id: ScheduleItemId) => void;
+  /**
+   * 문진표 진입(2026-12-13): 이 아이의 답 진행률을 보여 주고, 버튼을 누르면 onOpen(문진표 id)을 부른다.
+   * 없으면 문진표 버튼을 그리지 않는다
+   */
+  readonly questionnaire?: {
+    readonly childId: ChildId;
+    readonly onOpen: (formId: string, item: ScheduleItem) => void;
+  };
 };
 
 /** 카드 표시 상태: 일정 상태에 완료 체크를 덮어쓴 값(U-19·U-20) */
@@ -128,15 +142,37 @@ const CATEGORY_BADGE_TOKENS = {
   >
 >;
 
-/** 펼침 상세의 소제목 키와 본문 필드(화면 순서) */
-const DETAIL_SECTIONS = [
-  { titleKey: "schedule.detail", field: "description" },
-  { titleKey: "schedule.sideEffects", field: "sideEffects" },
-  { titleKey: "schedule.notes", field: "notes" },
-] as const satisfies readonly {
-  titleKey: TranslationKey;
-  field: keyof Vaccination;
-}[];
+/** 상태 배지 글자. 검진은 "곧 접종"·"접종 완료" 대신 검진 문구다 */
+const STATUS_LABEL_KEYS = {
+  vaccine: {
+    past: "schedule.past",
+    soon: "schedule.soon",
+    upcoming: "schedule.upcoming",
+    completed: "schedule.completed",
+  },
+  checkup: {
+    past: "schedule.past",
+    soon: "schedule.soonCheckup",
+    upcoming: "schedule.upcoming",
+    completed: "schedule.completedCheckup",
+  },
+} as const satisfies Readonly<
+  Record<string, Readonly<Record<CardStatus, TranslationKey>>>
+>;
+
+/** 체크박스 접근 이름 뒤쪽("{제목}: 접종 완료") */
+const MARK_COMPLETED_KEYS = {
+  vaccine: "schedule.markCompleted",
+  checkup: "schedule.markCheckupCompleted",
+} as const satisfies Readonly<Record<string, TranslationKey>>;
+
+/** 검진 종류 배지 글자 */
+const KIND_BADGE_KEYS = {
+  checkup: "schedule.checkup",
+  dental: "schedule.dental",
+} as const satisfies Readonly<
+  Record<Exclude<ScheduleKind, "vaccination">, TranslationKey>
+>;
 
 export function ScheduleCard({
   item,
@@ -144,6 +180,7 @@ export function ScheduleCard({
   onToggleCompleted,
   registerCheckbox,
   onCheckboxLayout,
+  questionnaire,
 }: ScheduleCardProps): ReactElement {
   const { t, lt, locale } = useI18n();
   const { tokens } = useTheme();
@@ -157,13 +194,35 @@ export function ScheduleCard({
   const secondaryText = muted ? tokens.textPast : tokens.textSecondary;
   const badge = BADGE_TOKENS[cardStatus];
   const StatusIcon = STATUS_ICONS[cardStatus];
+  const kind = kindOf(item);
+  const textKind = kind === "vaccination" ? "vaccine" : "checkup";
   const category = dose.category ?? vaccination.category;
   const categoryBadge = CATEGORY_BADGE_TOKENS[category];
   const name = lt(vaccination.name);
-  const title = formatDoseLabel(name, dose.doseNumber, locale);
-  // 접종 이름과 같은 질병 이름은 반복이라 상세에 두지 않는다(U-35)
-  const disease = lt(vaccination.disease);
-  const showDisease = disease !== name;
+  const title = formatItemTitle(item, locale);
+  // 접종 이름과 같은 질병 이름은 반복이라 상세에 두지 않는다(U-35). 검진에는 질병이 없다
+  const disease =
+    vaccination.disease === undefined ? undefined : lt(vaccination.disease);
+  const showDisease = disease !== undefined && disease !== name;
+  // 펼침 상세(화면 순서). 검진은 부작용 대신 상세 설명을 "자세히"에 이어 붙인다
+  const details: readonly { titleKey: TranslationKey; body: string }[] = [
+    {
+      titleKey: "schedule.detail",
+      body:
+        kind === "vaccination"
+          ? lt(vaccination.description)
+          : `${lt(vaccination.description)} ${lt(vaccination.detailedDescription)}`,
+    },
+    ...(vaccination.sideEffects === undefined
+      ? []
+      : [
+          {
+            titleKey: "schedule.sideEffects" as const,
+            body: lt(vaccination.sideEffects),
+          },
+        ]),
+    { titleKey: "schedule.notes", body: lt(vaccination.notes) },
+  ];
 
   const toggleCompleted = useCallback(
     () => onToggleCompleted(id),
@@ -195,7 +254,7 @@ export function ScheduleCard({
             testID="complete-checkbox"
             role="checkbox"
             aria-checked={completed}
-            aria-label={`${title}: ${t("schedule.markCompleted")}`}
+            aria-label={`${title}: ${t(MARK_COMPLETED_KEYS[textKind])}`}
             onPress={toggleCompleted}
             onLayout={() => onCheckboxLayout?.(id)}
             {...checkboxKeys}
@@ -259,25 +318,41 @@ export function ScheduleCard({
                 strokeWidth={2.5}
               />
               <Text style={[styles.badgeText, { color: tokens[badge.text] }]}>
-                {t(`schedule.${cardStatus}`)}
+                {t(STATUS_LABEL_KEYS[textKind][cardStatus])}
               </Text>
             </View>
-            <View
-              testID="category-badge"
-              style={[
-                styles.badge,
-                { backgroundColor: tokens[categoryBadge.background] },
-              ]}
-            >
-              <Text
+            {kind === "vaccination" ? (
+              <View
+                testID="category-badge"
                 style={[
-                  styles.badgeText,
-                  { color: tokens[categoryBadge.text] },
+                  styles.badge,
+                  { backgroundColor: tokens[categoryBadge.background] },
                 ]}
               >
-                {t(`schedule.${category}`)}
-              </Text>
-            </View>
+                <Text
+                  style={[
+                    styles.badgeText,
+                    { color: tokens[categoryBadge.text] },
+                  ]}
+                >
+                  {t(`schedule.${category}`)}
+                </Text>
+              </View>
+            ) : (
+              <View
+                testID="kind-badge"
+                style={[
+                  styles.badge,
+                  { backgroundColor: tokens.badgeCheckupBackground },
+                ]}
+              >
+                <Text
+                  style={[styles.badgeText, { color: tokens.badgeCheckupText }]}
+                >
+                  {t(KIND_BADGE_KEYS[kind])}
+                </Text>
+              </View>
+            )}
           </View>
           <View testID="schedule-date" style={styles.dateRow}>
             {formatDateRangeParts(
@@ -306,7 +381,7 @@ export function ScheduleCard({
               {disease}
             </Text>
           ) : null}
-          {DETAIL_SECTIONS.map(({ titleKey, field }) => (
+          {details.map(({ titleKey, body }) => (
             <View key={titleKey} style={styles.section}>
               <Text
                 role="heading"
@@ -319,10 +394,17 @@ export function ScheduleCard({
                 lineBreakStrategyIOS="hangul-word"
                 style={[styles.sectionBody, { color: secondaryText }]}
               >
-                {lt(vaccination[field])}
+                {body}
               </Text>
             </View>
           ))}
+          {questionnaire === undefined ? null : (
+            <QuestionnaireLinks
+              item={item}
+              childId={questionnaire.childId}
+              onOpen={(formId) => questionnaire.onOpen(formId, item)}
+            />
+          )}
         </View>
       )}
     </View>
@@ -384,9 +466,12 @@ const styles = StyleSheet.create({
     alignItems: "flex-start",
     gap: SPACING.md,
   },
-  // 줄보다 긴 이름(영어 "(Diphtheria/Tetanus/Pertussis)")도 화살표 쪽으로 넘치지 않고 줄 안에서 끊긴다
+  // 줄보다 긴 이름(영어 "(Diphtheria/Tetanus/Pertussis)")도 화살표 쪽으로 넘치지 않고 줄 안에서 끊긴다.
+  // 웹 flex 항목은 기본 최소 폭이 가장 긴 단어라 minWidth 0이 있어야 줄어들어 끊긴다(2026-12-10 브라우저 확인: 320px 영어에서
+  // DTaP 제목이 카드 밖으로 넘치고 펼침 화살표가 화면 밖으로 밀렸다)
   title: {
     flex: 1,
+    minWidth: 0,
     fontSize: TITLE_SIZE,
     lineHeight: TITLE_LINE_HEIGHT,
     fontWeight: "700",

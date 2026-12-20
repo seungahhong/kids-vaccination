@@ -30,6 +30,8 @@ export const THEME_TOKEN_KEYS = [
   "badgeNationalText",
   "badgeOptionalBackground",
   "badgeOptionalText",
+  "badgeCheckupBackground",
+  "badgeCheckupText",
   "badgeCompletedBackground",
   "badgeCompletedText",
   "checkboxChecked",
@@ -85,6 +87,10 @@ export const lightTokens = {
   badgeNationalText: "#24539c",
   badgeOptionalBackground: "#f1eaff",
   badgeOptionalText: "#6639b8",
+  // 건강검진·구강검진 종류 배지(2026-12-10). 상태 배지(예정 = 민트)·필수·선택 배지와 겹치지 않는 자주색이고 글자로도 종류를 알린다.
+  // 처음 고른 청록은 바로 옆 "예정" 배지와 거의 같은 색이라 브라우저 확인에서 바꿨다
+  badgeCheckupBackground: "#fbe7f3",
+  badgeCheckupText: "#8e2766",
   badgeCompletedBackground: "#e6f6e3",
   badgeCompletedText: "#2c6625",
   checkboxChecked: "#1a7d59",
@@ -130,6 +136,8 @@ export const darkTokens = {
   badgeNationalText: "#c4dcff",
   badgeOptionalBackground: "#3f2a6b",
   badgeOptionalText: "#ddd0ff",
+  badgeCheckupBackground: "#4f1d3c",
+  badgeCheckupText: "#ffd3ec",
   badgeCompletedBackground: "#24482a",
   badgeCompletedText: "#c4efc0",
   checkboxChecked: "#7fdcb5",
@@ -181,6 +189,7 @@ export const CONTRAST_PAIRS: readonly (readonly [
   ["badgePastText", "badgePastBackground"],
   ["badgeNationalText", "badgeNationalBackground"],
   ["badgeOptionalText", "badgeOptionalBackground"],
+  ["badgeCheckupText", "badgeCheckupBackground"],
   ["badgeCompletedText", "badgeCompletedBackground"],
   // 완료 체크박스의 체크 표시(비텍스트지만 텍스트와 같은 4.5:1로 묶어 둔다, U-22)
   ["onCheckboxChecked", "checkboxChecked"],

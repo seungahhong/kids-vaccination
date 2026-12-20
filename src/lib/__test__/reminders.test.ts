@@ -181,7 +181,7 @@ describe("planReminders — 같은 날 알림 묶기", () => {
     ]);
     const [first] = plan;
     expect(first?.entries).toHaveLength(4);
-    expect(first?.title).toBe("예방접종 알림 4건");
+    expect(first?.title).toBe("접종·검진 알림 4건");
     expect(first?.body.split("\n")).toEqual([
       "서준 · 백신A 1차: 한 달 뒤 2026년 12월 1일부터 접종할 수 있어요",
       "서준 · 백신B 1차: 한 달 뒤 2026년 12월 1일부터 접종할 수 있어요",
@@ -190,7 +190,7 @@ describe("planReminders — 같은 날 알림 묶기", () => {
     ]);
   });
 
-  it("한 건이면 제목이 '예방접종 알림'이고, 아이가 1명이면 줄에 아이 이름표를 붙이지 않는다. 종료일 줄은 기간이 끝난다는 문구다", () => {
+  it("한 건이면 제목이 '접종·검진 알림'이고, 아이가 1명이면 줄에 아이 이름표를 붙이지 않는다. 종료일 줄은 기간이 끝난다는 문구다", () => {
     const plan = planReminders(
       [child("c1", "2026-10-01", { name: "서준" })],
       [vaccine("a", 2, 4)],
@@ -200,11 +200,11 @@ describe("planReminders — 같은 날 알림 묶기", () => {
 
     expect(plan.map(({ title, body }) => [title, body])).toEqual([
       [
-        "예방접종 알림",
+        "접종·검진 알림",
         "백신A 1차: 한 달 뒤 2026년 12월 1일부터 접종할 수 있어요",
       ],
       [
-        "예방접종 알림",
+        "접종·검진 알림",
         "백신A 1차: 한 달 뒤 2027년 2월 1일에 권장 접종 기간이 끝나요",
       ],
     ]);
@@ -221,7 +221,7 @@ describe("planReminders — 같은 날 알림 묶기", () => {
       FIXED_NOW
     );
 
-    expect(reminder?.title).toBe("예방접종 알림 6건");
+    expect(reminder?.title).toBe("접종·검진 알림 6건");
     expect(reminder?.body.split("\n")).toEqual([
       "백신A 1차: 한 달 뒤 2026년 12월 1일부터 접종할 수 있어요",
       "백신B 1차: 한 달 뒤 2026년 12월 1일부터 접종할 수 있어요",
@@ -239,7 +239,7 @@ describe("planReminders — 같은 날 알림 묶기", () => {
       FIXED_NOW
     );
 
-    expect(reminder?.title).toBe("5 vaccination reminders");
+    expect(reminder?.title).toBe("5 vaccination & checkup reminders");
     expect(reminder?.body.split("\n").at(-1)).toBe("and 2 more");
   });
 });

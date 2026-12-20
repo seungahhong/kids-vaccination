@@ -3,6 +3,7 @@ import {
   isScheduleItemId,
   NO_COMPLETIONS,
 } from "@/lib/completion";
+import { SCHEDULE_ENTRIES } from "@/lib/vaccinationData";
 
 // 접종 완료 기록 도우미(FR-14). v1.7(FR-16)부터 완료 기록은 아이마다 아이 목록 안에 들어가고(src/lib/__test__/children.test.ts),
 // 여기서는 일정 항목 id 가드와 예전(v1.6까지) 단독 키 형식 `${생년월일}|${id},…`를 읽는 decodeCompletion을 본다.
@@ -44,15 +45,52 @@ describe("AC-21.7 예전 완료 기록 decode — 손상 값은 null", () => {
 });
 
 describe("FR-14 완료 기록 도우미", () => {
-  it("FR-14 isScheduleItemId는 소문자로 시작하는 영숫자 백신 id + '-' + 양의 정수 회차만 받는다", () => {
+  it("FR-14 isScheduleItemId는 소문자로 시작하는 영숫자 조각을 하이픈으로 이은 일정 id + '-' + 양의 정수 회차만 받는다", () => {
     expect(
-      ["hepb-3", "nirsevimab-1", "hpv-12", "a1-2"].map(isScheduleItemId)
-    ).toEqual([true, true, true, true]);
+      [
+        "hepb-3",
+        "nirsevimab-1",
+        "hpv-12",
+        "a1-2",
+        // 검진 id(2026-12-10)는 하이픈이 든다
+        "infant-checkup-2",
+        "infant-dental-1",
+        "school-checkup-4",
+      ].map(isScheduleItemId)
+    ).toEqual([true, true, true, true, true, true, true]);
     expect(
-      ["hepb", "hepb-0", "hepb-03", "-3", "Hepb-3", "hep b-3", "hepb-3a"].map(
-        isScheduleItemId
-      )
-    ).toEqual([false, false, false, false, false, false, false]);
+      [
+        "hepb",
+        "hepb-0",
+        "hepb-03",
+        "-3",
+        "Hepb-3",
+        "hep b-3",
+        "hepb-3a",
+        "infant--checkup-2",
+        "infant-checkup-",
+        "infant-Checkup-2",
+      ].map(isScheduleItemId)
+    ).toEqual([
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+    ]);
+  });
+
+  it("2026-12-10 실제 일정(접종·검진)의 모든 항목 id가 저장 형식에 맞다(맞지 않으면 체크한 아이 목록이 손상 값으로 읽힌다)", () => {
+    const ids = SCHEDULE_ENTRIES.flatMap((entry) =>
+      entry.doses.map((dose) => `${entry.id}-${dose.doseNumber}`)
+    );
+    expect(ids).toHaveLength(61);
+    expect(ids.filter((id) => !isScheduleItemId(id))).toEqual([]);
   });
 
   it("FR-14 NO_COMPLETIONS는 빈 집합이다", () => {

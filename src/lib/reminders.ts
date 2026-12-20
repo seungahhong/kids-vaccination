@@ -5,9 +5,10 @@ import {
   isoDateToDate,
   toIsoDate,
 } from "@/lib/date";
-import { formatDisplayDate, formatDoseLabel } from "@/lib/format";
-import { generateSchedule } from "@/lib/schedule";
-import { formatMessage, localize, translate } from "@/i18n/translate";
+import { formatDisplayDate, formatItemTitle } from "@/lib/format";
+import { generateSchedule, kindOf } from "@/lib/schedule";
+import { formatMessage, translate } from "@/i18n/translate";
+import type { TranslationKey } from "@/i18n/types";
 import type {
   Child,
   IsoDate,
@@ -16,7 +17,7 @@ import type {
   Vaccination,
 } from "@/types";
 
-// 접종 알림 계획(2026-12-05 사용자 결정). 순수 모듈이라 예약 자체는 하지 않고 "언제 무엇을 알릴지"만 정한다.
+// 접종·검진 알림 계획(2026-12-05 사용자 결정, 2026-12-10 검진도 같은 규칙). 순수 모듈이라 예약 자체는 하지 않고 "언제 무엇을 알릴지"만 정한다.
 // - 접종마다 시작일 한 달 전, 종료일 한 달 전 오전 9시(REMINDER_HOUR)에 알린다. 종료일이 없거나 시작일과 같은 날이면 한 번이다.
 // - 완료 체크한 접종과 지난 접종(상태 past)은 알리지 않는다. 알릴 시각이 이미 지난 알림도 뺀다.
 // - 같은 날 알릴 것이 여럿이면(아이·접종을 가리지 않고) 알림 하나로 묶는다. 묶은 알림 본문은 MAX_BODY_LINES줄까지 쓰고 나머지는 "외 n건"이다.
@@ -73,6 +74,17 @@ export function reminderFireAt(targetDate: Date): Date {
 
 type PendingEntry = ReminderEntry & { readonly fireAt: Date };
 
+/** 본문 한 줄 문구. 검진은 "접종할 수 있어요" 대신 "검진받을 수 있어요"다(2026-12-10) */
+const LINE_KEYS = {
+  vaccine: { start: "reminders.startLine", end: "reminders.endLine" },
+  checkup: {
+    start: "reminders.checkupStartLine",
+    end: "reminders.checkupEndLine",
+  },
+} as const satisfies Readonly<
+  Record<string, Readonly<Record<ReminderKind, TranslationKey>>>
+>;
+
 function entriesOf(
   child: Child,
   vaccinations: readonly Vaccination[],
@@ -90,11 +102,8 @@ function entriesOf(
 
   for (const item of items) {
     if (item.status === "past" || completed.has(item.id)) continue;
-    const doseLabel = formatDoseLabel(
-      localize(item.vaccination.name, locale),
-      item.dose.doseNumber,
-      locale
-    );
+    const doseLabel = formatItemTitle(item, locale);
+    const vaccine = kindOf(item) === "vaccination";
     const name = showChild ? `${childLabel(child)} · ${doseLabel}` : doseLabel;
     const targets: [ReminderKind, Date][] = [["start", item.scheduledDate]];
     const end = item.scheduledEndDate;
@@ -112,10 +121,7 @@ function entriesOf(
         targetDate,
         fireAt,
         line: formatMessage(
-          translate(
-            locale,
-            kind === "start" ? "reminders.startLine" : "reminders.endLine"
-          ),
+          translate(locale, LINE_KEYS[vaccine ? "vaccine" : "checkup"][kind]),
           { name, date: formatDisplayDate(targetDate, locale) }
         ),
       });

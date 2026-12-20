@@ -38,7 +38,7 @@ async function shotAround(page: Page, locator: Locator): Promise<Buffer> {
   });
 }
 
-test("R3-01 결과 0건 필터(생년월일 2026-10-18 + '지남')에서 Tab으로 빈 목록 패널(tabpanel)에 포커스하면 패널은 높이 48px 이상의 보이는 상자이고, 라이트·다크 모두 포커스 표시가 실제로 그려진다(포커스 전후 outline과 패널 영역 스크린숏이 다르다)", async ({
+test("R3-01 접종 탭의 결과 0건 필터(생년월일 2026-10-18 + '지남')에서 Tab으로 빈 목록 패널(tabpanel)에 포커스하면 패널은 높이 48px 이상의 보이는 상자이고, 라이트·다크 모두 포커스 표시가 실제로 그려진다(포커스 전후 outline과 패널 영역 스크린숏이 다르다)", async ({
   page,
   seed,
   screenOf,
@@ -50,6 +50,7 @@ test("R3-01 결과 0건 필터(생년월일 2026-10-18 + '지남')에서 Tab으�
   const panel = schedule.getByRole("tabpanel");
   const cards = schedule.locator(CARD_SELECTOR);
   const pastFilter = schedule.getByTestId("filter-past");
+  // 2026-12-13: 접종 탭(/schedule)은 접종 카드 41장만 보인다(검진 16장은 검진 탭 /checkups). 빈 패널은 두 탭이 같은 ScheduleView다
   await expect(cards).toHaveCount(41);
   // R2-05와 같은 키보드 경로: '전체'에서 End로 '지남'(0건)을 고른다
   await schedule.getByTestId("filter-all").focus();
