@@ -1,0 +1,2022 @@
+{
+  "id": "infant-checkup-4",
+  "version": 1,
+  "title": {
+    "ko": "영유아건강검진 문진표 (18~24개월용)",
+    "en": "Infant and Child Health Checkup Questionnaire (for 18–24 months)",
+    "ja": "乳幼児健康診査 問診票（18～24か月用）",
+    "zh": "婴幼儿健康检查问诊表（18~24个月用）"
+  },
+  "formNumber": "건강검진 실시기준 [별지 제4호의4 서식] <개정 2025. 1. 1.>",
+  "legalBasis": "보건복지부 고시 「건강검진 실시기준」 제2026-6호(2026. 1. 7.)",
+  "sourceUrl": "https://www.law.go.kr/LSW/flDownload.do?flSeq=160922609",
+  "respondent": "guardian",
+  "includesKdst": true,
+  "appliesTo": [
+    {
+      "entryId": "infant-checkup",
+      "doseNumbers": [4]
+    }
+  ],
+  "intro": {
+    "ko": "영유아 건강검진 4차(생후 18~24개월) 때 내는 문진표예요. 아이의 출생 정보와 접종 기록, 먹는 습관·대소변 가리기·마음과 어울림·위생·전자미디어·안전, 그리고 눈과 귀에 대해 보호자가 미리 답해 두면 검진 때 의사가 상담하는 데 쓰여요.",
+    "en": "This is the questionnaire for the 4th infant health checkup (18–24 months of age). The parent answers in advance about birth information and vaccination records, eating habits, toilet training, emotions and social skills, hygiene, electronic media, safety, and the eyes and ears, and the doctor uses the answers for counseling at the checkup.",
+    "ja": "乳幼児健康診査の4回目（生後18～24か月）で提出する問診票です。出生時の情報や予防接種の記録、食習慣・トイレトレーニング・情緒と社会性・衛生・電子メディア・安全、そして目と耳について保護者があらかじめ答えておくと、健診のときに医師が相談に使います。",
+    "zh": "这是第4次婴幼儿健康检查（出生后18~24个月）时提交的问诊表。家长提前填写孩子的出生信息和接种记录，以及饮食习惯、如厕训练、情绪与社交、卫生、电子媒体、安全和眼睛、耳朵方面的情况，医生会在检查时据此进行咨询。"
+  },
+  "respondentFields": [
+    {
+      "key": "childName",
+      "label": "수검자 성명"
+    },
+    {
+      "key": "residentNumber",
+      "label": "주민등록번호"
+    },
+    {
+      "key": "guardianPhone",
+      "label": "보호자 연락처"
+    },
+    {
+      "key": "guardianName",
+      "label": "보호자 성명"
+    },
+    {
+      "key": "relationship",
+      "label": "수검자와의 관계"
+    },
+    {
+      "key": "email",
+      "label": "E-mail(메일)주소"
+    }
+  ],
+  "sections": [
+    {
+      "id": "s1",
+      "title": null,
+      "items": [
+        {
+          "id": "s1-q0",
+          "number": "",
+          "text": {
+            "ko": "영유아건강검진은 영유아의 정상적인 성장과 발달을 확인하는 것이 목적이며, 특정 질환의 발견을 위한 것이 아닙니다. 이 사실을 이해하셨습니까?",
+            "en": "The purpose of the infant health checkup is to confirm that the child is growing and developing normally; it is not intended to detect specific diseases. Do you understand this?",
+            "ja": "乳幼児健康診査は、乳幼児が正常に成長・発達しているかを確認することが目的であり、特定の病気を見つけるためのものではありません。このことをご理解いただけましたか？",
+            "zh": "婴幼儿健康检查的目的是确认婴幼儿是否正常生长发育，而不是为了发现特定疾病。您是否理解这一点？"
+          },
+          "help": {
+            "ko": "이 검진은 아이가 나이에 맞게 잘 자라고 있는지 살펴보는 것이고, 특정한 병을 찾아내는 검사는 아니라는 점을 확인하는 문항이에요. 궁금한 점이 있으면 검진 때 의사에게 물어보세요.",
+            "en": "This item confirms that the checkup looks at whether your child is growing well for their age, and that it is not a test for finding a specific disease. If you have questions, ask the doctor at the checkup.",
+            "ja": "この健診は、お子さんが年齢に合わせて順調に育っているかを見るもので、特定の病気を見つける検査ではないことを確認する項目です。わからないことがあれば、健診のときに医師に聞いてください。",
+            "zh": "这一项是确认：这次检查是看孩子是否按年龄正常成长，而不是用来查出某种特定疾病的检查。如有疑问，请在检查时询问医生。"
+          },
+          "input": {
+            "type": "choice",
+            "multiple": false,
+            "options": [
+              {
+                "label": {
+                  "ko": "예",
+                  "en": "Yes",
+                  "ja": "はい",
+                  "zh": "是"
+                }
+              },
+              {
+                "label": {
+                  "ko": "아니요",
+                  "en": "No",
+                  "ja": "いいえ",
+                  "zh": "否"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "s1-q1",
+          "number": "1",
+          "text": {
+            "ko": "아이의 생년월일",
+            "en": "Child's date of birth",
+            "ja": "お子さんの生年月日",
+            "zh": "孩子的出生日期"
+          },
+          "help": {
+            "ko": "아이가 태어난 날짜를 적는 문항이에요. 앱에 등록한 생년월일이 미리 들어가 있으니 맞는지 확인하세요.",
+            "en": "Enter the date your child was born. The date of birth saved in the app is filled in already, so please check that it is correct.",
+            "ja": "お子さんが生まれた日を書く項目です。アプリに登録した生年月日があらかじめ入っているので、正しいか確認してください。",
+            "zh": "填写孩子出生的日期。已预先填入在应用中登记的出生日期，请确认是否正确。"
+          },
+          "prefill": "childBirthdate",
+          "input": {
+            "type": "date"
+          }
+        },
+        {
+          "id": "s1-q2",
+          "number": "2",
+          "text": {
+            "ko": "출생 시 몸무게",
+            "en": "Birth weight",
+            "ja": "出生時の体重",
+            "zh": "出生时体重"
+          },
+          "help": {
+            "ko": "아이가 태어났을 때 잰 몸무게를 kg으로 적어요(예: 3.2). 미숙아(임신 37주 전에 태어난 아기)라면 소수 둘째 자리까지(예: 2.15) 적어요. 산모수첩이나 출생 기록에서 확인할 수 있어요.",
+            "en": "Enter the weight measured when your child was born, in kg (e.g., 3.2). If your child was born premature (before 37 weeks of pregnancy), enter it to two decimal places (e.g., 2.15). You can find it in the maternity handbook or birth records.",
+            "ja": "お子さんが生まれたときに測った体重をkgで書きます（例：3.2）。早産児（妊娠37週より前に生まれた赤ちゃん）の場合は小数第2位まで（例：2.15）書きます。母子手帳や出生時の記録で確認できます。",
+            "zh": "以千克（kg）为单位填写孩子出生时测得的体重（例：3.2）。如果是早产儿（怀孕不满37周出生的婴儿），请填写到小数点后两位（例：2.15）。可以在孕产妇手册或出生记录中查到。"
+          },
+          "note": {
+            "ko": "(소수 첫째자리 까지, 단 미숙아는 둘째자리까지)",
+            "en": "(To one decimal place; for premature babies, to two decimal places)",
+            "ja": "（小数第1位まで。ただし早産児は小数第2位まで）",
+            "zh": "（精确到小数点后一位，早产儿精确到小数点后两位）"
+          },
+          "input": {
+            "type": "number",
+            "unit": {
+              "ko": "kg",
+              "en": "kg",
+              "ja": "kg",
+              "zh": "kg"
+            }
+          }
+        },
+        {
+          "id": "s1-q3",
+          "number": "3",
+          "text": {
+            "ko": "아이가 미숙아로 태어났습니까?",
+            "en": "Was your child born prematurely?",
+            "ja": "お子さんは早産児として生まれましたか？",
+            "zh": "孩子是早产儿吗？"
+          },
+          "help": {
+            "ko": "미숙아는 임신 37주가 되기 전에 태어난 아기를 말해요. '예'라면 원래 출산 예정일이나, 태어날 때까지 엄마 배 속에 있던 기간(재태연령, 예: 35주 2일)을 적어요. 미숙아로 태어난 아이는 출산 예정일을 기준으로 한 나이(교정 나이)로 성장과 발달을 살펴보기도 해서 묻는 거예요.",
+            "en": "A premature baby is a baby born before 37 weeks of pregnancy. If yes, enter the original due date or how long the baby was in the womb before birth (gestational age, e.g., 35 weeks 2 days). The doctor asks because growth and development of babies born early may be checked by their age counted from the due date (corrected age).",
+            "ja": "早産児とは、妊娠37週より前に生まれた赤ちゃんのことです。「はい」の場合は、もともとの出産予定日か、生まれるまでお母さんのおなかの中にいた期間（在胎週数、例：35週2日）を書きます。早く生まれた子どもは、出産予定日から数えた年齢（修正月齢）で成長や発達を見ることがあるため、この質問をします。",
+            "zh": "早产儿是指怀孕不满37周就出生的婴儿。如果选“是”，请填写原定的预产期，或孩子出生前在妈妈肚子里的时间（胎龄，例：35周2天）。早产的孩子有时会按从预产期算起的年龄（矫正年龄）来评估生长发育，所以会问这个问题。"
+          },
+          "input": {
+            "type": "choice",
+            "multiple": false,
+            "options": [
+              {
+                "label": {
+                  "ko": "① 예",
+                  "en": "① Yes",
+                  "ja": "① はい",
+                  "zh": "① 是"
+                },
+                "detail": {
+                  "ko": "분만 예정일 또는 재태연령",
+                  "en": "Expected due date or gestational age",
+                  "ja": "出産予定日または在胎週数",
+                  "zh": "预产期或胎龄"
+                }
+              },
+              {
+                "label": {
+                  "ko": "② 아니요",
+                  "en": "② No",
+                  "ja": "② いいえ",
+                  "zh": "② 否"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "s1-q4",
+          "number": "4",
+          "text": {
+            "ko": "지금까지 실시한 예방접종 횟수 (예방접종도우미 사이트 기록)",
+            "en": "Number of vaccinations received so far (as recorded on the Vaccination Helper website)",
+            "ja": "これまでに受けた予防接種の回数（予防接種ヘルパーサイトの記録）",
+            "zh": "至今已接种的疫苗次数（以“预防接种助手”网站的记录为准）"
+          },
+          "help": {
+            "ko": "지금까지 백신마다 몇 번 맞았는지 칸마다 숫자로 적는 표예요. 질병관리청 '예방접종도우미' 누리집이나 아기수첩에서 접종 기록을 확인할 수 있어요. 잘 모르는 칸은 비워 두고 검진 때 의사에게 말씀하세요.",
+            "en": "In this table, enter in each box how many doses of each vaccine your child has received so far. You can check the records on the KDCA 'Vaccination Helper' website or in your child's health handbook. If you are not sure about a box, leave it empty and tell the doctor at the checkup.",
+            "ja": "これまでにワクチンごとに何回接種したかを、欄ごとに数字で書く表です。疾病管理庁の「予防接種ヘルパー」サイトや母子手帳で接種記録を確認できます。わからない欄は空けておき、健診のときに医師に伝えてください。",
+            "zh": "这是一张按疫苗逐格填写至今已接种次数的表格。可以在疾病管理厅“预防接种助手”网站或儿童手册中查看接种记录。不清楚的格子可以留空，在检查时告诉医生。"
+          },
+          "input": {
+            "type": "grid",
+            "rows": [
+              {
+                "ko": "예방 접종 시행 횟수",
+                "en": "Number of doses received",
+                "ja": "接種回数",
+                "zh": "已接种次数"
+              }
+            ],
+            "columns": [
+              {
+                "ko": "비씨지",
+                "en": "BCG",
+                "ja": "BCG",
+                "zh": "卡介苗（BCG）"
+              },
+              {
+                "ko": "B형 간염",
+                "en": "Hepatitis B",
+                "ja": "B型肝炎",
+                "zh": "乙型肝炎"
+              },
+              {
+                "ko": "디피티",
+                "en": "DTaP",
+                "ja": "DTaP（ジフテリア・破傷風・百日せき）",
+                "zh": "百白破（DTaP）"
+              },
+              {
+                "ko": "소아마비(폴리오)",
+                "en": "Polio",
+                "ja": "ポリオ（急性灰白髄炎）",
+                "zh": "小儿麻痹症（脊髓灰质炎）"
+              },
+              {
+                "ko": "폐구균",
+                "en": "Pneumococcus",
+                "ja": "肺炎球菌",
+                "zh": "肺炎球菌"
+              },
+              {
+                "ko": "B형 헤모필루스균",
+                "en": "Haemophilus influenzae type b (Hib)",
+                "ja": "ヒブ（インフルエンザ菌b型）",
+                "zh": "b型流感嗜血杆菌（Hib）"
+              },
+              {
+                "ko": "홍역·볼거리·풍진",
+                "en": "Measles, mumps, rubella (MMR)",
+                "ja": "麻しん・おたふくかぜ・風しん（MMR）",
+                "zh": "麻疹、腮腺炎、风疹（MMR）"
+              },
+              {
+                "ko": "수두",
+                "en": "Chickenpox (varicella)",
+                "ja": "水痘",
+                "zh": "水痘"
+              },
+              {
+                "ko": "일본뇌염",
+                "en": "Japanese encephalitis",
+                "ja": "日本脳炎",
+                "zh": "日本脑炎（乙脑）"
+              }
+            ],
+            "cell": "number"
+          }
+        },
+        {
+          "id": "s1-q5",
+          "number": "5",
+          "text": {
+            "ko": "발달 문제(발달지연, 발달장애 등)로 의료기관(병·의원)에서 진단을 받았거나 치료 중인 질환이 있습니까? (있다면 구체적인 진단명은? )",
+            "en": "Has your child been diagnosed with, or is your child being treated for, a developmental problem (developmental delay, developmental disability, etc.) at a medical institution (hospital or clinic)? (If so, what is the specific diagnosis?)",
+            "ja": "発達の問題（発達の遅れ、発達障害など）で医療機関（病院・医院）で診断を受けた、または治療中の病気がありますか？（ある場合、具体的な診断名は？）",
+            "zh": "孩子是否曾因发育问题（发育迟缓、发育障碍等）在医疗机构（医院、诊所）被诊断，或正在接受治疗？（如有，具体诊断名称是什么？）"
+          },
+          "help": {
+            "ko": "발달이 늦거나(발달지연) 발달장애 등으로 병원이나 의원에서 진단을 받았거나 지금 치료를 받고 있는지 묻는 문항이에요. '예'라면 진단명을 적어요. 예전에 진단·치료를 받았지만 다 나은 경우에는 '아니요'를 고르도록 안내되어 있어요.",
+            "en": "This asks whether your child has been diagnosed with, or is now being treated for, a developmental problem such as developmental delay or a developmental disability at a hospital or clinic. If yes, enter the diagnosis. The official guidance says to choose 'No' if your child was diagnosed or treated before but has fully recovered.",
+            "ja": "発達の遅れや発達障害などで、病院や医院で診断を受けたか、今治療を受けているかを聞く項目です。「はい」の場合は診断名を書きます。以前に診断・治療を受けたが完全に治った場合は「いいえ」を選ぶよう案内されています。",
+            "zh": "这一项询问孩子是否曾因发育迟缓、发育障碍等在医院或诊所被诊断，或现在正在接受治疗。如果选“是”，请填写诊断名称。按照官方说明，以前被诊断或治疗过但已经痊愈的，选“否”。"
+          },
+          "input": {
+            "type": "choice",
+            "multiple": false,
+            "options": [
+              {
+                "label": {
+                  "ko": "① 예",
+                  "en": "① Yes",
+                  "ja": "① はい",
+                  "zh": "① 是"
+                },
+                "detail": {
+                  "ko": "구체적인 진단명",
+                  "en": "Specific diagnosis",
+                  "ja": "具体的な診断名",
+                  "zh": "具体诊断名称"
+                }
+              },
+              {
+                "label": {
+                  "ko": "② 아니요",
+                  "en": "② No",
+                  "ja": "② いいえ",
+                  "zh": "② 否"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "title": {
+        "ko": "영양 교육",
+        "en": "Nutrition education",
+        "ja": "栄養指導",
+        "zh": "营养教育"
+      },
+      "items": [
+        {
+          "id": "s2-q1",
+          "number": "1",
+          "text": {
+            "ko": "아이의 식습관에 문제가 있다고 생각합니까?",
+            "en": "Do you think your child has problems with eating habits?",
+            "ja": "お子さんの食習慣に問題があると思いますか？",
+            "zh": "您认为孩子的饮食习惯有问题吗？"
+          },
+          "help": {
+            "ko": "편식이 심하거나, 너무 적게 또는 많이 먹거나, 식사 시간이 아주 오래 걸리는 등 먹는 습관이 걱정되는지 묻는 문항이에요. 보호자가 느끼는 대로 답하면 돼요.",
+            "en": "This asks whether you are worried about how your child eats, for example being very picky, eating too little or too much, or taking a very long time to eat. Answer based on how you feel.",
+            "ja": "好き嫌いが激しい、食べる量が少なすぎる・多すぎる、食事にとても時間がかかるなど、食べ方が気になるかを聞く項目です。保護者が感じているとおりに答えてください。",
+            "zh": "这一项询问您是否担心孩子的饮食习惯，例如严重挑食、吃得太少或太多、吃饭时间很长等。按您自己的感受回答即可。"
+          },
+          "input": {
+            "type": "choice",
+            "multiple": false,
+            "options": [
+              {
+                "label": {
+                  "ko": "① 예",
+                  "en": "① Yes",
+                  "ja": "① はい",
+                  "zh": "① 是"
+                }
+              },
+              {
+                "label": {
+                  "ko": "② 아니요",
+                  "en": "② No",
+                  "ja": "② いいえ",
+                  "zh": "② 否"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "s2-q2",
+          "number": "2",
+          "text": {
+            "ko": "아이가 먹는 음식에 간을 합니까?",
+            "en": "Do you season the food your child eats?",
+            "ja": "お子さんが食べる料理に味付けをしますか？",
+            "zh": "您给孩子吃的食物调味吗？"
+          },
+          "help": {
+            "ko": "'간을 한다'는 소금, 간장, 된장 같은 짠 양념으로 음식 맛을 내는 것을 말해요. 아이가 먹는 음식에 이런 양념을 넣는지 답하면 돼요.",
+            "en": "'Seasoning' here means adding salty flavorings such as salt, soy sauce or soybean paste to food. Answer whether you add these to the food your child eats.",
+            "ja": "「味付け」とは、塩、しょうゆ、みそなどの塩辛い調味料で味をつけることです。お子さんが食べる料理にこうした調味料を入れるかを答えてください。",
+            "zh": "“调味”是指用盐、酱油、大酱等咸味调料给食物调味。请回答孩子吃的食物里是否加这些调料。"
+          },
+          "input": {
+            "type": "choice",
+            "multiple": false,
+            "options": [
+              {
+                "label": {
+                  "ko": "① 예",
+                  "en": "① Yes",
+                  "ja": "① はい",
+                  "zh": "① 是"
+                }
+              },
+              {
+                "label": {
+                  "ko": "② 아니요",
+                  "en": "② No",
+                  "ja": "② いいえ",
+                  "zh": "② 否"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "s2-q3",
+          "number": "3",
+          "text": {
+            "ko": "아이가 당분이 첨가된 음료수나 과일주스를 마십니까?",
+            "en": "Does your child drink beverages with added sugar or fruit juice?",
+            "ja": "お子さんは砂糖などの糖分が加えられた飲み物や果汁ジュースを飲みますか？",
+            "zh": "孩子喝添加了糖分的饮料或果汁吗？"
+          },
+          "help": {
+            "ko": "설탕 같은 당분을 넣은 음료수(탄산음료, 이온음료 등)나 과일주스를 마시는지 묻는 문항이에요.",
+            "en": "This asks whether your child drinks drinks with added sugar (such as soda or sports drinks) or fruit juice.",
+            "ja": "砂糖などの糖分を加えた飲み物（炭酸飲料、スポーツドリンクなど）や果汁ジュースを飲むかを聞く項目です。",
+            "zh": "这一项询问孩子是否喝加了糖等糖分的饮料（碳酸饮料、运动饮料等）或果汁。"
+          },
+          "input": {
+            "type": "choice",
+            "multiple": false,
+            "options": [
+              {
+                "label": {
+                  "ko": "① 예",
+                  "en": "① Yes",
+                  "ja": "① はい",
+                  "zh": "① 是"
+                }
+              },
+              {
+                "label": {
+                  "ko": "② 아니요",
+                  "en": "② No",
+                  "ja": "② いいえ",
+                  "zh": "② 否"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "s2-q4",
+          "number": "4",
+          "text": {
+            "ko": "통곡물 섭취가 건강에 도움이 되는 것을 알고 있습니까?",
+            "en": "Do you know that eating whole grains is good for health?",
+            "ja": "全粒穀物をとることが健康に役立つことを知っていますか？",
+            "zh": "您知道吃全谷物有益健康吗？"
+          },
+          "help": {
+            "ko": "통곡물은 현미, 귀리, 통밀처럼 겉껍질만 벗기고 다 깎아 내지 않은 곡물이에요. 이런 곡물이 건강에 좋다는 것을 알고 있는지 묻는 문항이에요.",
+            "en": "Whole grains are grains such as brown rice, oats and whole wheat that have only their outer husk removed and are not fully polished. This asks whether you know that such grains are good for health.",
+            "ja": "全粒穀物とは、玄米、オーツ麦、全粒粉の小麦のように、外側の殻だけを取って精白しきっていない穀物です。こうした穀物が健康に良いことを知っているかを聞く項目です。",
+            "zh": "全谷物是指糙米、燕麦、全麦这类只去掉外壳、没有完全精磨的谷物。这一项询问您是否知道这类谷物对健康有益。"
+          },
+          "input": {
+            "type": "choice",
+            "multiple": false,
+            "options": [
+              {
+                "label": {
+                  "ko": "① 예",
+                  "en": "① Yes",
+                  "ja": "① はい",
+                  "zh": "① 是"
+                }
+              },
+              {
+                "label": {
+                  "ko": "② 아니요",
+                  "en": "② No",
+                  "ja": "② いいえ",
+                  "zh": "② 否"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "s2-q5",
+          "number": "5",
+          "text": {
+            "ko": "아이에게 식사 외에 비타민, 무기질 등의 건강 기능식품을 주고 있습니까?",
+            "en": "Apart from meals, do you give your child health functional foods such as vitamins or minerals?",
+            "ja": "お子さんに食事以外にビタミン、ミネラルなどの健康機能食品を与えていますか？",
+            "zh": "除正餐外，您是否给孩子吃维生素、矿物质等保健食品？"
+          },
+          "help": {
+            "ko": "밥과 반찬 말고 따로 비타민이나 철분·칼슘 같은 무기질 등의 영양제를 먹이고 있는지 묻는 문항이에요.",
+            "en": "This asks whether, besides regular meals, you give your child supplements such as vitamins or minerals like iron or calcium.",
+            "ja": "ふだんの食事とは別に、ビタミンや鉄・カルシウムなどのミネラルといった栄養補助食品を与えているかを聞く項目です。",
+            "zh": "这一项询问除了日常饭菜以外，您是否另外给孩子吃维生素或铁、钙等矿物质之类的营养补充剂。"
+          },
+          "input": {
+            "type": "choice",
+            "multiple": false,
+            "options": [
+              {
+                "label": {
+                  "ko": "① 예",
+                  "en": "① Yes",
+                  "ja": "① はい",
+                  "zh": "① 是"
+                }
+              },
+              {
+                "label": {
+                  "ko": "② 아니요",
+                  "en": "② No",
+                  "ja": "② いいえ",
+                  "zh": "② 否"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "title": {
+        "ko": "대소변가리기 교육",
+        "en": "Toilet training education",
+        "ja": "トイレトレーニング指導",
+        "zh": "如厕训练教育"
+      },
+      "items": [
+        {
+          "id": "s3-q1",
+          "number": "1",
+          "text": {
+            "ko": "이전에 비해 아이의 소변보는 간격이 늘어나고 있습니까?(두 시간 정도)",
+            "en": "Compared with before, is the time between your child's urinations getting longer? (about two hours)",
+            "ja": "以前と比べて、お子さんのおしっこの間隔が長くなってきていますか？（2時間くらい）",
+            "zh": "和以前相比，孩子排尿的间隔是否在变长？（两个小时左右）"
+          },
+          "help": {
+            "ko": "기저귀가 젖지 않고 지내는 시간이 예전보다 길어져 두 시간 정도 되는지 묻는 문항이에요. 대소변 가리기를 시작할 준비가 되었는지 살펴보는 데 쓰여요.",
+            "en": "This asks whether your child's diaper now stays dry longer than before, for about two hours. It helps to see whether your child is ready to start toilet training.",
+            "ja": "おむつがぬれずにいる時間が以前より長くなり、2時間くらいになっているかを聞く項目です。トイレトレーニングを始める準備ができているかを見るために使われます。",
+            "zh": "这一项询问孩子尿布保持干爽的时间是否比以前长，达到两个小时左右。用来了解孩子是否已准备好开始如厕训练。"
+          },
+          "input": {
+            "type": "choice",
+            "multiple": false,
+            "options": [
+              {
+                "label": {
+                  "ko": "① 예",
+                  "en": "① Yes",
+                  "ja": "① はい",
+                  "zh": "① 是"
+                }
+              },
+              {
+                "label": {
+                  "ko": "② 아니요",
+                  "en": "② No",
+                  "ja": "② いいえ",
+                  "zh": "② 否"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "s3-q2",
+          "number": "2",
+          "text": {
+            "ko": "아이가 혼자서 바지를 내릴 수 있습니까?",
+            "en": "Can your child pull down their pants by themselves?",
+            "ja": "お子さんは一人でズボンを下ろせますか？",
+            "zh": "孩子能自己把裤子脱下来吗？"
+          },
+          "help": {
+            "ko": "도와주지 않아도 아이 스스로 바지를 내릴 수 있는지 묻는 문항이에요. 대소변 가리기를 할 준비가 되었는지 살펴보는 데 쓰여요.",
+            "en": "This asks whether your child can pull down their pants without help. It helps to see whether your child is ready for toilet training.",
+            "ja": "手伝わなくてもお子さんが自分でズボンを下ろせるかを聞く項目です。トイレトレーニングの準備ができているかを見るために使われます。",
+            "zh": "这一项询问孩子不用帮忙能否自己脱下裤子。用来了解孩子是否已准备好进行如厕训练。"
+          },
+          "input": {
+            "type": "choice",
+            "multiple": false,
+            "options": [
+              {
+                "label": {
+                  "ko": "① 예",
+                  "en": "① Yes",
+                  "ja": "① はい",
+                  "zh": "① 是"
+                }
+              },
+              {
+                "label": {
+                  "ko": "② 아니요",
+                  "en": "② No",
+                  "ja": "② いいえ",
+                  "zh": "② 否"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "s3-q3",
+          "number": "3",
+          "text": {
+            "ko": "아이가 대소변을 의미하는 말(응가, 쉬 등)을 알아듣거나 표현할 수 있습니까?",
+            "en": "Can your child understand or express words that mean pee or poop (such as 'poo-poo' or 'wee-wee')?",
+            "ja": "お子さんは「うんち」「おしっこ」などの排せつを表す言葉を理解したり、表したりできますか？",
+            "zh": "孩子能听懂或表达表示大小便的词（如“嗯嗯”“嘘嘘”等）吗？"
+          },
+          "help": {
+            "ko": "'응가', '쉬'처럼 대소변을 뜻하는 말을 아이가 알아듣거나 스스로 나타낼 수 있는지 묻는 문항이에요.",
+            "en": "This asks whether your child understands words for pee and poop, like 'poo-poo' or 'wee-wee', or can express them.",
+            "ja": "「うんち」「おしっこ」のような排せつを表す言葉を、お子さんが理解したり自分で表したりできるかを聞く項目です。",
+            "zh": "这一项询问孩子能否听懂“嗯嗯”“嘘嘘”这类表示大小便的词，或自己表达出来。"
+          },
+          "input": {
+            "type": "choice",
+            "multiple": false,
+            "options": [
+              {
+                "label": {
+                  "ko": "① 예",
+                  "en": "① Yes",
+                  "ja": "① はい",
+                  "zh": "① 是"
+                }
+              },
+              {
+                "label": {
+                  "ko": "② 아니요",
+                  "en": "② No",
+                  "ja": "② いいえ",
+                  "zh": "② 否"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "s3-q4",
+          "number": "4",
+          "text": {
+            "ko": "아이가 유아용 변기에 관심을 보입니까?",
+            "en": "Does your child show interest in a potty (child's toilet)?",
+            "ja": "お子さんは幼児用のおまるに興味を示しますか？",
+            "zh": "孩子对幼儿用便盆感兴趣吗？"
+          },
+          "help": {
+            "ko": "아이용 작은 변기를 궁금해하거나 앉아 보려고 하는 등 관심을 보이는지 묻는 문항이에요.",
+            "en": "This asks whether your child shows interest in a small child's potty, for example being curious about it or trying to sit on it.",
+            "ja": "子ども用の小さなおまるを気にしたり、座ってみようとしたりするなど、興味を示すかを聞く項目です。",
+            "zh": "这一项询问孩子是否对儿童用小便盆表现出兴趣，比如好奇或想坐上去试试。"
+          },
+          "input": {
+            "type": "choice",
+            "multiple": false,
+            "options": [
+              {
+                "label": {
+                  "ko": "① 예",
+                  "en": "① Yes",
+                  "ja": "① はい",
+                  "zh": "① 是"
+                }
+              },
+              {
+                "label": {
+                  "ko": "② 아니요",
+                  "en": "② No",
+                  "ja": "② いいえ",
+                  "zh": "② 否"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "s3-q5",
+          "number": "5",
+          "text": {
+            "ko": "대소변 가리기를 시도해 보신 적이 있습니까?",
+            "en": "Have you ever tried toilet training?",
+            "ja": "トイレトレーニングを試してみたことがありますか？",
+            "zh": "您尝试过对孩子进行如厕训练吗？"
+          },
+          "help": {
+            "ko": "아이가 기저귀 대신 변기를 쓰도록 연습시켜 본 적이 있는지 묻는 문항이에요. 있는 그대로 답하면 돼요.",
+            "en": "This asks whether you have ever had your child practice using a potty or toilet instead of a diaper. Just answer as things are.",
+            "ja": "おむつの代わりにおまるやトイレを使う練習をさせてみたことがあるかを聞く項目です。ありのままに答えてください。",
+            "zh": "这一项询问您是否让孩子练习过用便盆或马桶代替尿布。如实回答即可。"
+          },
+          "input": {
+            "type": "choice",
+            "multiple": false,
+            "options": [
+              {
+                "label": {
+                  "ko": "① 예",
+                  "en": "① Yes",
+                  "ja": "① はい",
+                  "zh": "① 是"
+                }
+              },
+              {
+                "label": {
+                  "ko": "② 아니요",
+                  "en": "② No",
+                  "ja": "② いいえ",
+                  "zh": "② 否"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "title": {
+        "ko": "정서 및 사회성 교육",
+        "en": "Emotional and social development education",
+        "ja": "情緒と社会性の指導",
+        "zh": "情绪与社交能力教育"
+      },
+      "items": [
+        {
+          "id": "s4-q1",
+          "number": "1",
+          "text": {
+            "ko": "아이가 원하는 것이나 관심 있는 물건을 시선이나 손가락으로 가리킵니까?",
+            "en": "Does your child show you things they want or are interested in by looking at them or pointing with a finger?",
+            "ja": "お子さんは欲しいものや興味のある物を、視線や指で指し示しますか？",
+            "zh": "孩子会用目光或手指指向自己想要或感兴趣的东西吗？"
+          },
+          "help": {
+            "ko": "아이가 갖고 싶거나 궁금한 물건을 눈길로 바라보거나 손가락으로 가리켜서 알려 주는지 묻는 문항이에요. 평소 모습대로 답하면 돼요.",
+            "en": "This asks whether your child lets you know about things they want or are curious about by looking at them or pointing with a finger. Answer based on what your child usually does.",
+            "ja": "お子さんが欲しい物や気になる物を、目で見たり指さしたりして知らせるかを聞く項目です。ふだんの様子のとおりに答えてください。",
+            "zh": "这一项询问孩子是否会用眼睛看或用手指指着来告诉您他想要或好奇的东西。按孩子平时的样子回答即可。"
+          },
+          "input": {
+            "type": "choice",
+            "multiple": false,
+            "options": [
+              {
+                "label": {
+                  "ko": "① 예",
+                  "en": "① Yes",
+                  "ja": "① はい",
+                  "zh": "① 是"
+                }
+              },
+              {
+                "label": {
+                  "ko": "② 아니요",
+                  "en": "② No",
+                  "ja": "② いいえ",
+                  "zh": "② 否"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "s4-q2",
+          "number": "2",
+          "text": {
+            "ko": "아이가 다른 아이들과 놀거나 관심을 보입니까?",
+            "en": "Does your child play with or show interest in other children?",
+            "ja": "お子さんはほかの子どもたちと遊んだり、関心を示したりしますか？",
+            "zh": "孩子会和其他孩子一起玩或对他们表现出兴趣吗？"
+          },
+          "help": {
+            "ko": "또래 아이들과 함께 놀거나, 다른 아이들을 쳐다보고 다가가는 등 관심을 보이는지 묻는 문항이에요.",
+            "en": "This asks whether your child plays with other children of similar age, or shows interest in them, for example by watching or approaching them.",
+            "ja": "同じ年ごろの子どもと一緒に遊んだり、ほかの子を見つめたり近寄ったりするなど、関心を示すかを聞く項目です。",
+            "zh": "这一项询问孩子是否会和同龄孩子一起玩，或表现出兴趣，例如看着其他孩子、走近他们。"
+          },
+          "input": {
+            "type": "choice",
+            "multiple": false,
+            "options": [
+              {
+                "label": {
+                  "ko": "① 예",
+                  "en": "① Yes",
+                  "ja": "① はい",
+                  "zh": "① 是"
+                }
+              },
+              {
+                "label": {
+                  "ko": "② 아니요",
+                  "en": "② No",
+                  "ja": "② いいえ",
+                  "zh": "② 否"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "s4-q3",
+          "number": "3",
+          "text": {
+            "ko": "아이가 때때로 엄마 또는 양육자 곁을 떠나 혼자 주변을 살펴봅니까?",
+            "en": "Does your child sometimes leave the mother's or caregiver's side to explore the surroundings alone?",
+            "ja": "お子さんはときどき母親または養育者のそばを離れて、一人で周りを探索しますか？",
+            "zh": "孩子有时会离开妈妈或养育者身边，自己探索周围吗？"
+          },
+          "help": {
+            "ko": "아이가 가끔 엄마나 돌보는 사람 곁에서 떨어져 혼자 주변을 둘러보고 탐색하는지 묻는 문항이에요.",
+            "en": "This asks whether your child sometimes moves away from the mother or the person caring for them to look around and explore alone.",
+            "ja": "お子さんがときどき母親や世話をする人のそばから離れて、一人で周りを見て回ったり探索したりするかを聞く項目です。",
+            "zh": "这一项询问孩子是否有时会离开妈妈或照顾者身边，自己四处看看、探索。"
+          },
+          "input": {
+            "type": "choice",
+            "multiple": false,
+            "options": [
+              {
+                "label": {
+                  "ko": "① 예",
+                  "en": "① Yes",
+                  "ja": "① はい",
+                  "zh": "① 是"
+                }
+              },
+              {
+                "label": {
+                  "ko": "② 아니요",
+                  "en": "② No",
+                  "ja": "② いいえ",
+                  "zh": "② 否"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "s4-q4",
+          "number": "4",
+          "text": {
+            "ko": "아이가 불안해하다가도 엄마 또는 양육자 곁에서는 안심합니까?",
+            "en": "Even when your child is anxious, do they feel reassured when they are near the mother or caregiver?",
+            "ja": "お子さんは不安がっていても、母親または養育者のそばでは安心しますか？",
+            "zh": "孩子即使不安，在妈妈或养育者身边时也会安下心来吗？"
+          },
+          "help": {
+            "ko": "낯설거나 무서워서 불안해하다가도 엄마나 돌보는 사람 곁에 오면 마음을 놓는지 묻는 문항이에요.",
+            "en": "This asks whether your child, when uneasy because something is unfamiliar or scary, calms down once they are next to the mother or the person caring for them.",
+            "ja": "知らないものや怖いものに不安がっていても、母親や世話をする人のそばに来ると安心するかを聞く項目です。",
+            "zh": "这一项询问孩子因陌生或害怕而不安时，来到妈妈或照顾者身边后是否会放下心来。"
+          },
+          "input": {
+            "type": "choice",
+            "multiple": false,
+            "options": [
+              {
+                "label": {
+                  "ko": "① 예",
+                  "en": "① Yes",
+                  "ja": "① はい",
+                  "zh": "① 是"
+                }
+              },
+              {
+                "label": {
+                  "ko": "② 아니요",
+                  "en": "② No",
+                  "ja": "② いいえ",
+                  "zh": "② 否"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "s4-q5",
+          "number": "5",
+          "text": {
+            "ko": "아이가 엄마 또는 양육자가 웃을 때 같이 즐거워하며 잘 웃습니까?",
+            "en": "When the mother or caregiver smiles, does your child enjoy it too and smile readily?",
+            "ja": "母親または養育者が笑うと、お子さんも一緒に楽しそうによく笑いますか？",
+            "zh": "妈妈或养育者笑的时候，孩子也会跟着开心地笑吗？"
+          },
+          "help": {
+            "ko": "엄마나 돌보는 사람이 웃으면 아이도 함께 즐거워하며 웃는지 묻는 문항이에요.",
+            "en": "This asks whether your child also enjoys themselves and smiles when the mother or the person caring for them smiles.",
+            "ja": "母親や世話をする人が笑うと、お子さんも一緒に楽しんで笑うかを聞く項目です。",
+            "zh": "这一项询问妈妈或照顾者笑的时候，孩子是否也会一起开心地笑。"
+          },
+          "input": {
+            "type": "choice",
+            "multiple": false,
+            "options": [
+              {
+                "label": {
+                  "ko": "① 예",
+                  "en": "① Yes",
+                  "ja": "① はい",
+                  "zh": "① 是"
+                }
+              },
+              {
+                "label": {
+                  "ko": "② 아니요",
+                  "en": "② No",
+                  "ja": "② いいえ",
+                  "zh": "② 否"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "s4-q6",
+          "number": "6",
+          "text": {
+            "ko": "아이가 화가 났을 때 엄마 또는 양육자가 달랠 수 있습니까?",
+            "en": "When your child is angry, can the mother or caregiver soothe them?",
+            "ja": "お子さんが怒っているとき、母親または養育者がなだめることができますか？",
+            "zh": "孩子生气时，妈妈或养育者能哄好他吗？"
+          },
+          "help": {
+            "ko": "아이가 화를 내거나 떼를 쓸 때 엄마나 돌보는 사람이 달래 주면 진정되는지 묻는 문항이에요.",
+            "en": "This asks whether your child calms down when the mother or the person caring for them comforts them while they are angry or having a tantrum.",
+            "ja": "お子さんが怒ったりかんしゃくを起こしたりしたとき、母親や世話をする人がなだめると落ち着くかを聞く項目です。",
+            "zh": "这一项询问孩子生气或耍脾气时，妈妈或照顾者安抚后孩子是否能平静下来。"
+          },
+          "input": {
+            "type": "choice",
+            "multiple": false,
+            "options": [
+              {
+                "label": {
+                  "ko": "① 예",
+                  "en": "① Yes",
+                  "ja": "① はい",
+                  "zh": "① 是"
+                }
+              },
+              {
+                "label": {
+                  "ko": "② 아니요",
+                  "en": "② No",
+                  "ja": "② いいえ",
+                  "zh": "② 否"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "title": {
+        "ko": "개인위생 교육",
+        "en": "Personal hygiene education",
+        "ja": "個人衛生指導",
+        "zh": "个人卫生教育"
+      },
+      "items": [
+        {
+          "id": "s5-q1",
+          "number": "1",
+          "text": {
+            "ko": "아이가 외출하고 돌아와서 물과 비누를 이용하여 손을 씻습니까?",
+            "en": "When your child comes home from outside, does your child wash their hands with water and soap?",
+            "ja": "お子さんは外出から帰ってきたら、水とせっけんで手を洗いますか？",
+            "zh": "孩子外出回来后会用水和肥皂洗手吗？"
+          },
+          "help": {
+            "ko": "밖에 나갔다가 집에 돌아왔을 때 아이가 물과 비누로 손을 씻는지 묻는 문항이에요. 손 씻기는 감염병을 막는 데 도움이 돼요.",
+            "en": "This asks whether your child washes their hands with water and soap after coming home from outside. Handwashing helps prevent infections.",
+            "ja": "外から家に帰ってきたとき、お子さんが水とせっけんで手を洗うかを聞く項目です。手洗いは感染症を防ぐのに役立ちます。",
+            "zh": "这一项询问孩子从外面回家后是否用水和肥皂洗手。洗手有助于预防传染病。"
+          },
+          "input": {
+            "type": "choice",
+            "multiple": false,
+            "options": [
+              {
+                "label": {
+                  "ko": "① 예",
+                  "en": "① Yes",
+                  "ja": "① はい",
+                  "zh": "① 是"
+                }
+              },
+              {
+                "label": {
+                  "ko": "② 아니요",
+                  "en": "② No",
+                  "ja": "② いいえ",
+                  "zh": "② 否"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "s5-q2",
+          "number": "2",
+          "text": {
+            "ko": "아이가 눈, 코, 입을 손으로 자주 만집니까?",
+            "en": "Does your child often touch their eyes, nose or mouth with their hands?",
+            "ja": "お子さんは目、鼻、口を手でよく触りますか？",
+            "zh": "孩子经常用手摸眼睛、鼻子、嘴巴吗？"
+          },
+          "help": {
+            "ko": "아이가 손으로 눈, 코, 입을 자주 만지는지 묻는 문항이에요. 손에 묻은 세균이나 바이러스가 이 부위로 들어갈 수 있어서 위생 습관을 살펴보는 거예요.",
+            "en": "This asks whether your child often touches their eyes, nose or mouth with their hands. Germs or viruses on the hands can enter the body through these areas, so the doctor looks at hygiene habits.",
+            "ja": "お子さんが手で目、鼻、口をよく触るかを聞く項目です。手についた細菌やウイルスがここから体に入ることがあるため、衛生習慣を確かめます。",
+            "zh": "这一项询问孩子是否经常用手摸眼睛、鼻子、嘴巴。手上的细菌或病毒可能从这些部位进入身体，所以要了解孩子的卫生习惯。"
+          },
+          "input": {
+            "type": "choice",
+            "multiple": false,
+            "options": [
+              {
+                "label": {
+                  "ko": "① 예",
+                  "en": "① Yes",
+                  "ja": "① はい",
+                  "zh": "① 是"
+                }
+              },
+              {
+                "label": {
+                  "ko": "② 아니요",
+                  "en": "② No",
+                  "ja": "② いいえ",
+                  "zh": "② 否"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "s5-q3",
+          "number": "3",
+          "text": {
+            "ko": "외출 할 때 물과 비누로 아이의 손을 씻겨줄 수 없는 경우에 대비해 알코올 성분이 있는 손세정제를 휴대합니까?",
+            "en": "When you go out, do you carry an alcohol-based hand sanitizer in case you cannot wash your child's hands with water and soap?",
+            "ja": "外出するとき、水とせっけんでお子さんの手を洗えない場合に備えて、アルコールを含む手指消毒剤を持ち歩いていますか？",
+            "zh": "外出时，您是否随身携带含酒精的洗手液（免洗手消毒剂），以备无法用水和肥皂给孩子洗手时使用？"
+          },
+          "help": {
+            "ko": "밖에서 물과 비누로 아이 손을 씻길 수 없을 때를 위해 알코올이 들어간 손 소독제를 가지고 다니는지 묻는 문항이에요.",
+            "en": "This asks whether you carry a hand sanitizer containing alcohol for times when you cannot wash your child's hands with water and soap while out.",
+            "ja": "外で水とせっけんでお子さんの手を洗えないときのために、アルコール入りの手指消毒剤を持ち歩いているかを聞く項目です。",
+            "zh": "这一项询问在外面无法用水和肥皂给孩子洗手时，您是否随身带着含酒精的手部消毒剂。"
+          },
+          "input": {
+            "type": "choice",
+            "multiple": false,
+            "options": [
+              {
+                "label": {
+                  "ko": "① 예",
+                  "en": "① Yes",
+                  "ja": "① はい",
+                  "zh": "① 是"
+                }
+              },
+              {
+                "label": {
+                  "ko": "② 아니요",
+                  "en": "② No",
+                  "ja": "② いいえ",
+                  "zh": "② 否"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "s6",
+      "title": {
+        "ko": "시각 관련",
+        "en": "Vision",
+        "ja": "視覚について",
+        "zh": "视觉相关"
+      },
+      "items": [
+        {
+          "id": "s6-q1",
+          "number": "1",
+          "text": {
+            "ko": "아이가 눈을 잘 맞추지 못하거나 눈동자가 흔들리는(떨리는) 증상이 있습니까?",
+            "en": "Does your child have difficulty making eye contact, or do your child's eyes wobble (shake)?",
+            "ja": "お子さんは、視線をうまく合わせられない、または黒目が揺れる（震える）症状がありますか？",
+            "zh": "孩子是否有不能很好地对视，或眼珠晃动（颤动）的症状？"
+          },
+          "help": {
+            "ko": "아이가 사람과 눈을 잘 마주치지 못하거나, 눈동자가 저절로 떨리듯 흔들리는 모습이 있는지 묻는 문항이에요. 눈 건강을 살펴보기 위한 질문이니, 잘 모르면 검진 때 의사에게 말씀하세요.",
+            "en": "This asks whether your child has trouble looking people in the eye, or whether their eyes move as if shaking on their own. It is a question to check eye health; if you are not sure, tell the doctor at the checkup.",
+            "ja": "お子さんが人とうまく目を合わせられないか、黒目がひとりでに震えるように揺れる様子があるかを聞く項目です。目の健康を確かめるための質問なので、よくわからなければ健診のときに医師に伝えてください。",
+            "zh": "这一项询问孩子是否不太能和人对视，或眼珠是否会自己像颤抖一样晃动。这是为了了解眼睛健康的问题，不确定的话请在检查时告诉医生。"
+          },
+          "input": {
+            "type": "choice",
+            "multiple": false,
+            "options": [
+              {
+                "label": {
+                  "ko": "① 예",
+                  "en": "① Yes",
+                  "ja": "① はい",
+                  "zh": "① 是"
+                }
+              },
+              {
+                "label": {
+                  "ko": "② 아니요",
+                  "en": "② No",
+                  "ja": "② いいえ",
+                  "zh": "② 否"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "s6-q2",
+          "number": "2",
+          "text": {
+            "ko": "아이가 정면에 있는 사물을 볼 때 늘 얼굴을 돌려 옆으로 쳐다보거나 고개를 기울이고 보는 편입니까?",
+            "en": "When looking at something straight ahead, does your child always tend to turn their face and look sideways or tilt their head?",
+            "ja": "お子さんは正面にある物を見るとき、いつも顔を横に向けて見たり、首をかしげて見たりする傾向がありますか？",
+            "zh": "孩子看正前方的东西时，是否总是转过脸斜着看，或歪着头看？"
+          },
+          "help": {
+            "ko": "앞에 있는 물건을 볼 때 똑바로 보지 않고 늘 얼굴을 옆으로 돌리거나 고개를 한쪽으로 기울여서 보는지 묻는 문항이에요.",
+            "en": "This asks whether, when looking at something in front of them, your child always turns their face sideways or tilts their head to one side instead of looking straight at it.",
+            "ja": "前にある物を見るとき、まっすぐ見ずに、いつも顔を横に向けたり首を片方にかしげたりして見るかを聞く項目です。",
+            "zh": "这一项询问孩子看前面的东西时，是否不正视，而总是把脸转向一边或把头歪向一侧来看。"
+          },
+          "input": {
+            "type": "choice",
+            "multiple": false,
+            "options": [
+              {
+                "label": {
+                  "ko": "① 예",
+                  "en": "① Yes",
+                  "ja": "① はい",
+                  "zh": "① 是"
+                }
+              },
+              {
+                "label": {
+                  "ko": "② 아니요",
+                  "en": "② No",
+                  "ja": "② いいえ",
+                  "zh": "② 否"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "s6-q3",
+          "number": "3",
+          "text": {
+            "ko": "책, TV, 물건 등을 볼 때 너무 가까이 다가가서 보거나 찡그리고 봅니까?",
+            "en": "When looking at books, TV, objects, etc., does your child get too close or squint?",
+            "ja": "本、テレビ、物などを見るとき、近づきすぎて見たり、目を細めて見たりしますか？",
+            "zh": "孩子看书、电视、物品等时，是否凑得太近看或眯着眼睛看？"
+          },
+          "help": {
+            "ko": "책이나 TV, 물건을 볼 때 아주 가까이 다가가서 보거나 눈을 찡그리고 보는 모습이 있는지 묻는 문항이에요.",
+            "en": "This asks whether your child moves very close or squints when looking at books, TV or objects.",
+            "ja": "本やテレビ、物を見るとき、とても近づいて見たり目を細めて見たりする様子があるかを聞く項目です。",
+            "zh": "这一项询问孩子看书、电视或物品时，是否会凑得很近或眯着眼睛看。"
+          },
+          "input": {
+            "type": "choice",
+            "multiple": false,
+            "options": [
+              {
+                "label": {
+                  "ko": "① 예",
+                  "en": "① Yes",
+                  "ja": "① はい",
+                  "zh": "① 是"
+                }
+              },
+              {
+                "label": {
+                  "ko": "② 아니요",
+                  "en": "② No",
+                  "ja": "② いいえ",
+                  "zh": "② 否"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "s6-q4",
+          "number": "4",
+          "text": {
+            "ko": "아이의 눈이 가끔 가운데로 몰리거나 밖으로 향합니까?",
+            "en": "Do your child's eyes sometimes turn inward toward the middle or outward?",
+            "ja": "お子さんの目がときどき内側に寄ったり、外側を向いたりしますか？",
+            "zh": "孩子的眼睛有时会向中间聚拢或向外偏吗？"
+          },
+          "help": {
+            "ko": "한쪽 눈이 코 쪽(가운데)으로 몰리거나 바깥쪽으로 향하는 모습이 가끔 보이는지 묻는 문항이에요. 이렇게 두 눈이 보는 방향이 서로 어긋나는 것을 사시라고 해요.",
+            "en": "This asks whether you sometimes see one eye turning in toward the nose (the middle) or turning outward. When the two eyes point in different directions like this, it is called strabismus.",
+            "ja": "片方の目が鼻のほう（内側）に寄ったり外側を向いたりする様子がときどき見られるかを聞く項目です。このように両目の向きがずれることを斜視といいます。",
+            "zh": "这一项询问是否有时会看到一只眼睛向鼻子（中间）方向聚拢或向外偏。像这样两只眼睛看的方向不一致，叫作斜视。"
+          },
+          "input": {
+            "type": "choice",
+            "multiple": false,
+            "options": [
+              {
+                "label": {
+                  "ko": "① 예",
+                  "en": "① Yes",
+                  "ja": "① はい",
+                  "zh": "① 是"
+                }
+              },
+              {
+                "label": {
+                  "ko": "② 아니요",
+                  "en": "② No",
+                  "ja": "② いいえ",
+                  "zh": "② 否"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "s7",
+      "title": {
+        "ko": "전자 미디어 노출 교육",
+        "en": "Electronic media exposure education",
+        "ja": "電子メディア接触の指導",
+        "zh": "电子媒体接触教育"
+      },
+      "items": [
+        {
+          "id": "s7-q1",
+          "number": "1",
+          "text": {
+            "ko": "아이와 함께 있을 때 부모가 전자미디어(예: 스마트폰, TV, 태블릿PC 등)를 사용합니까?",
+            "en": "Do the parents use electronic media (e.g., smartphones, TV, tablet PCs) while with the child?",
+            "ja": "お子さんと一緒にいるとき、親が電子メディア（例：スマートフォン、テレビ、タブレットPCなど）を使いますか？",
+            "zh": "和孩子在一起时，父母会使用电子媒体（例：智能手机、电视、平板电脑等）吗？"
+          },
+          "help": {
+            "ko": "아이와 같이 있는 동안 부모가 스마트폰, TV, 태블릿 등을 사용하는지 묻는 문항이에요. 평소 모습대로 답하면 돼요.",
+            "en": "This asks whether parents use smartphones, TV, tablets and so on while they are with the child. Answer based on what usually happens.",
+            "ja": "お子さんと一緒にいる間に、親がスマートフォン、テレビ、タブレットなどを使うかを聞く項目です。ふだんの様子のとおりに答えてください。",
+            "zh": "这一项询问和孩子在一起时，父母是否使用智能手机、电视、平板电脑等。按平时的情况回答即可。"
+          },
+          "input": {
+            "type": "choice",
+            "multiple": false,
+            "options": [
+              {
+                "label": {
+                  "ko": "① 예",
+                  "en": "① Yes",
+                  "ja": "① はい",
+                  "zh": "① 是"
+                }
+              },
+              {
+                "label": {
+                  "ko": "② 아니요",
+                  "en": "② No",
+                  "ja": "② いいえ",
+                  "zh": "② 否"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "s7-q2",
+          "number": "2",
+          "text": {
+            "ko": "아이가 전자미디어로 무엇을 보는지 알고 있습니까?",
+            "en": "Do you know what your child watches on electronic media?",
+            "ja": "お子さんが電子メディアで何を見ているか知っていますか？",
+            "zh": "您知道孩子用电子媒体看什么吗？"
+          },
+          "help": {
+            "ko": "아이가 스마트폰이나 TV 등으로 어떤 영상이나 프로그램을 보는지 보호자가 알고 있는지 묻는 문항이에요.",
+            "en": "This asks whether you know which videos or programs your child watches on a smartphone, TV and so on.",
+            "ja": "お子さんがスマートフォンやテレビなどでどんな動画や番組を見ているかを、保護者が知っているかを聞く項目です。",
+            "zh": "这一项询问您是否知道孩子用智能手机或电视等看了哪些视频或节目。"
+          },
+          "input": {
+            "type": "choice",
+            "multiple": false,
+            "options": [
+              {
+                "label": {
+                  "ko": "① 예",
+                  "en": "① Yes",
+                  "ja": "① はい",
+                  "zh": "① 是"
+                }
+              },
+              {
+                "label": {
+                  "ko": "② 아니요",
+                  "en": "② No",
+                  "ja": "② いいえ",
+                  "zh": "② 否"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "s7-q3",
+          "number": "3",
+          "text": {
+            "ko": "다음은 전자미디어 사용에 대한 규칙입니다. 아이가 전자미디어를 사용하는 장소에 대한 규칙이 있습니까?",
+            "en": "The following questions are about rules for using electronic media. Do you have rules about where your child uses electronic media?",
+            "ja": "次は電子メディアの使い方のルールについてです。お子さんが電子メディアを使う場所についてのルールがありますか？",
+            "zh": "以下是关于使用电子媒体的规则。对于孩子使用电子媒体的地点，您有规定吗？"
+          },
+          "help": {
+            "ko": "3~5번은 집에서 정한 전자미디어 사용 규칙에 대한 질문이에요. 이 문항은 '거실에서만'처럼 아이가 전자미디어를 쓰는 장소를 정해 두었는지 묻는 거예요.",
+            "en": "Questions 3 to 5 are about rules for electronic media at home. This one asks whether you have set places where your child may use electronic media, such as 'only in the living room'.",
+            "ja": "3～5番は、家庭で決めた電子メディアの使い方のルールについての質問です。この項目は「リビングだけ」のように、お子さんが電子メディアを使う場所を決めているかを聞いています。",
+            "zh": "第3~5题是关于家里制定的电子媒体使用规则的问题。这一题询问您是否规定了孩子使用电子媒体的地点，比如“只在客厅”。"
+          },
+          "input": {
+            "type": "choice",
+            "multiple": false,
+            "options": [
+              {
+                "label": {
+                  "ko": "① 예",
+                  "en": "① Yes",
+                  "ja": "① はい",
+                  "zh": "① 是"
+                }
+              },
+              {
+                "label": {
+                  "ko": "② 아니요",
+                  "en": "② No",
+                  "ja": "② いいえ",
+                  "zh": "② 否"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "s7-q4",
+          "number": "4",
+          "text": {
+            "ko": "아이가 전자미디어를 사용하는 요일에 대한 규칙이 있습니까?",
+            "en": "Do you have rules about which days of the week your child uses electronic media?",
+            "ja": "お子さんが電子メディアを使う曜日についてのルールがありますか？",
+            "zh": "对于孩子在星期几使用电子媒体，您有规定吗？"
+          },
+          "help": {
+            "ko": "'주말에만'처럼 아이가 전자미디어를 쓸 수 있는 요일을 정해 두었는지 묻는 문항이에요.",
+            "en": "This asks whether you have set the days of the week when your child may use electronic media, such as 'only on weekends'.",
+            "ja": "「週末だけ」のように、お子さんが電子メディアを使える曜日を決めているかを聞く項目です。",
+            "zh": "这一项询问您是否规定了孩子可以使用电子媒体的日子，比如“只在周末”。"
+          },
+          "input": {
+            "type": "choice",
+            "multiple": false,
+            "options": [
+              {
+                "label": {
+                  "ko": "① 예",
+                  "en": "① Yes",
+                  "ja": "① はい",
+                  "zh": "① 是"
+                }
+              },
+              {
+                "label": {
+                  "ko": "② 아니요",
+                  "en": "② No",
+                  "ja": "② いいえ",
+                  "zh": "② 否"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "s7-q5",
+          "number": "5",
+          "text": {
+            "ko": "아이가 전자미디어를 사용하는 시간에 대한 규칙이 있습니까?",
+            "en": "Do you have rules about the time your child uses electronic media?",
+            "ja": "お子さんが電子メディアを使う時間についてのルールがありますか？",
+            "zh": "对于孩子使用电子媒体的时间，您有规定吗？"
+          },
+          "help": {
+            "ko": "'하루 몇 분까지', '저녁 몇 시 이후에는 안 됨'처럼 아이가 전자미디어를 쓰는 시간을 정해 두었는지 묻는 문항이에요.",
+            "en": "This asks whether you have set times for your child's use of electronic media, such as 'up to a certain number of minutes a day' or 'not after a certain time in the evening'.",
+            "ja": "「1日何分まで」「夜何時以降はだめ」のように、お子さんが電子メディアを使う時間を決めているかを聞く項目です。",
+            "zh": "这一项询问您是否规定了孩子使用电子媒体的时间，比如“每天最多几分钟”“晚上几点以后不能用”。"
+          },
+          "input": {
+            "type": "choice",
+            "multiple": false,
+            "options": [
+              {
+                "label": {
+                  "ko": "① 예",
+                  "en": "① Yes",
+                  "ja": "① はい",
+                  "zh": "① 是"
+                }
+              },
+              {
+                "label": {
+                  "ko": "② 아니요",
+                  "en": "② No",
+                  "ja": "② いいえ",
+                  "zh": "② 否"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "s7-q6",
+          "number": "6",
+          "text": {
+            "ko": "아이의 하루 평균 전자미디어 노출시간은 얼마나 됩니까?",
+            "en": "On average, how much time per day is your child exposed to electronic media?",
+            "ja": "お子さんの1日の平均的な電子メディア接触時間はどのくらいですか？",
+            "zh": "孩子平均每天接触电子媒体的时间有多长？"
+          },
+          "help": {
+            "ko": "아이가 하루 동안 스마트폰, TV, 태블릿 등의 화면을 보는 시간을 평균 내어 가장 가까운 것을 고르는 문항이에요. 정확히 모르면 며칠 동안의 평소 모습을 떠올려 가장 가까운 것을 고르세요.",
+            "en": "Choose the option closest to the average time your child spends looking at screens such as smartphones, TV and tablets in a day. If you are not sure, think about a few usual days and choose the closest one.",
+            "ja": "お子さんが1日にスマートフォン、テレビ、タブレットなどの画面を見る時間を平均して、いちばん近いものを選ぶ項目です。正確にわからなければ、ふだんの数日間の様子を思い浮かべて、いちばん近いものを選んでください。",
+            "zh": "请按孩子每天看智能手机、电视、平板电脑等屏幕的平均时间，选择最接近的一项。如果不确定，可以回想平时几天的情况，选择最接近的一项。"
+          },
+          "input": {
+            "type": "choice",
+            "multiple": false,
+            "options": [
+              {
+                "label": {
+                  "ko": "① 전혀 없음",
+                  "en": "① None at all",
+                  "ja": "① まったくない",
+                  "zh": "① 完全没有"
+                }
+              },
+              {
+                "label": {
+                  "ko": "② 1시간 미만",
+                  "en": "② Less than 1 hour",
+                  "ja": "② 1時間未満",
+                  "zh": "② 不到1小时"
+                }
+              },
+              {
+                "label": {
+                  "ko": "③ 2시간 미만",
+                  "en": "③ Less than 2 hours",
+                  "ja": "③ 2時間未満",
+                  "zh": "③ 不到2小时"
+                }
+              },
+              {
+                "label": {
+                  "ko": "④ 2시간 이상",
+                  "en": "④ 2 hours or more",
+                  "ja": "④ 2時間以上",
+                  "zh": "④ 2小时及以上"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "s8",
+      "title": {
+        "ko": "안전사고 예방 교육",
+        "en": "Injury prevention education",
+        "ja": "事故予防指導",
+        "zh": "安全事故预防教育"
+      },
+      "items": [
+        {
+          "id": "s8-q1",
+          "number": "1",
+          "text": {
+            "ko": "약이나 화학제품(표백제. 세제 등), 날카로운 물건을 아이 손이 닿지 않도록 보관합니까?",
+            "en": "Do you keep medicines, chemical products (bleach, detergents, etc.) and sharp objects out of your child's reach?",
+            "ja": "薬や化学製品（漂白剤、洗剤など）、鋭い物をお子さんの手が届かないように保管していますか？",
+            "zh": "您是否把药品、化学用品（漂白剂、洗涤剂等）和尖锐物品存放在孩子够不到的地方？"
+          },
+          "help": {
+            "ko": "약, 표백제·세제 같은 화학제품, 칼·가위 같은 날카로운 물건을 아이 손이 닿지 않는 곳에 두는지 묻는 문항이에요. 집 안 안전을 함께 점검해 보는 질문이에요.",
+            "en": "This asks whether you keep medicines, chemical products like bleach and detergent, and sharp objects like knives and scissors where your child cannot reach them. It is a question to check home safety together.",
+            "ja": "薬、漂白剤・洗剤のような化学製品、包丁・はさみのような鋭い物を、お子さんの手が届かない所に置いているかを聞く項目です。家の中の安全を一緒に確かめるための質問です。",
+            "zh": "这一项询问您是否把药品、漂白剂和洗涤剂等化学用品，以及刀、剪刀等尖锐物品放在孩子够不到的地方。这是一起检查家中安全的问题。"
+          },
+          "input": {
+            "type": "choice",
+            "multiple": false,
+            "options": [
+              {
+                "label": {
+                  "ko": "① 예",
+                  "en": "① Yes",
+                  "ja": "① はい",
+                  "zh": "① 是"
+                }
+              },
+              {
+                "label": {
+                  "ko": "② 아니요",
+                  "en": "② No",
+                  "ja": "② いいえ",
+                  "zh": "② 否"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "s8-q2",
+          "number": "2",
+          "text": {
+            "ko": "아이의 침대를 창문이나 커튼에서 떨어진 곳에 두었습니까?",
+            "en": "Have you placed your child's bed away from windows and curtains?",
+            "ja": "お子さんのベッドを窓やカーテンから離れた所に置いていますか？",
+            "zh": "您是否把孩子的床放在远离窗户和窗帘的地方？"
+          },
+          "help": {
+            "ko": "아이 침대가 창문이나 커튼과 떨어진 곳에 있는지 묻는 문항이에요. 떨어지거나 몸이 걸리는 사고를 막기 위해 살펴보는 거예요.",
+            "en": "This asks whether your child's bed is away from windows and curtains. It is checked to help prevent falls and getting caught or tangled.",
+            "ja": "お子さんのベッドが窓やカーテンから離れた所にあるかを聞く項目です。転落や体が引っかかる事故を防ぐために確かめます。",
+            "zh": "这一项询问孩子的床是否放在远离窗户和窗帘的地方。这是为了预防坠落或身体被缠住的事故。"
+          },
+          "input": {
+            "type": "choice",
+            "multiple": false,
+            "options": [
+              {
+                "label": {
+                  "ko": "① 예",
+                  "en": "① Yes",
+                  "ja": "① はい",
+                  "zh": "① 是"
+                }
+              },
+              {
+                "label": {
+                  "ko": "② 아니요",
+                  "en": "② No",
+                  "ja": "② いいえ",
+                  "zh": "② 否"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "s8-q3",
+          "number": "3",
+          "text": {
+            "ko": "집 내부의 계단, 창문, 베란다에 안전문이나 걸쇠 등 아이를 위한 안전장치를 해놓았습니까?",
+            "en": "Have you installed safety devices for your child, such as safety gates or latches, on stairs, windows and balconies inside your home?",
+            "ja": "家の中の階段、窓、ベランダに、安全柵や留め金などお子さんのための安全装置を付けていますか？",
+            "zh": "您是否在家里的楼梯、窗户、阳台上安装了安全门、搭扣等保护孩子的安全装置？"
+          },
+          "help": {
+            "ko": "집 안 계단, 창문, 베란다에 아이가 넘어가거나 열지 못하게 막는 안전문이나 잠금 걸쇠 같은 장치를 달았는지 묻는 문항이에요.",
+            "en": "This asks whether you have put safety gates or locking latches on stairs, windows and balconies at home so your child cannot climb over or open them.",
+            "ja": "家の中の階段、窓、ベランダに、お子さんが乗り越えたり開けたりできないようにする安全柵や留め金などを付けているかを聞く項目です。",
+            "zh": "这一项询问您是否在家里的楼梯、窗户、阳台装了安全门或锁扣等装置，防止孩子翻越或打开。"
+          },
+          "input": {
+            "type": "choice",
+            "multiple": false,
+            "options": [
+              {
+                "label": {
+                  "ko": "① 예",
+                  "en": "① Yes",
+                  "ja": "① はい",
+                  "zh": "① 是"
+                }
+              },
+              {
+                "label": {
+                  "ko": "② 아니요",
+                  "en": "② No",
+                  "ja": "② いいえ",
+                  "zh": "② 否"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "s8-q4",
+          "number": "4",
+          "text": {
+            "ko": "가스레인지 위의 주방기구(냄비, 프라이팬 등) 손잡이를 아이 손이 닿지 않는 방향으로 돌려놓습니까?",
+            "en": "Do you turn the handles of cookware on the stove (pots, frying pans, etc.) so they are out of your child's reach?",
+            "ja": "コンロの上の調理器具（鍋、フライパンなど）の取っ手を、お子さんの手が届かない向きに回しておきますか？",
+            "zh": "您是否把燃气灶上炊具（锅、平底锅等）的把手转到孩子够不到的方向？"
+          },
+          "help": {
+            "ko": "요리할 때 냄비나 프라이팬 손잡이가 바깥으로 튀어나오지 않게 안쪽으로 돌려 두는지 묻는 문항이에요. 아이가 손잡이를 잡아당겨 화상을 입는 일을 막기 위한 질문이에요.",
+            "en": "This asks whether, when cooking, you turn the handles of pots and pans inward so they do not stick out. It is about preventing your child from pulling a handle and getting burned.",
+            "ja": "料理をするとき、鍋やフライパンの取っ手が外に飛び出さないよう内側に向けておくかを聞く項目です。お子さんが取っ手を引っぱってやけどをするのを防ぐための質問です。",
+            "zh": "这一项询问做饭时您是否把锅或平底锅的把手转向里侧，不让它伸到外面。这是为了防止孩子拉动把手而被烫伤。"
+          },
+          "input": {
+            "type": "choice",
+            "multiple": false,
+            "options": [
+              {
+                "label": {
+                  "ko": "① 예",
+                  "en": "① Yes",
+                  "ja": "① はい",
+                  "zh": "① 是"
+                }
+              },
+              {
+                "label": {
+                  "ko": "② 아니요",
+                  "en": "② No",
+                  "ja": "② いいえ",
+                  "zh": "② 否"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "s8-q5",
+          "number": "5",
+          "text": {
+            "ko": "감전 위험이 있는 전기 제품, 전기 코드, 전기 콘센트 등에 아이 손이 닿지 않도록 해 놓습니까?",
+            "en": "Do you keep electrical appliances, cords, outlets, etc. that could cause electric shock out of your child's reach?",
+            "ja": "感電のおそれがある電気製品、電気コード、コンセントなどに、お子さんの手が届かないようにしていますか？",
+            "zh": "您是否让孩子接触不到有触电危险的电器、电线、电源插座等？"
+          },
+          "help": {
+            "ko": "전기 제품, 전선, 콘센트를 아이가 만지지 못하게 덮개를 씌우거나 손이 닿지 않는 곳에 두는지 묻는 문항이에요. 감전은 전기가 몸에 흘러 다치는 것을 말해요.",
+            "en": "This asks whether you cover electrical appliances, cords and outlets or keep them out of reach so your child cannot touch them. Electric shock means getting hurt when electricity flows through the body.",
+            "ja": "電気製品、電気コード、コンセントにお子さんが触れないよう、カバーをしたり手の届かない所に置いたりしているかを聞く項目です。感電とは、電気が体に流れてけがをすることです。",
+            "zh": "这一项询问您是否给电器、电线、插座加了保护盖或放在孩子够不到的地方，不让孩子摸到。触电是指电流通过身体而受伤。"
+          },
+          "input": {
+            "type": "choice",
+            "multiple": false,
+            "options": [
+              {
+                "label": {
+                  "ko": "① 예",
+                  "en": "① Yes",
+                  "ja": "① はい",
+                  "zh": "① 是"
+                }
+              },
+              {
+                "label": {
+                  "ko": "② 아니요",
+                  "en": "② No",
+                  "ja": "② いいえ",
+                  "zh": "② 否"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "s8-q6",
+          "number": "6",
+          "text": {
+            "ko": "목욕탕, 욕조나 화장실 안에 잠시라도 아이를 혼자 둔 적이 있습니까?",
+            "en": "Have you ever left your child alone, even briefly, in the bathroom, bathtub or toilet room?",
+            "ja": "浴室、浴槽やトイレの中に、少しの間でもお子さんを一人にしたことがありますか？",
+            "zh": "您是否曾把孩子单独留在浴室、浴缸或卫生间里，哪怕只是一会儿？"
+          },
+          "help": {
+            "ko": "목욕탕, 욕조, 화장실에 아주 잠깐이라도 아이를 혼자 남겨 둔 적이 있는지 묻는 문항이에요. 안전사고를 예방하기 위한 질문이니 있는 그대로 답하면 돼요.",
+            "en": "This asks whether you have ever left your child alone in the bathroom, bathtub or toilet room, even for a very short time. This question is about preventing accidents, so just answer as things are.",
+            "ja": "浴室、浴槽、トイレに、ほんの少しの間でもお子さんを一人で残したことがあるかを聞く項目です。事故を防ぐための質問なので、ありのままに答えてください。",
+            "zh": "这一项询问您是否曾把孩子单独留在浴室、浴缸或卫生间里，哪怕只是很短的时间。这是为了预防安全事故的问题，如实回答即可。"
+          },
+          "input": {
+            "type": "choice",
+            "multiple": false,
+            "options": [
+              {
+                "label": {
+                  "ko": "① 예",
+                  "en": "① Yes",
+                  "ja": "① はい",
+                  "zh": "① 是"
+                }
+              },
+              {
+                "label": {
+                  "ko": "② 아니요",
+                  "en": "② No",
+                  "ja": "② いいえ",
+                  "zh": "② 否"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "s8-q7",
+          "number": "7",
+          "text": {
+            "ko": "자동차 이동 시 단계별 카시트를 반드시 사용합니까?",
+            "en": "When traveling by car, do you always use a car seat suited to your child's stage?",
+            "ja": "車で移動するとき、成長段階に合ったチャイルドシートを必ず使っていますか？",
+            "zh": "乘车出行时，您是否一定使用适合孩子成长阶段的儿童安全座椅？"
+          },
+          "help": {
+            "ko": "차를 탈 때마다 아이 나이와 몸집에 맞는 카시트를 꼭 사용하는지 묻는 문항이에요. '단계별'은 아이가 자라면서 크기에 맞게 바꿔 쓰는 카시트를 말해요.",
+            "en": "This asks whether you always use a car seat that fits your child's age and size every time you ride in a car. 'Suited to your child's stage' means car seats that are changed to match your child's size as they grow.",
+            "ja": "車に乗るたびに、お子さんの年齢や体格に合ったチャイルドシートを必ず使っているかを聞く項目です。「成長段階に合った」とは、お子さんの成長に合わせて大きさを替えて使うチャイルドシートのことです。",
+            "zh": "这一项询问每次乘车时，您是否一定使用适合孩子年龄和体型的儿童安全座椅。“适合成长阶段”是指随着孩子长大，按体型更换使用的安全座椅。"
+          },
+          "input": {
+            "type": "choice",
+            "multiple": false,
+            "options": [
+              {
+                "label": {
+                  "ko": "① 예",
+                  "en": "① Yes",
+                  "ja": "① はい",
+                  "zh": "① 是"
+                }
+              },
+              {
+                "label": {
+                  "ko": "② 아니요",
+                  "en": "② No",
+                  "ja": "② いいえ",
+                  "zh": "② 否"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "s8-q8",
+          "number": "8",
+          "text": {
+            "ko": "차 안에 아이를 혼자 둔 적이 있습니까?",
+            "en": "Have you ever left your child alone in a car?",
+            "ja": "車の中にお子さんを一人にしたことがありますか？",
+            "zh": "您是否曾把孩子单独留在车里？"
+          },
+          "help": {
+            "ko": "잠깐이라도 차 안에 아이만 남겨 두고 내린 적이 있는지 묻는 문항이에요. 안전사고를 예방하기 위한 질문이니 있는 그대로 답하면 돼요.",
+            "en": "This asks whether you have ever gotten out of the car and left only your child inside, even briefly. This question is about preventing accidents, so just answer as things are.",
+            "ja": "少しの間でも、車の中にお子さんだけを残して降りたことがあるかを聞く項目です。事故を防ぐための質問なので、ありのままに答えてください。",
+            "zh": "这一项询问您是否曾下车把孩子单独留在车里，哪怕只是一会儿。这是为了预防安全事故的问题，如实回答即可。"
+          },
+          "input": {
+            "type": "choice",
+            "multiple": false,
+            "options": [
+              {
+                "label": {
+                  "ko": "① 예",
+                  "en": "① Yes",
+                  "ja": "① はい",
+                  "zh": "① 是"
+                }
+              },
+              {
+                "label": {
+                  "ko": "② 아니요",
+                  "en": "② No",
+                  "ja": "② いいえ",
+                  "zh": "② 否"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "s9",
+      "title": {
+        "ko": "청각 관련",
+        "en": "Hearing",
+        "ja": "聴覚について",
+        "zh": "听觉相关"
+      },
+      "items": [
+        {
+          "id": "s9-q1",
+          "number": "1",
+          "text": {
+            "ko": "출생 후 신생아 집중치료실(중환자실)에 아이가 5일 이상 입원한 적이 있습니까?",
+            "en": "After birth, was your child ever admitted to the neonatal intensive care unit (NICU) for 5 days or more?",
+            "ja": "生まれた後、お子さんが新生児集中治療室（NICU）に5日以上入院したことがありますか？",
+            "zh": "孩子出生后是否曾在新生儿重症监护室（NICU）住院5天及以上？"
+          },
+          "help": {
+            "ko": "태어난 뒤 아픈 아기를 집중해서 돌보는 신생아 집중치료실(중환자실)에 5일 이상 입원한 적이 있는지 묻는 문항이에요. 청력(소리를 듣는 능력)을 더 살펴볼 필요가 있는지 확인하는 데 쓰여요.",
+            "en": "This asks whether your child stayed for 5 days or more in the neonatal intensive care unit, where sick newborns receive close care. It helps the doctor decide whether hearing (the ability to hear sounds) needs a closer look.",
+            "ja": "生まれた後、病気の赤ちゃんを集中的にケアする新生児集中治療室に5日以上入院したことがあるかを聞く項目です。聴力（音を聞く力）をもっと詳しく見る必要があるかを確かめるために使われます。",
+            "zh": "这一项询问孩子出生后是否曾在专门照护患病新生儿的新生儿重症监护室住院5天及以上。用来确认是否需要进一步检查听力（听声音的能力）。"
+          },
+          "input": {
+            "type": "choice",
+            "multiple": false,
+            "options": [
+              {
+                "label": {
+                  "ko": "① 예",
+                  "en": "① Yes",
+                  "ja": "① はい",
+                  "zh": "① 是"
+                }
+              },
+              {
+                "label": {
+                  "ko": "② 아니요",
+                  "en": "② No",
+                  "ja": "② いいえ",
+                  "zh": "② 否"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "s9-q2",
+          "number": "2",
+          "text": {
+            "ko": "가족(부모나 친척) 중 어려서부터 청력저하(난청)를 가진 사람이 있습니까?",
+            "en": "Is there anyone in the family (parents or relatives) who has had hearing loss since childhood?",
+            "ja": "家族（親や親戚）の中に、幼いころから聴力低下（難聴）がある人はいますか？",
+            "zh": "家人（父母或亲戚）中是否有人从小就有听力下降（听力损失）？"
+          },
+          "help": {
+            "ko": "부모나 친척 중에 어릴 때부터 소리를 잘 듣지 못한(난청) 사람이 있는지 묻는 문항이에요. 잘 모르면 검진 때 의사에게 말씀하세요.",
+            "en": "This asks whether any parent or relative has had trouble hearing (hearing loss) since they were young. If you are not sure, tell the doctor at the checkup.",
+            "ja": "親や親戚の中に、小さいころから音がよく聞こえなかった（難聴の）人がいるかを聞く項目です。よくわからなければ、健診のときに医師に伝えてください。",
+            "zh": "这一项询问父母或亲戚中是否有人从小就听不清声音（听力损失）。不确定的话，请在检查时告诉医生。"
+          },
+          "input": {
+            "type": "choice",
+            "multiple": false,
+            "options": [
+              {
+                "label": {
+                  "ko": "① 예",
+                  "en": "① Yes",
+                  "ja": "① はい",
+                  "zh": "① 是"
+                }
+              },
+              {
+                "label": {
+                  "ko": "② 아니요",
+                  "en": "② No",
+                  "ja": "② いいえ",
+                  "zh": "② 否"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "s9-q3",
+          "number": "3",
+          "text": {
+            "ko": "아이가 급성중이염(이통, 발열 등)을 여러 번 앓은 적이 있습니까? (6개월간 4회 이상, 1년간 6회 이상)",
+            "en": "Has your child had acute otitis media (ear pain, fever, etc.) many times? (4 or more times in 6 months, 6 or more times in 1 year)",
+            "ja": "お子さんは急性中耳炎（耳の痛み、発熱など）に何度もかかったことがありますか？（6か月間に4回以上、1年間に6回以上）",
+            "zh": "孩子是否多次患过急性中耳炎（耳痛、发热等）？（6个月内4次及以上，1年内6次及以上）"
+          },
+          "help": {
+            "ko": "급성중이염은 고막 안쪽 공간(중이)에 갑자기 염증이 생기는 병으로, 귀가 아프거나(이통) 열이 날 수 있어요. 괄호 안의 횟수(6개월 동안 4번 이상, 1년 동안 6번 이상)를 기준으로 답해요.",
+            "en": "Acute otitis media is a sudden inflammation of the space behind the eardrum (the middle ear), which can cause ear pain or fever. Answer using the counts in the parentheses (4 or more times in 6 months, 6 or more times in 1 year).",
+            "ja": "急性中耳炎は、鼓膜の奥の空間（中耳）に急に炎症が起きる病気で、耳が痛くなったり（耳痛）熱が出たりすることがあります。かっこ内の回数（6か月間に4回以上、1年間に6回以上）を目安に答えます。",
+            "zh": "急性中耳炎是鼓膜内侧的空间（中耳）突然发炎的疾病，可能出现耳朵疼（耳痛）或发热。请按括号里的次数（6个月内4次及以上，1年内6次及以上）来回答。"
+          },
+          "input": {
+            "type": "choice",
+            "multiple": false,
+            "options": [
+              {
+                "label": {
+                  "ko": "① 예",
+                  "en": "① Yes",
+                  "ja": "① はい",
+                  "zh": "① 是"
+                }
+              },
+              {
+                "label": {
+                  "ko": "② 아니요",
+                  "en": "② No",
+                  "ja": "② いいえ",
+                  "zh": "② 否"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "s9-q4",
+          "number": "4",
+          "text": {
+            "ko": "아이의 한쪽 귀나 양쪽 귀가 ‘난청’으로 진단받은 적이 있습니까?",
+            "en": "Has your child ever been diagnosed with 'hearing loss' in one or both ears?",
+            "ja": "お子さんの片耳または両耳が「難聴」と診断されたことがありますか？",
+            "zh": "孩子是否曾有一只或两只耳朵被诊断为“听力损失”？"
+          },
+          "help": {
+            "ko": "병원에서 아이의 한쪽 또는 두 귀가 소리를 잘 듣지 못한다(난청)는 진단을 받은 적이 있는지 묻는 문항이에요. 헷갈리면 검진 때 의사에게 말씀하세요.",
+            "en": "This asks whether a hospital or clinic has ever diagnosed that your child cannot hear well (hearing loss) in one or both ears. If you are unsure, tell the doctor at the checkup.",
+            "ja": "病院で、お子さんの片耳または両耳が音をよく聞き取れない（難聴）と診断されたことがあるかを聞く項目です。迷ったら、健診のときに医師に伝えてください。",
+            "zh": "这一项询问孩子是否曾在医院被诊断为一只或两只耳朵听不清声音（听力损失）。如果拿不准，请在检查时告诉医生。"
+          },
+          "input": {
+            "type": "choice",
+            "multiple": false,
+            "options": [
+              {
+                "label": {
+                  "ko": "① 예",
+                  "en": "① Yes",
+                  "ja": "① はい",
+                  "zh": "① 是"
+                }
+              },
+              {
+                "label": {
+                  "ko": "② 아니요",
+                  "en": "② No",
+                  "ja": "② いいえ",
+                  "zh": "② 否"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "s9-q5",
+          "number": "5",
+          "text": {
+            "ko": "아이의 한쪽 또는 양쪽 귀에 보청기 또는 인공와우를 착용하고 있습니까?",
+            "en": "Does your child use a hearing aid or cochlear implant in one or both ears?",
+            "ja": "お子さんは片耳または両耳に補聴器または人工内耳を付けていますか？",
+            "zh": "孩子是否在一只或两只耳朵上佩戴助听器或人工耳蜗？"
+          },
+          "help": {
+            "ko": "보청기는 소리를 크게 키워 주는 기기이고, 인공와우는 수술로 귀 안쪽에 넣어 소리를 들을 수 있게 돕는 장치예요. 아이가 한쪽이나 두 귀에 이 중 하나를 쓰고 있는지 묻는 문항이에요.",
+            "en": "A hearing aid is a device that makes sounds louder, and a cochlear implant is a device placed inside the ear through surgery to help a person hear. This asks whether your child uses either of these in one or both ears.",
+            "ja": "補聴器は音を大きくする機器で、人工内耳は手術で耳の奥に入れて音を聞けるように助ける装置です。お子さんが片耳または両耳にどちらかを使っているかを聞く項目です。",
+            "zh": "助听器是把声音放大的设备，人工耳蜗是通过手术植入耳朵内部、帮助听到声音的装置。这一项询问孩子是否在一只或两只耳朵上使用其中一种。"
+          },
+          "input": {
+            "type": "choice",
+            "multiple": false,
+            "options": [
+              {
+                "label": {
+                  "ko": "① 예",
+                  "en": "① Yes",
+                  "ja": "① はい",
+                  "zh": "① 是"
+                }
+              },
+              {
+                "label": {
+                  "ko": "② 아니요",
+                  "en": "② No",
+                  "ja": "② いいえ",
+                  "zh": "② 否"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

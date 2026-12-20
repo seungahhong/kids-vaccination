@@ -46,10 +46,10 @@ function lookup(tree: MessageTree, path: string): unknown {
 
 /** 원본 chat.disclaimer 4개 언어 값 = PRD §2.3.0-b "common.disclaimer" 행 */
 const ORIGINAL_CHAT_DISCLAIMER: Readonly<Record<Locale, string>> = {
-  ko: "이 정보는 참고용이며, 정확한 내용은 소아과 의사와 상담하세요.",
-  en: "This information is for reference only. Please consult a pediatrician for accurate medical advice.",
-  ja: "この情報は参考用です。正確な内容は小児科医にご相談ください。",
-  zh: "此信息仅供参考，准确内容请咨询儿科医生。",
+  ko: "이 정보는 참고용이며, 정확한 내용은 의료진과 상담하세요.",
+  en: "This information is for reference only. Please consult a healthcare provider for accurate medical advice.",
+  ja: "この情報は参考用です。正確な内容は医療機関にご相談ください。",
+  zh: "此信息仅供参考，准确内容请咨询医疗专业人员。",
 };
 
 // AC-12.3 (FR-09 · US-12): 4개 파일의 dot-path 키 집합이 완전히 같고 모든 값이 비어 있지 않은 문자열이다.
@@ -202,13 +202,14 @@ const CONFIRMED_VALUES: readonly (readonly [string, ValuesByLocale])[] = [
   [
     "settings.resetConfirm",
     {
-      ko: "아기 생년월일 정보를 삭제할까요?",
-      en: "Delete your baby's birthdate?",
-      ja: "赤ちゃんの生年月日を削除しますか？",
-      zh: "要删除宝宝的出生日期吗？",
+      ko: "아이 생년월일 정보를 삭제할까요?",
+      en: "Delete your child's birthdate?",
+      ja: "子どもの生年月日を削除しますか？",
+      zh: "要删除孩子的出生日期吗？",
     },
   ],
-  // FR-14 접종 완료 체크(U-19·U-22): 상태 배지, 구역 제목, 체크박스 접근 이름 뒷부분
+  // FR-14 접종 완료 체크(U-19·U-22): 상태 배지, 구역 제목, 체크박스 접근 이름 뒷부분.
+  // 구역 제목은 검진이 섞인 뒤(2026-12-10) "완료한 일정"이다
   [
     "schedule.completed",
     { ko: "완료", en: "Done", ja: "接種済み", zh: "已接种" },
@@ -216,10 +217,10 @@ const CONFIRMED_VALUES: readonly (readonly [string, ValuesByLocale])[] = [
   [
     "schedule.completedSection",
     {
-      ko: "접종 완료",
-      en: "Completed vaccinations",
-      ja: "完了した接種",
-      zh: "已完成接种",
+      ko: "완료한 일정",
+      en: "Completed",
+      ja: "完了した日程",
+      zh: "已完成日程",
     },
   ],
   [
@@ -276,19 +277,32 @@ const LEGACY_RESET_TEXTS: readonly string[] = [
  * + 데이터 출처·업데이트 날짜 1개(common.dataSource)
  * + 접근성 3개(common.loading 로딩 표시 이름, schedule.markedAnnouncement·unmarkedAnnouncement 완료 체크 결과 고지, 리뷰 R4)
  * + 출처 링크 3개(common.sourcesLabel·sourceKdca·sourceKps, U-38) = 73개
+ * + 헤더 짧은 이름 1개(common.headerName) + 접종 알림 10개(settings 4·reminders 6, 2026-12-05) = 84개
+ * + 건강검진 11개(schedule 9: soonCheckup·completedCheckup·markCheckupCompleted·checkup·dental·kindFilterLabel·kindAll·
+ *   kindVaccination·kindCheckup, reminders 2: checkupStartLine·checkupEndLine, 2026-12-10) = 95개
+ * + 검진 출처 링크 2개(common.sourceMohw·sourceSchoolLaw, 2026-12-11) = 97개
+ * + 문진표 42개(questionnaire.*: 화면·카드 진입·인적사항 칸 이름 12개(보호자 주민등록번호 포함)·출력·모두 지우기, 2026-12-13) = 139개
+ * 접종·검진 탭 분리(2026-12-13 사용자 결정): − 일정 탭 라벨·종류 필터 5개(common.schedule, schedule.kindFilterLabel·kindAll·
+ *   kindVaccination·kindCheckup) + 탭 라벨 2개(common.vaccinations·checkups)·곧 건수 1개(common.soonCount)·검진 제목 1개
+ *   (schedule.checkupTitle) = 138개
+ * + 곧 할 일 요약 줄 2개(schedule.soonSummary·soonHint, 2026-12-19 사용자 결정: 하단 탭 숫자 배지와 "곧 접종" 카드를 화면에서 잇는다) = 140개
  */
 const EXPECTED_KEYS: readonly string[] = [
   "common.appName",
   "common.headerName",
   "common.loading",
   "common.home",
-  "common.schedule",
+  "common.vaccinations",
+  "common.checkups",
   "common.settings",
+  "common.soonCount",
   "common.disclaimer",
   "common.dataSource",
   "common.sourcesLabel",
   "common.sourceKdca",
   "common.sourceKps",
+  "common.sourceMohw",
+  "common.sourceSchoolLaw",
   "home.title",
   "home.subtitle",
   "home.year",
@@ -334,6 +348,14 @@ const EXPECTED_KEYS: readonly string[] = [
   "schedule.markedAnnouncement",
   "schedule.unmarkedAnnouncement",
   "schedule.childSelector",
+  "schedule.soonCheckup",
+  "schedule.completedCheckup",
+  "schedule.markCheckupCompleted",
+  "schedule.checkup",
+  "schedule.dental",
+  "schedule.checkupTitle",
+  "schedule.soonSummary",
+  "schedule.soonHint",
   "settings.title",
   "settings.theme",
   "settings.darkMode",
@@ -362,6 +384,50 @@ const EXPECTED_KEYS: readonly string[] = [
   "reminders.endLine",
   "reminders.more",
   "reminders.channelName",
+  "reminders.checkupStartLine",
+  "reminders.checkupEndLine",
+  "questionnaire.screenName",
+  "questionnaire.open",
+  "questionnaire.cardProgress",
+  "questionnaire.progress",
+  "questionnaire.back",
+  "questionnaire.backLabel",
+  "questionnaire.storedOnDevice",
+  "questionnaire.kdst",
+  "questionnaire.studentNote",
+  "questionnaire.respondentTitle",
+  "questionnaire.residentNumberNote",
+  "questionnaire.fieldChildName",
+  "questionnaire.fieldChildBirthdate",
+  "questionnaire.fieldChildSex",
+  "questionnaire.fieldResidentNumber",
+  "questionnaire.fieldGuardianResidentNumber",
+  "questionnaire.fieldGuardianName",
+  "questionnaire.fieldRelationship",
+  "questionnaire.fieldGuardianPhone",
+  "questionnaire.fieldEmail",
+  "questionnaire.fieldSchoolName",
+  "questionnaire.fieldGradeClassNumber",
+  "questionnaire.fieldRespondentInfo",
+  "questionnaire.sexMale",
+  "questionnaire.sexFemale",
+  "questionnaire.generalSection",
+  "questionnaire.helpToggle",
+  "questionnaire.original",
+  "questionnaire.clearItem",
+  "questionnaire.dateHint",
+  "questionnaire.dateInvalid",
+  "questionnaire.prefilled",
+  "questionnaire.noChildName",
+  "questionnaire.exportTitle",
+  "questionnaire.print",
+  "questionnaire.printWeb",
+  "questionnaire.share",
+  "questionnaire.exportHint",
+  "questionnaire.exportFailed",
+  "questionnaire.clearAll",
+  "questionnaire.clearAllConfirm",
+  "questionnaire.notFound",
 ];
 
 // 지원(PRD §2.3.0-b 확정 표 · U-06 · U-07 · 설계서 §4.4): 신규·변경 키의 4개 언어 값, 제거 키, 최종 키 집합.
@@ -398,9 +464,9 @@ describe("G-5 §2.3.0-b 확정 번역 키(신규·변경·제거)", () => {
     }
   });
 
-  it("G-5 최종 키 집합은 원본 − 제거 11개 + 신규 8개 + 리뷰 추가 1개(R1-07) + U-13 추가 1개 + U-15 추가 2개 + FR-14 추가 3개 − U-24 제거 1개(settings.themeSystem) + FR-16 추가 12개 + 출처 1개(common.dataSource) + 접근성 3개(R4) + 출처 링크 3개(U-38) + 헤더 짧은 이름 1개(2026-12-05 모바일 검증 L-1) + 접종 알림 10개(2026-12-05) = 84개와 정확히 같다(초과 키 검사)", () => {
+  it("G-5 최종 키 집합은 원본 − 제거 11개 + 신규 8개 + 리뷰 추가 1개(R1-07) + U-13 추가 1개 + U-15 추가 2개 + FR-14 추가 3개 − U-24 제거 1개(settings.themeSystem) + FR-16 추가 12개 + 출처 1개(common.dataSource) + 접근성 3개(R4) + 출처 링크 3개(U-38) + 헤더 짧은 이름 1개(2026-12-05 모바일 검증 L-1) + 접종 알림 10개(2026-12-05) + 건강검진 11개(2026-12-10) + 검진 출처 링크 2개(2026-12-11) + 문진표 42개(2026-12-13) − 탭 분리 5개 + 4개(2026-12-13) + 곧 할 일 요약 2개(2026-12-19) = 140개와 정확히 같다(초과 키 검사)", () => {
     expect(dotPaths(ko)).toEqual([...EXPECTED_KEYS].sort());
-    expect(EXPECTED_KEYS).toHaveLength(84);
+    expect(EXPECTED_KEYS).toHaveLength(140);
   });
 
   it("G-5 U-24 settings.themeSystem('시스템' 테마)은 4개 파일 모두에 없다", () => {
@@ -415,12 +481,12 @@ describe("G-5 §2.3.0-b 확정 번역 키(신규·변경·제거)", () => {
 
 // R1-07(리뷰 라운드 1): 일정 필터 tablist의 접근 이름. 화면에는 하단 탭 바도 tablist라 이름으로 구분한다.
 describe("R1-07 필터 tablist 접근 이름 키", () => {
-  it("R1-07 schedule.filterLabel의 4개 언어 값은 접종 상태 필터 / Vaccination status filter / 接種状況フィルター / 接种状态筛选이다", () => {
+  it("R1-07 schedule.filterLabel의 4개 언어 값은 일정 상태 필터 / Status filter / 状況フィルター / 状态筛选이다(검진이 섞여 '접종'을 뺐다, 2026-12-10)", () => {
     const expected: ValuesByLocale = {
-      ko: "접종 상태 필터",
-      en: "Vaccination status filter",
-      ja: "接種状況フィルター",
-      zh: "接种状态筛选",
+      ko: "일정 상태 필터",
+      en: "Status filter",
+      ja: "状況フィルター",
+      zh: "状态筛选",
     };
 
     for (const [locale, tree] of TREES) {
@@ -434,12 +500,12 @@ describe("R1-07 필터 tablist 접근 이름 키", () => {
 
 // U-13: "전체" 필터에서 지난 구역(아래) 앞에 두는 구역 제목.
 describe("U-13 일정 지난 구역 제목 키", () => {
-  it("U-13 schedule.pastSection의 4개 언어 값은 지난 접종 / Past vaccinations / 過去の接種 / 已过接种이다", () => {
+  it("U-13 schedule.pastSection의 4개 언어 값은 지난 일정 / Past schedule / 過去の日程 / 已过日程이다(2026-12-10)", () => {
     const expected: ValuesByLocale = {
-      ko: "지난 접종",
-      en: "Past vaccinations",
-      ja: "過去の接種",
-      zh: "已过接种",
+      ko: "지난 일정",
+      en: "Past schedule",
+      ja: "過去の日程",
+      zh: "已过日程",
     };
 
     for (const [locale, tree] of TREES) {
@@ -469,17 +535,97 @@ describe("U-15 분류 배지 키", () => {
   });
 });
 
-/** 다른 AC가 의존하는 원본 키의 값(§8 P-11: 그 밖의 원본 키는 값까지 유지) */
+// 곧 할 일 요약 줄(2026-12-19): 목록 위에서 하단 탭 숫자 배지와 같은 숫자를 "곧 접종 n건"으로 풀어 준다. {label}은 schedule.soon·soonCheckup
+describe("곧 할 일 요약 키(2026-12-19)", () => {
+  it.each([
+    [
+      "schedule.soonSummary",
+      {
+        ko: "{label} {count}건",
+        en: "{label}: {count}",
+        ja: "{label} {count}件",
+        zh: "{label} {count}项",
+      },
+    ],
+    [
+      "schedule.soonHint",
+      {
+        ko: "맨 위 카드부터 확인하세요",
+        en: "Start with the cards at the top",
+        ja: "上のカードから確認してください",
+        zh: "请从最上面的卡片开始查看",
+      },
+    ],
+  ] as const)("%s의 4개 언어 값", (key, expected) => {
+    for (const locale of ["ko", "en", "ja", "zh"] as const) {
+      expect([locale, translate(locale, key)]).toEqual([
+        locale,
+        expected[locale],
+      ]);
+    }
+  });
+});
+
+// 건강검진(2026-12-10): 검진 카드의 상태·완료 문구, 종류 배지, 종류 필터(radiogroup) 이름과 선택지.
+describe("건강검진 일정 키(2026-12-10)", () => {
+  it.each([
+    [
+      "schedule.soonCheckup",
+      { ko: "곧 검진", en: "Coming Soon", ja: "もうすぐ", zh: "即将检查" },
+    ],
+    [
+      "schedule.markCheckupCompleted",
+      { ko: "검진 완료", en: "Checked up", ja: "受診済み", zh: "已检查" },
+    ],
+    [
+      "schedule.checkup",
+      { ko: "건강검진", en: "Checkup", ja: "健診", zh: "健康检查" },
+    ],
+    [
+      "schedule.dental",
+      { ko: "구강검진", en: "Dental", ja: "歯科健診", zh: "口腔检查" },
+    ],
+    [
+      "schedule.checkupTitle",
+      {
+        ko: "검진 일정",
+        en: "Checkup Schedule",
+        ja: "健診日程",
+        zh: "检查日程",
+      },
+    ],
+    [
+      "common.vaccinations",
+      { ko: "접종", en: "Vaccines", ja: "接種", zh: "接种" },
+    ],
+    ["common.checkups", { ko: "검진", en: "Checkups", ja: "健診", zh: "检查" }],
+    [
+      "common.soonCount",
+      {
+        ko: "{name}, 곧 {count}건",
+        en: "{name}, {count} due soon",
+        ja: "{name}、まもなく{count}件",
+        zh: "{name}，即将{count}项",
+      },
+    ],
+  ] as const)("%s의 4개 언어 값", (path, expected) => {
+    for (const [locale, tree] of TREES) {
+      expect([locale, lookup(tree, path)]).toEqual([locale, expected[locale]]);
+    }
+  });
+});
+
+/**
+ * 다른 AC가 의존하는 원본 키의 값(§8 P-11: 그 밖의 원본 키는 값까지 유지).
+ * schedule.title은 검진을 더하며 "접종·검진 일정"으로 바꿨다가(2026-12-10) 탭을 나누며 접종 탭 제목 "접종 일정"이 됐다(2026-12-13).
+ * 일정 탭 라벨 common.schedule은 그때 common.vaccinations·checkups로 나뉘었다
+ */
 const RETAINED_VALUES: readonly (readonly [string, ValuesByLocale])[] = [
   [
     "common.headerName",
-    { ko: "아기접종", en: "Baby Shots", ja: "赤ちゃん接種", zh: "宝宝疫苗" },
+    { ko: "아이수첩", en: "Kids Health", ja: "子ども手帳", zh: "儿童手册" },
   ],
   ["common.home", { ko: "홈", en: "Home", ja: "ホーム", zh: "首页" }],
-  [
-    "common.schedule",
-    { ko: "접종 일정", en: "Schedule", ja: "接種日程", zh: "接种日程" },
-  ],
   ["common.settings", { ko: "설정", en: "Settings", ja: "設定", zh: "设置" }],
   [
     "home.submit",
@@ -502,10 +648,10 @@ const RETAINED_VALUES: readonly (readonly [string, ValuesByLocale])[] = [
   [
     "schedule.title",
     {
-      ko: "예방접종 일정",
+      ko: "접종 일정",
       en: "Vaccination Schedule",
       ja: "予防接種日程",
-      zh: "疫苗接种日程",
+      zh: "接种日程",
     },
   ],
   ["schedule.filterAll", { ko: "전체", en: "All", ja: "全て", zh: "全部" }],

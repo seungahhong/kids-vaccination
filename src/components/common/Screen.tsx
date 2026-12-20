@@ -45,26 +45,41 @@ const ScreenFrame: ComponentType<
 > = View;
 
 export type ScreenTestID =
-  "screen-home" | "screen-schedule" | "screen-settings";
+  | "screen-home"
+  | "screen-schedule"
+  | "screen-checkups"
+  | "screen-settings"
+  | "screen-questionnaire";
 
 /** 화면별 문서 제목의 화면 이름. 홈은 앱 이름만 쓴다(검색 결과에 보이는 첫 화면 제목, e2e/seo.spec.ts) */
 const SCREEN_TITLE_KEYS: Readonly<Record<ScreenTestID, TranslationKey | null>> =
   {
     "screen-home": null,
-    "screen-schedule": "common.schedule",
+    // 접종·검진은 하단 탭이 따로다(2026-12-13): 접종 = /schedule, 검진 = /checkups
+    "screen-schedule": "common.vaccinations",
+    "screen-checkups": "common.checkups",
     "screen-settings": "common.settings",
+    // 문진표(2026-12-13)는 탭 바에 버튼이 없는 숨은 탭 화면이다(app/(tabs)/questionnaire.tsx)
+    "screen-questionnaire": "questionnaire.screenName",
   };
 
 export type ScreenProps = {
   readonly testID: ScreenTestID;
-  /** true면 본문을 ScrollView에 담는다(홈·일정·설정 화면 모두. 홈은 리뷰 R1-02에서 추가) */
+  /** true면 본문을 ScrollView에 담는다(홈·접종·검진·설정·문진표 화면 모두. 홈은 리뷰 R1-02에서 추가) */
   readonly scroll?: boolean;
+  /**
+   * 본문이 "다른 내용"이 되는 값(scroll일 때만). 바뀌면 스크롤 영역을 다시 마운트해 맨 위에서 시작한다. 탭 화면은 언마운트되지
+   * 않아 같은 화면에 다른 내용을 열면 이전 스크롤 위치가 남는다(문진표: 다른 서식을 열면 제목·소개를 지나 중간에서 열렸다).
+   * 네이티브는 제목 포커스 요청(requestTitleFocus)이 스크롤을 옮기지 않으므로 다시 마운트로 맨 위로 돌린다
+   */
+  readonly contentKey?: string;
   readonly children: ReactNode;
 };
 
 export function Screen({
   testID,
   scroll = false,
+  contentKey,
   children,
 }: ScreenProps): ReactElement {
   const { tokens } = useTheme();
@@ -99,6 +114,7 @@ export function Screen({
       <AppHeader />
       {scroll ? (
         <ScrollView
+          key={contentKey}
           role="main"
           style={[styles.fill, { marginBottom: keyboard.overlap }]}
           contentContainerStyle={styles.content}

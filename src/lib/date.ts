@@ -1,7 +1,10 @@
 import type { DateRange, IsoDate } from "@/types";
 
-/** 올해를 포함한 선택 가능 연도 수(원본 page.tsx의 연도 select와 동일, U-05) */
-export const BIRTHDATE_YEAR_SPAN = 10;
+/**
+ * 생년월일로 고를 수 있는 나이 상한(만 나이, 미포함). 만 20세 미만이면 고를 수 있다(2026-12-10 사용자 결정).
+ * 그 전에는 올해를 포함한 10개 연도(U-05, 원본 page.tsx의 연도 select)였다.
+ */
+export const BIRTHDATE_MAX_AGE_YEARS = 20;
 
 // 순수 날짜 유틸(설계서 §5.1). 모든 비교는 로컬 일 단위, 모든 덧셈은 달력 연산이다.
 // `new Date('YYYY-MM-DD')`는 UTC로 파싱되어 서쪽 시간대에서 하루가 밀린다(T6 결함 1) → 여기서만 파싱한다.
@@ -97,13 +100,29 @@ export function compareDay(a: Date, b: Date): -1 | 0 | 1 {
   return 0;
 }
 
-/** 생년월일 허용 범위: (현재 연도 − 9)년 1월 1일 ~ 오늘(둘 다 로컬 자정, U-05) */
+/**
+ * 생년월일 허용 범위: 오늘 만 20세 미만인 생년월일 ~ 오늘(둘 다 로컬 자정, 2026-12-10 사용자 결정).
+ * 하한은 "20년 전 오늘"의 다음 날이다. 20년 전 오늘 태어난 아이는 오늘 만 20세가 되므로 뺀다.
+ */
 export function getBirthdateRange(now: Date): DateRange {
-  const year = now.getFullYear();
+  const today = startOfDay(now);
   return {
-    min: localDate(year - (BIRTHDATE_YEAR_SPAN - 1), 0, 1),
-    max: startOfDay(now),
+    min: addDays(addMonthsClamped(today, -12 * BIRTHDATE_MAX_AGE_YEARS), 1),
+    max: today,
   };
+}
+
+/** from부터 to까지 꽉 찬 개월 수(만 나이와 같은 셈: to의 일이 from의 일보다 앞이면 한 달 덜 찼다). to가 앞이면 음수일 수 있다 */
+export function wholeMonthsBetween(from: Date, to: Date): number {
+  const months =
+    (to.getFullYear() - from.getFullYear()) * 12 +
+    (to.getMonth() - from.getMonth());
+  return to.getDate() < from.getDate() ? months - 1 : months;
+}
+
+/** year년 3월 1일 ~ 이듬해 2월 말일(한국 학년도, 둘 다 로컬 자정) */
+export function schoolYearRange(year: number): DateRange {
+  return { min: localDate(year, 2, 1), max: localDate(year + 1, 2, 0) };
 }
 
 /** 양 끝 포함, 일 단위 */

@@ -1,0 +1,499 @@
+{
+  "updatedAt": "2026-12-19",
+  "checkups": [
+    {
+      "id": "infant-checkup",
+      "kind": "checkup",
+      "name": {
+        "ko": "영유아 건강검진",
+        "en": "Infant health checkup",
+        "ja": "乳幼児健康診査",
+        "zh": "婴幼儿健康检查"
+      },
+      "category": "national",
+      "doses": [
+        {
+          "doseNumber": 1,
+          "recommendedAge": {
+            "minMonths": 0,
+            "maxMonths": 1,
+            "label": {
+              "ko": "생후 14~35일",
+              "en": "14-35 days after birth",
+              "ja": "生後14〜35日",
+              "zh": "出生后14~35天"
+            },
+            "period": {
+              "type": "days",
+              "minDays": 14,
+              "maxDays": 35
+            }
+          }
+        },
+        {
+          "doseNumber": 2,
+          "recommendedAge": {
+            "minMonths": 4,
+            "maxMonths": 6,
+            "label": {
+              "ko": "생후 4~6개월",
+              "en": "4-6 months",
+              "ja": "生後4〜6ヶ月",
+              "zh": "出生后4~6个月"
+            },
+            "period": {
+              "type": "throughMaxMonth"
+            }
+          }
+        },
+        {
+          "doseNumber": 3,
+          "recommendedAge": {
+            "minMonths": 9,
+            "maxMonths": 12,
+            "label": {
+              "ko": "생후 9~12개월",
+              "en": "9-12 months",
+              "ja": "生後9〜12ヶ月",
+              "zh": "出生后9~12个月"
+            },
+            "period": {
+              "type": "throughMaxMonth"
+            }
+          }
+        },
+        {
+          "doseNumber": 4,
+          "recommendedAge": {
+            "minMonths": 18,
+            "maxMonths": 24,
+            "label": {
+              "ko": "생후 18~24개월",
+              "en": "18-24 months",
+              "ja": "生後18〜24ヶ月",
+              "zh": "出生后18~24个月"
+            },
+            "period": {
+              "type": "throughMaxMonth"
+            }
+          }
+        },
+        {
+          "doseNumber": 5,
+          "recommendedAge": {
+            "minMonths": 30,
+            "maxMonths": 36,
+            "label": {
+              "ko": "생후 30~36개월",
+              "en": "30-36 months",
+              "ja": "生後30〜36ヶ月",
+              "zh": "出生后30~36个月"
+            },
+            "period": {
+              "type": "throughMaxMonth"
+            }
+          }
+        },
+        {
+          "doseNumber": 6,
+          "recommendedAge": {
+            "minMonths": 42,
+            "maxMonths": 48,
+            "label": {
+              "ko": "생후 42~48개월",
+              "en": "42-48 months",
+              "ja": "生後42〜48ヶ月",
+              "zh": "出生后42~48个月"
+            },
+            "period": {
+              "type": "throughMaxMonth"
+            }
+          }
+        },
+        {
+          "doseNumber": 7,
+          "recommendedAge": {
+            "minMonths": 54,
+            "maxMonths": 60,
+            "label": {
+              "ko": "생후 54~60개월",
+              "en": "54-60 months",
+              "ja": "生後54〜60ヶ月",
+              "zh": "出生后54~60个月"
+            },
+            "period": {
+              "type": "throughMaxMonth"
+            }
+          }
+        },
+        {
+          "doseNumber": 8,
+          "recommendedAge": {
+            "minMonths": 66,
+            "maxMonths": 71,
+            "label": {
+              "ko": "생후 66~71개월",
+              "en": "66-71 months",
+              "ja": "生後66〜71ヶ月",
+              "zh": "出生后66~71个月"
+            },
+            "period": {
+              "type": "throughMaxMonth"
+            }
+          }
+        }
+      ],
+      "description": {
+        "ko": "생후 14일부터 71개월까지 차수마다 한 번씩, 모두 8번 받는 국가 영유아 건강검진입니다. 문진과 진찰, 키·몸무게·머리둘레 측정, 건강교육을 받고, 발달평가는 3차(9~12개월)부터, 체질량지수 측정은 5차(30~36개월)부터 합니다.",
+        "en": "The national infant health checkup, taken once per round, 8 times in total, from 14 days to 71 months after birth. It covers a questionnaire, an examination, measuring height, weight and head circumference, and health education. Developmental screening starts at round 3 (9-12 months) and body mass index at round 5 (30-36 months).",
+        "ja": "生後14日から71ヶ月まで、各回1回ずつ計8回受ける国の乳幼児健康診査です。問診・診察、身長・体重・頭囲の測定、健康教育を受け、発達評価は3回目（9〜12ヶ月）から、BMI測定は5回目（30〜36ヶ月）から行います。",
+        "zh": "从出生后14天到71个月，每一次各做一次、共8次的国家婴幼儿健康检查。包括问诊、体检、身高·体重·头围测量和健康教育，发育评估从第3次（9~12个月）开始，体质指数测量从第5次（30~36个月）开始。"
+      },
+      "detailedDescription": {
+        "ko": "1차(생후 14~35일)는 모유수유, 영아돌연사증후군 예방을 위한 수면, 안전사고 예방 교육을 함께 받습니다.",
+        "en": "Round 1 (14-35 days) also includes education on breastfeeding, safe sleep to prevent sudden infant death syndrome, and injury prevention.",
+        "ja": "1回目（生後14〜35日）では、母乳育児、乳幼児突然死症候群を防ぐ睡眠、事故予防の教育も受けます。",
+        "zh": "第1次（出生后14~35天）还包括母乳喂养、预防婴儿猝死综合征的睡眠和安全事故预防教育。"
+      },
+      "notes": {
+        "ko": "검진 기간은 해당 월령이 되는 날부터 마지막 월령이 끝나는 날까지입니다(예: 4~6개월이면 7개월이 되기 전날까지). 근거: 보건복지부 고시 「건강검진 실시기준」 제8조. 대상 여부와 검진기관은 국민건강보험공단(nhis.or.kr)에서 확인하세요.",
+        "en": "Each round runs from the day the child reaches the first age to the day the last month of the range ends (e.g. 4-6 months: until the day before turning 7 months). Basis: Ministry of Health and Welfare notice “Health Screening Standards,” Article 8. Check eligibility and clinics with the National Health Insurance Service (nhis.or.kr).",
+        "ja": "受診期間は該当月齢になる日から最後の月齢が終わる日までです（例：4〜6ヶ月なら7ヶ月になる前日まで）。根拠：保健福祉部告示「健康診断実施基準」第8条。対象かどうかと健診機関は国民健康保険公団（nhis.or.kr）で確認してください。",
+        "zh": "检查期限为从达到该月龄之日起至最后一个月龄结束之日止（例：4~6个月为满7个月的前一天）。依据：保健福祉部告示《健康检查实施标准》第8条。是否符合对象及检查机构请在国民健康保险公团（nhis.or.kr）确认。"
+      }
+    },
+    {
+      "id": "infant-dental",
+      "kind": "dental",
+      "name": {
+        "ko": "영유아 구강검진",
+        "en": "Infant dental checkup",
+        "ja": "乳幼児歯科健診",
+        "zh": "婴幼儿口腔检查"
+      },
+      "category": "national",
+      "doses": [
+        {
+          "doseNumber": 1,
+          "recommendedAge": {
+            "minMonths": 18,
+            "maxMonths": 29,
+            "label": {
+              "ko": "생후 18~29개월",
+              "en": "18-29 months",
+              "ja": "生後18〜29ヶ月",
+              "zh": "出生后18~29个月"
+            },
+            "period": {
+              "type": "throughMaxMonth"
+            }
+          }
+        },
+        {
+          "doseNumber": 2,
+          "recommendedAge": {
+            "minMonths": 30,
+            "maxMonths": 41,
+            "label": {
+              "ko": "생후 30~41개월",
+              "en": "30-41 months",
+              "ja": "生後30〜41ヶ月",
+              "zh": "出生后30~41个月"
+            },
+            "period": {
+              "type": "throughMaxMonth"
+            }
+          }
+        },
+        {
+          "doseNumber": 3,
+          "recommendedAge": {
+            "minMonths": 42,
+            "maxMonths": 53,
+            "label": {
+              "ko": "생후 42~53개월",
+              "en": "42-53 months",
+              "ja": "生後42〜53ヶ月",
+              "zh": "出生后42~53个月"
+            },
+            "period": {
+              "type": "throughMaxMonth"
+            }
+          }
+        },
+        {
+          "doseNumber": 4,
+          "recommendedAge": {
+            "minMonths": 54,
+            "maxMonths": 65,
+            "label": {
+              "ko": "생후 54~65개월",
+              "en": "54-65 months",
+              "ja": "生後54〜65ヶ月",
+              "zh": "出生后54~65个月"
+            },
+            "period": {
+              "type": "throughMaxMonth"
+            }
+          }
+        }
+      ],
+      "description": {
+        "ko": "생후 18개월부터 65개월까지 4번 받는 국가 영유아 구강검진입니다. 진찰·상담, 치아검사, 문진, 구강보건교육을 받습니다.",
+        "en": "The national infant dental checkup, taken 4 times from 18 to 65 months after birth. It covers an examination and consultation, a dental exam, a questionnaire, and oral health education.",
+        "ja": "生後18ヶ月から65ヶ月までに4回受ける国の乳幼児歯科健診です。診察・相談、歯の検査、問診、口腔保健教育を受けます。",
+        "zh": "从出生后18个月到65个月共做4次的国家婴幼儿口腔检查。包括诊察·咨询、牙齿检查、问诊和口腔保健教育。"
+      },
+      "detailedDescription": {
+        "ko": "영유아 건강검진 4~7차와 시작일이 같고, 기간은 그보다 5개월 정도 깁니다. 구강검진은 치과의사가 하므로 보통 치과에서 따로 받습니다(두 검진을 함께 하는 기관도 있습니다).",
+        "en": "Each round starts on the same day as infant health checkup rounds 4-7 and lasts about 5 months longer. A dentist does the dental checkup, so it is usually taken separately at a dental clinic (some clinics offer both).",
+        "ja": "乳幼児健康診査の4〜7回目と開始日が同じで、期間はそれより5ヶ月ほど長いです。歯科健診は歯科医師が行うため、ふつうは歯科医院で別に受けます（両方を行う機関もあります）。",
+        "zh": "与婴幼儿健康检查第4~7次的开始日相同，期限比其长约5个月。口腔检查由牙医进行，因此通常在牙科另行接受（也有两项都做的机构）。"
+      },
+      "notes": {
+        "ko": "검진 기간은 해당 월령이 되는 날부터 마지막 월령이 끝나는 날까지입니다(예: 18~29개월이면 30개월이 되기 전날까지). 근거: 보건복지부 고시 「건강검진 실시기준」 제8조. 대상 여부와 검진기관은 국민건강보험공단(nhis.or.kr)에서 확인하세요.",
+        "en": "Each round runs from the day the child reaches the first age to the day the last month of the range ends (e.g. 18-29 months: until the day before turning 30 months). Basis: Ministry of Health and Welfare notice “Health Screening Standards,” Article 8. Check eligibility and clinics with the National Health Insurance Service (nhis.or.kr).",
+        "ja": "受診期間は該当月齢になる日から最後の月齢が終わる日までです（例：18〜29ヶ月なら30ヶ月になる前日まで）。根拠：保健福祉部告示「健康診断実施基準」第8条。対象かどうかと健診機関は国民健康保険公団（nhis.or.kr）で確認してください。",
+        "zh": "检查期限为从达到该月龄之日起至最后一个月龄结束之日止（例：18~29个月为满30个月的前一天）。依据：保健福祉部告示《健康检查实施标准》第8条。是否符合对象及检查机构请在国民健康保险公团（nhis.or.kr）确认。"
+      }
+    },
+    {
+      "id": "school-checkup",
+      "kind": "checkup",
+      "name": {
+        "ko": "학생 건강검진",
+        "en": "Student health checkup",
+        "ja": "児童生徒健康診断",
+        "zh": "学生健康检查"
+      },
+      "category": "national",
+      "doses": [
+        {
+          "doseNumber": 1,
+          "recommendedAge": {
+            "minMonths": 74,
+            "label": {
+              "ko": "초등학교 1학년",
+              "en": "Elementary grade 1",
+              "ja": "小学1年",
+              "zh": "小学一年级"
+            },
+            "period": {
+              "type": "schoolYear",
+              "gradeIndex": 0
+            }
+          },
+          "title": {
+            "ko": "초등학교 1학년",
+            "en": "Elementary grade 1",
+            "ja": "小学1年",
+            "zh": "小学一年级"
+          }
+        },
+        {
+          "doseNumber": 2,
+          "recommendedAge": {
+            "minMonths": 110,
+            "label": {
+              "ko": "초등학교 4학년",
+              "en": "Elementary grade 4",
+              "ja": "小学4年",
+              "zh": "小学四年级"
+            },
+            "period": {
+              "type": "schoolYear",
+              "gradeIndex": 3
+            }
+          },
+          "title": {
+            "ko": "초등학교 4학년",
+            "en": "Elementary grade 4",
+            "ja": "小学4年",
+            "zh": "小学四年级"
+          }
+        },
+        {
+          "doseNumber": 3,
+          "recommendedAge": {
+            "minMonths": 146,
+            "label": {
+              "ko": "중학교 1학년",
+              "en": "Middle school grade 1",
+              "ja": "中学1年",
+              "zh": "初中一年级"
+            },
+            "period": {
+              "type": "schoolYear",
+              "gradeIndex": 6
+            }
+          },
+          "title": {
+            "ko": "중학교 1학년",
+            "en": "Middle school grade 1",
+            "ja": "中学1年",
+            "zh": "初中一年级"
+          }
+        },
+        {
+          "doseNumber": 4,
+          "recommendedAge": {
+            "minMonths": 182,
+            "label": {
+              "ko": "고등학교 1학년",
+              "en": "High school grade 1",
+              "ja": "高校1年",
+              "zh": "高中一年级"
+            },
+            "period": {
+              "type": "schoolYear",
+              "gradeIndex": 9
+            }
+          },
+          "title": {
+            "ko": "고등학교 1학년",
+            "en": "High school grade 1",
+            "ja": "高校1年",
+            "zh": "高中一年级"
+          }
+        }
+      ],
+      "description": {
+        "ko": "초등학교 1·4학년, 중학교 1학년, 고등학교 1학년 때 학교를 통해 받는 학생 건강검진입니다.",
+        "en": "The student health checkup taken through school in elementary grades 1 and 4, middle school grade 1, and high school grade 1.",
+        "ja": "小学1・4年、中学1年、高校1年のときに学校を通じて受ける児童生徒の健康診断です。",
+        "zh": "在小学一年级和四年级、初中一年级、高中一年级时通过学校进行的学生健康检查。"
+      },
+      "detailedDescription": {
+        "ko": "학년 기준이라 날짜는 생년월일로 추정한 학년도(3월 1일~이듬해 2월 말일)입니다. 만 6세가 된 해의 다음 해 3월에 입학한다고 보고 셉니다. 검진기관에서 치과의사의 구강검사도 함께 받고, 결과는 학생구강검사 결과 통보서로 따로 옵니다.",
+        "en": "It is based on school grade, so the dates are the school year estimated from the birth date (March 1 to the end of the following February), assuming the child starts school in March of the year after turning 6. A dentist's oral exam is part of the same checkup at the clinic, and its result comes on a separate student oral exam report.",
+        "ja": "学年基準のため、日付は生年月日から推定した学年度（3月1日〜翌年2月末日）です。満6歳になった年の翌年3月に入学するとみなして数えます。 健診機関で歯科医師による口腔検査も一緒に受け、結果は児童生徒口腔検査結果通知書として別に届きます。",
+        "zh": "按年级计算，日期是根据出生日期推算的学年（3月1日至次年2月末）。按满6岁那年的次年3月入学计算。 在检查机构还会一并接受牙医的口腔检查，结果另以学生口腔检查结果通知书寄送。"
+      },
+      "notes": {
+        "ko": "조기 입학이나 입학 유예로 실제 학년이 다르면 학교 안내를 따르세요. 근거: 학교보건법 제7조. 2027년 3월부터 학생 건강검진은 국민건강보험공단이 맡아, 검진기관을 직접 고를 수 있게 됩니다. 학교에 다니지 않는 9~18세는 학교 밖 청소년 건강검진(3년마다, 꿈드림센터 신청)을 받을 수 있습니다.",
+        "en": "If the actual grade differs because of early entry or deferred entry, follow the school's notice. Basis: School Health Act, Article 7. From March 2027 the National Health Insurance Service runs the student health checkup, and families can choose the clinic. Young people aged 9-18 who are not in school can get the out-of-school youth health checkup (every 3 years, apply at a Dream Center).",
+        "ja": "早期入学や入学猶予で実際の学年が異なる場合は、学校の案内に従ってください。根拠：学校保健法第7条。 2027年3月から児童生徒健康診断は国民健康保険公団が担い、健診機関を自分で選べるようになります。学校に通っていない9〜18歳は学校外青少年健康診断（3年ごと、ドリームセンターで申請）を受けられます。",
+        "zh": "如因提前入学或推迟入学导致实际年级不同，请以学校通知为准。依据：《学校保健法》第7条。 从2027年3月起，学生健康检查由国民健康保险公团负责，可以自行选择检查机构。不上学的9~18岁青少年可以接受校外青少年健康检查（每3年一次，在梦想中心申请）。"
+      }
+    },
+    {
+      "id": "elementary-dental",
+      "kind": "dental",
+      "name": {
+        "ko": "초등학생 구강검진",
+        "en": "Elementary school dental checkup",
+        "ja": "小学生歯科検診",
+        "zh": "小学生口腔检查"
+      },
+      "category": "national",
+      "doses": [
+        {
+          "doseNumber": 1,
+          "recommendedAge": {
+            "minMonths": 86,
+            "label": {
+              "ko": "초등학교 2학년",
+              "en": "Elementary grade 2",
+              "ja": "小学2年",
+              "zh": "小学二年级"
+            },
+            "period": {
+              "type": "schoolYear",
+              "gradeIndex": 1
+            }
+          },
+          "title": {
+            "ko": "초등학교 2학년",
+            "en": "Elementary grade 2",
+            "ja": "小学2年",
+            "zh": "小学二年级"
+          }
+        },
+        {
+          "doseNumber": 2,
+          "recommendedAge": {
+            "minMonths": 98,
+            "label": {
+              "ko": "초등학교 3학년",
+              "en": "Elementary grade 3",
+              "ja": "小学3年",
+              "zh": "小学三年级"
+            },
+            "period": {
+              "type": "schoolYear",
+              "gradeIndex": 2
+            }
+          },
+          "title": {
+            "ko": "초등학교 3학년",
+            "en": "Elementary grade 3",
+            "ja": "小学3年",
+            "zh": "小学三年级"
+          }
+        },
+        {
+          "doseNumber": 3,
+          "recommendedAge": {
+            "minMonths": 122,
+            "label": {
+              "ko": "초등학교 5학년",
+              "en": "Elementary grade 5",
+              "ja": "小学5年",
+              "zh": "小学五年级"
+            },
+            "period": {
+              "type": "schoolYear",
+              "gradeIndex": 4
+            }
+          },
+          "title": {
+            "ko": "초등학교 5학년",
+            "en": "Elementary grade 5",
+            "ja": "小学5年",
+            "zh": "小学五年级"
+          }
+        },
+        {
+          "doseNumber": 4,
+          "recommendedAge": {
+            "minMonths": 134,
+            "label": {
+              "ko": "초등학교 6학년",
+              "en": "Elementary grade 6",
+              "ja": "小学6年",
+              "zh": "小学六年级"
+            },
+            "period": {
+              "type": "schoolYear",
+              "gradeIndex": 5
+            }
+          },
+          "title": {
+            "ko": "초등학교 6학년",
+            "en": "Elementary grade 6",
+            "ja": "小学6年",
+            "zh": "小学六年级"
+          }
+        }
+      ],
+      "description": {
+        "ko": "초등학생은 학교를 통해 해마다 구강검진을 받습니다. 1·4학년은 학생 건강검진에서 함께 받으므로 이 카드는 2·3·5·6학년입니다.",
+        "en": "Elementary school students get a dental checkup through school every year. Grades 1 and 4 get it as part of the student health checkup, so these cards cover grades 2, 3, 5 and 6.",
+        "ja": "小学生は学校を通じて毎年歯科検診を受けます。1・4年は児童生徒健康診断で一緒に受けるため、このカードは2・3・5・6年です。",
+        "zh": "小学生每年通过学校接受口腔检查。一年级和四年级在学生健康检查中一并进行，因此这些卡片是二、三、五、六年级。"
+      },
+      "detailedDescription": {
+        "ko": "검진 방법(치과 방문 또는 학교 방문 검진)과 시기는 시·도 교육청마다 다릅니다. 날짜는 생년월일로 추정한 학년도(3월 1일~이듬해 2월 말일)입니다.",
+        "en": "How and when it is done (visiting a dental clinic or a checkup at school) differs by city or province education office. The dates are the school year estimated from the birth date (March 1 to the end of the following February).",
+        "ja": "受け方（歯科医院に行くか学校での検診か）と時期は市・道の教育庁ごとに異なります。日付は生年月日から推定した学年度（3月1日〜翌年2月末日）です。",
+        "zh": "检查方式（去牙科诊所或在学校检查）和时间因各市·道教育厅而异。日期是根据出生日期推算的学年（3月1日至次年2月末）。"
+      },
+      "notes": {
+        "ko": "중·고등학생은 1학년 건강검진 때 구강검사를 받고, 다른 학년은 교육청이 정한 경우에만 받습니다. 실제 일정은 학교 안내를 따르세요. 근거: 학교보건법 제7조(구강검진은 초등학교 전 학년 실시, 방법과 비용은 교육감이 정함).",
+        "en": "Middle and high school students get a dental exam in the grade 1 health checkup, and in other grades only if the education office decides so. Follow the school's notice for the actual schedule. Basis: School Health Act, Article 7 (dental checkups in every elementary grade; the superintendent of education decides the method and cost).",
+        "ja": "中学生・高校生は1年の健康診断で歯科検診を受け、ほかの学年は教育庁が定めた場合のみ受けます。実際の日程は学校の案内に従ってください。根拠：学校保健法第7条（歯科検診は小学校全学年で実施、方法と費用は教育監が定める）。",
+        "zh": "初中生和高中生在一年级健康检查时接受口腔检查，其他年级仅在教育厅规定时进行。实际日程请以学校通知为准。依据：《学校保健法》第7条（小学所有年级实施口腔检查，方式和费用由教育监决定）。"
+      }
+    }
+  ]
+}

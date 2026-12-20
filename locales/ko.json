@@ -1,8 +1,8 @@
 {
   "ios": {
-    "CFBundleDisplayName": "아기접종"
+    "CFBundleDisplayName": "아이수첩"
   },
   "android": {
-    "app_name": "아기접종"
+    "app_name": "아이수첩"
   }
 }

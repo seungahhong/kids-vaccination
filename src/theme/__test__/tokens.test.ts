@@ -149,14 +149,21 @@ describe("G-6 (a) WCAG 대비 계산(src/theme/contrast.ts)", () => {
 // E2E의 rgb 기대값(AC-11.x 배경, AC-15.2 탭 라벨, AC-8.2 배지, SEO theme-color)이 이 값에서 나온다.
 // U-35(2026-11-29)에서 상태 점을 없애며 그 색 토큰 4개(statusUpcoming·statusSoon·statusPast·statusCompleted)를 지웠다.
 describe("G-7 테마 토큰 키 동일성", () => {
-  it("G-7 THEME_TOKEN_KEYS는 설계서 §4.5의 28개 키 + 분류 배지 4개(U-15) + 완료 표시 4개(U-22: 배지 2·체크박스 2) + 헤더 메뉴 그림자 1개(U-25) − 상태 점 3개(U-35) + 링크 1개(U-38) + 입력 테두리 1개(B-4) + 장식 그림 6개(마스코트 4·반짝이 2) = 42개이고 중복이 없다", () => {
-    expect(THEME_TOKEN_KEYS).toHaveLength(42);
-    expect(new Set(THEME_TOKEN_KEYS).size).toBe(42);
+  it("G-7 THEME_TOKEN_KEYS는 설계서 §4.5의 28개 키 + 분류 배지 4개(U-15) + 완료 표시 4개(U-22: 배지 2·체크박스 2) + 헤더 메뉴 그림자 1개(U-25) − 상태 점 3개(U-35) + 링크 1개(U-38) + 입력 테두리 1개(B-4) + 장식 그림 6개(마스코트 4·반짝이 2) + 검진 종류 배지 2개(2026-12-10) = 44개이고 중복이 없다", () => {
+    expect(THEME_TOKEN_KEYS).toHaveLength(44);
+    expect(new Set(THEME_TOKEN_KEYS).size).toBe(44);
   });
 
   it("U-38 link는 surface 위 등록 쌍이고 두 테마에서 주색(로즈) 계열이다", () => {
     expect(CONTRAST_PAIRS).toContainEqual(["link", "surface"]);
     expect([lightTokens.link, darkTokens.link]).toEqual(["#b0344c", "#ff9fb0"]);
+  });
+
+  it("검진 종류 배지(badgeCheckupText on badgeCheckupBackground)는 등록 쌍이다(2026-12-10)", () => {
+    expect(CONTRAST_PAIRS).toContainEqual([
+      "badgeCheckupText",
+      "badgeCheckupBackground",
+    ]);
   });
 
   it.each(["light", "dark"] as const)(

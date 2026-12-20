@@ -71,12 +71,12 @@ describe("reminderScheduler(네이티브) 권한", () => {
 
   it("권한을 요청하기 전에 Android 알림 채널을 만든다(Android 13+는 채널이 있어야 요청 창이 뜬다)", async () => {
     await expect(
-      reminderScheduler.requestPermission("접종 알림")
+      reminderScheduler.requestPermission("접종·검진 알림")
     ).resolves.toBe("granted");
 
     expect(mocked.setNotificationChannelAsync).toHaveBeenCalledWith(
       REMINDER_CHANNEL_ID,
-      expect.objectContaining({ name: "접종 알림" })
+      expect.objectContaining({ name: "접종·검진 알림" })
     );
     expect(
       mocked.setNotificationChannelAsync.mock.invocationCallOrder[0]
@@ -93,7 +93,7 @@ describe("reminderScheduler(네이티브) 예약", () => {
       reminder("2027-01-01", "예방접종 알림 2건"),
     ];
 
-    await reminderScheduler.replaceAll(plan, "접종 알림");
+    await reminderScheduler.replaceAll(plan, "접종·검진 알림");
 
     // 앱을 보고 있는 동안 온 알림도 배너·알림 목록에 보이고 소리·배지는 없다
     const handler = mocked.setNotificationHandler.mock.calls[0]?.[0];
@@ -135,7 +135,7 @@ describe("reminderScheduler(네이티브) 예약", () => {
   });
 
   it("빈 계획이면 지우기만 한다", async () => {
-    await reminderScheduler.replaceAll([], "접종 알림");
+    await reminderScheduler.replaceAll([], "접종·검진 알림");
 
     expect(mocked.cancelAllScheduledNotificationsAsync).toHaveBeenCalledTimes(
       1

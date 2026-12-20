@@ -1,4 +1,5 @@
-import type { Locale } from "@/types";
+import { localize } from "@/i18n/translate";
+import type { Locale, ScheduleItem } from "@/types";
 
 // 로케일 템플릿 포매터(설계서 §5.3, P-05). Intl·toLocaleDateString은 엔진별 ICU 차이가 있어 쓰지 않는다(R-07).
 
@@ -62,11 +63,15 @@ export function formatDateRangeParts(
   end: Date | undefined,
   locale: Locale
 ): readonly string[] {
-  const unbroken = (date: Date) =>
-    formatDisplayDate(date, locale).split(" ").join(NO_BREAK_SPACE);
+  const unbroken = (date: Date) => formatUnbrokenDate(date, locale);
   return end === undefined
     ? [unbroken(start)]
     : [`${unbroken(start)} ~ `, unbroken(end)];
+}
+
+/** formatDisplayDate와 같은 글자이되 날짜 안의 공백을 U+00A0로 바꿔 한 날짜가 두 줄로 끊기지 않게 한다(설정 하단 출처 줄의 "최종 업데이트" 날짜 등) */
+export function formatUnbrokenDate(date: Date, locale: Locale): string {
+  return formatDisplayDate(date, locale).split(" ").join(NO_BREAK_SPACE);
 }
 
 /** 로케일별 회차 표기(U-07 · AD-28). 언어 누락·초과는 컴파일 오류다 */
@@ -84,6 +89,33 @@ export function formatDoseLabel(
   locale: Locale
 ): string {
   return `${name} ${DOSE_LABELS[locale](doseNumber)}`;
+}
+
+/** 검진의 차수 표기(2026-12-10). en은 "Dose"(접종 회차)가 맞지 않아 "Round"다 */
+export const ROUND_LABELS = {
+  ko: (n: number) => `${n}차`,
+  en: (n: number) => `Round ${n}`,
+  ja: (n: number) => `${n}回目`,
+  zh: (n: number) => `第${n}次`,
+} as const satisfies Readonly<Record<Locale, (n: number) => string>>;
+
+/**
+ * 일정 카드·알림·고지에 쓰는 항목 이름. 접종은 formatDoseLabel, 검진은 차수(ROUND_LABELS)이고,
+ * 회차 이름(dose.title, 예: 학생 건강검진 "초등학교 1학년")이 있으면 차수 대신 괄호로 붙인다(ja·zh는 전각 괄호)
+ */
+export function formatItemTitle(item: ScheduleItem, locale: Locale): string {
+  const { vaccination, dose } = item;
+  const name = localize(vaccination.name, locale);
+  if (dose.title !== undefined) {
+    const title = localize(dose.title, locale);
+    return locale === "ja" || locale === "zh"
+      ? `${name}（${title}）`
+      : `${name} (${title})`;
+  }
+  if ((vaccination.kind ?? "vaccination") === "vaccination") {
+    return formatDoseLabel(name, dose.doseNumber, locale);
+  }
+  return `${name} ${ROUND_LABELS[locale](dose.doseNumber)}`;
 }
 
 // 연·월·일 선택지 표기(v1.8 U-32). 웹 선택 상자·Android 선택 창이 앱 언어로 보이게 한다(브라우저·기기 날짜 UI는 앱 언어를 따르지 않음).

@@ -11,7 +11,7 @@ import type { Locale } from "@/types";
 
 type FakeDocument = { documentElement: { lang: string }; title: string };
 
-const TITLE_KO = "아기 예방접종 일정";
+const TITLE_KO = "아이수첩";
 let fakeDocument: FakeDocument;
 
 beforeEach(() => {

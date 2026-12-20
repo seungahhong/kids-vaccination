@@ -5,7 +5,7 @@
 // 여러 테스트 파일에 같은 내용으로 복사돼 있던 헬퍼(대기·mock 복원·날짜 입력·탭 조회)도 여기에 둔다.
 // 설정 화면 열기(openSettings)와 호스트 포커스 탐침(hostWithProps·sharedHostFocus)은 설정 화면 테스트와
 // roving 훅 테스트(src/hooks/__test__/useRovingFocus.test.tsx)가 함께 쓴다(리뷰 R2-04, U-08 이동).
-// 배치 완료 흉내(fireLayout)는 설정 화면 테스트와 아기 정보 섹션 테스트가 함께 쓴다(V-01).
+// 배치 완료 흉내(fireLayout)는 설정 화면 테스트와 아이 정보 섹션 테스트가 함께 쓴다(V-01).
 // 키 입력 흉내(keyDown)는 roving 훅 테스트와 체크박스 키 훅 테스트가 함께 쓴다(U-22).
 // ScrollView 조상 찾기(closestScrollView)는 홈 화면 테스트와 Screen 컴포넌트 테스트가 함께 쓴다(리뷰 R3-02, U-08 이동).
 // 화면 키보드 흉내(showKeyboard·hideKeyboard)는 useKeyboardOverlap 훅 테스트와 Screen·AppHeader 테스트가 함께 쓴다.
@@ -40,6 +40,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { LoadingGate } from "@/components/common/LoadingGate";
 import { ChildrenProvider } from "@/contexts/ChildrenContext";
 import { I18nProvider } from "@/contexts/I18nContext";
+import { QuestionnairesProvider } from "@/contexts/QuestionnairesContext";
 import { RemindersProvider } from "@/contexts/RemindersContext";
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import { ClockContext } from "@/hooks/useToday";
@@ -175,8 +176,26 @@ export function spyAppState() {
   return { listeners, remove, addEventListener, emit };
 }
 
-/** 하단 탭의 한국어 접근 이름(탭 순서) */
-export const TAB_NAMES_KO = ["홈", "접종 일정", "설정"] as const;
+/** 하단 탭의 한국어 라벨(탭 순서). 접종·검진 탭은 2026-12-13에 일정 탭을 나눈 것이다 */
+export const TAB_NAMES_KO = ["홈", "접종", "검진", "설정"] as const;
+
+/** 정규식 특수문자를 글자로 */
+function escapeRegExp(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/**
+ * 라벨이 names 중 하나인 하단 탭 이름 정규식. 접종·검진 탭은 "곧" 항목이 있으면 접근 이름 뒤에 건수가 붙는다
+ * ("접종, 곧 8건", 2026-12-13 탭 배지). 그 덧붙임은 라벨 뒤 쉼표(, 、 ，)부터다
+ */
+export function tabNamePattern(names: readonly string[]): RegExp {
+  return new RegExp(`^(${names.map(escapeRegExp).join("|")})([,、，].*)?$`);
+}
+
+/** 라벨이 name인 하단 탭 버튼(배지 건수 덧붙임과 무관) */
+export function getTabButton(name: string) {
+  return screen.getByRole("button", { name: tabNamePattern([name]) });
+}
 
 /** RNTL 질의가 돌려주는 호스트 요소 */
 export type HostElement = ReturnType<typeof screen.getByTestId>;
@@ -191,9 +210,7 @@ export function closestScrollView(element: HostElement): HostElement | null {
 
 /** 이름이 names 중 하나인 하단 탭 버튼을 문서 순서로 돌려준다(iOS 프리셋 host role은 button. 다른 버튼과 구분하려고 이름으로 한정, P7 메모) */
 export function getTabButtons(names: readonly string[]) {
-  return screen.getAllByRole("button", {
-    name: new RegExp(`^(${names.join("|")})$`),
-  });
+  return screen.getAllByRole("button", { name: tabNamePattern(names) });
 }
 
 /** 주입 시계: Date면 고정 시각, 함수면 호출마다 시각을 바꿀 수 있다(AC-5.6 앱 복귀 시 날짜 변경) */
@@ -219,7 +236,7 @@ export function createClockWrapper(getNow: () => Date) {
 }
 
 /**
- * 화면·컴포넌트 단위 렌더: Clock → SafeArea → Theme → I18n → Children → LoadingGate → ui
+ * 화면·컴포넌트 단위 렌더: Clock → SafeArea → Theme → I18n → Children → Reminders → Questionnaires → LoadingGate → ui
  * (루트 레이아웃과 같은 Provider 순서, nav theme·Slot 제외). 하이드레이션 전에는 loading-gate가 보이므로
  * 단언은 findBy*로 기다리거나 deferStorage로 시점을 제어한다.
  */
@@ -236,7 +253,9 @@ export async function renderWithProviders(
             <I18nProvider>
               <ChildrenProvider>
                 <RemindersProvider>
-                  <LoadingGate>{children}</LoadingGate>
+                  <QuestionnairesProvider>
+                    <LoadingGate>{children}</LoadingGate>
+                  </QuestionnairesProvider>
                 </RemindersProvider>
               </ChildrenProvider>
             </I18nProvider>

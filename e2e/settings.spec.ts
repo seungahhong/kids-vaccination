@@ -10,22 +10,23 @@ import {
   LIGHT_BG,
   readStorage,
   TAB_NAMES_KO,
+  tabOf,
   test,
 } from "./fixtures";
 
-// 설정 화면 E2E 판정 테스트(FR-08 테마, FR-09 언어, FR-10 아기 정보·초기화, FR-12 면책, 영속화 공통).
+// 설정 화면 E2E 판정 테스트(FR-08 테마, FR-09 언어, FR-10 아이 정보·초기화, FR-12 면책, 영속화 공통).
 // 제목은 AC ID로 시작한다(PRD §7.3 집계 규칙). context 옵션이 다른 AC는 describe 수준 test.use로만 바꾼다(비평 N-04).
 // 화면 요소는 screenOf('settings') 범위에서 찾고(AD-08), role=tab 전역 조회는 aria-hidden 하위를 제외하므로 허용한다.
-// AC-14.3·16.3은 홈·일정 화면이 있어야 판정되므로 P11에서 PASS한다(PRD §4 Phase 10).
+// AC-14.3·16.3은 홈·접종·검진 화면이 있어야 판정되므로 P11에서 PASS한다(PRD §4 Phase 10).
 
 const THEME_NAMES_KO = ["라이트", "다크"] as const;
 const LOCALE_NAMES = ["한국어", "English", "日本語", "中文"] as const;
-const TAB_NAMES_EN = ["Home", "Schedule", "Settings"] as const;
-const TAB_NAMES_JA = ["ホーム", "接種日程", "設定"] as const;
+const TAB_NAMES_EN = ["Home", "Vaccines", "Checkups", "Settings"] as const;
+const TAB_NAMES_JA = ["ホーム", "接種", "健診", "設定"] as const;
 const DISCLAIMER_KO =
-  "이 정보는 참고용이며, 정확한 내용은 소아과 의사와 상담하세요.";
+  "이 정보는 참고용이며, 정확한 내용은 의료진과 상담하세요.";
 const DISCLAIMER_EN =
-  "This information is for reference only. Please consult a pediatrician for accurate medical advice.";
+  "This information is for reference only. Please consult a healthcare provider for accurate medical advice.";
 const LEGACY_RESET_CONFIRM_KO = "모든 데이터를 초기화하시겠습니까?";
 
 /** 화면 범위 안의 role=radio 요소가 names 개수·순서대로 있다 */
@@ -171,7 +172,7 @@ test("AC-11.7 예전 저장값 'system'(v1.4까지의 기본값)으로 진입하
 // FR-09 언어 (US-12, US-13)
 // ---------------------------------------------------------------------------
 
-test("AC-12.1 언어 옵션 4개(한국어·English·日本語·中文)가 radio이고 locale-option-ko가 checked이며, 'English'를 누르면 탭 라벨 Home·Schedule·Settings, 제목 Settings, 저장값 'en', locale-option-en checked이고 새로고침 뒤에도 영어 탭이다", async ({
+test("AC-12.1 언어 옵션 4개(한국어·English·日本語·中文)가 radio이고 locale-option-ko가 checked이며, 'English'를 누르면 탭 라벨 Home·Vaccines·Checkups·Settings, 제목 Settings, 저장값 'en', locale-option-en checked이고 새로고침 뒤에도 영어 탭이다", async ({
   page,
   screenOf,
 }) => {
@@ -204,7 +205,7 @@ test("AC-12.1 언어 옵션 4개(한국어·English·日本語·中文)가 radio
 test.describe("AC-13.1 기기 언어 ja-JP", () => {
   test.use({ locale: "ja-JP" });
 
-  test("AC-13.1 locale ja-JP·저장값 없음으로 '/'에 진입하면 탭 라벨이 ホーム·接種日程·設定이고 저장값은 null이며 /settings에서 locale-option-ja가 aria-checked=true다", async ({
+  test("AC-13.1 locale ja-JP·저장값 없음으로 '/'에 진입하면 탭 라벨이 ホーム·接種·健診·設定이고 저장값은 null이며 /settings에서 locale-option-ja가 aria-checked=true다", async ({
     page,
     screenOf,
   }) => {
@@ -226,7 +227,7 @@ test.describe("AC-13.1 기기 언어 ja-JP", () => {
 test.describe("AC-13.2 기기 언어 fr-FR", () => {
   test.use({ locale: "fr-FR" });
 
-  test("AC-13.2 locale fr-FR·저장값 없음으로 '/'에 진입하면 탭 라벨이 홈·접종 일정·설정이다(ko 폴백)", async ({
+  test("AC-13.2 locale fr-FR·저장값 없음으로 '/'에 진입하면 탭 라벨이 홈·접종·검진·설정이다(ko 폴백)", async ({
     page,
     screenOf,
   }) => {
@@ -240,7 +241,7 @@ test.describe("AC-13.2 기기 언어 fr-FR", () => {
 test.describe("AC-13.3 기기 언어 en-US + 저장값 ko", () => {
   test.use({ locale: "en-US" });
 
-  test("AC-13.3 locale en-US이지만 저장값 vaccination-app-locale='ko'면 '/'의 탭 라벨이 홈·접종 일정·설정이다(저장값 우선)", async ({
+  test("AC-13.3 locale en-US이지만 저장값 vaccination-app-locale='ko'면 '/'의 탭 라벨이 홈·접종·검진·설정이다(저장값 우선)", async ({
     page,
     seed,
     screenOf,
@@ -254,13 +255,13 @@ test.describe("AC-13.3 기기 언어 en-US + 저장값 ko", () => {
 });
 
 // ---------------------------------------------------------------------------
-// FR-10 아기 정보·초기화 (US-14)
+// FR-10 아이 정보·초기화 (US-14)
 // ---------------------------------------------------------------------------
 
-// v1.7(FR-16 U-28): "아기 정보"는 저장된 아이 목록과 아이별 삭제다. 예전 생년월일 키 시드는 이름 없는 아이 1명(이름표 = 생년월일)이 된다.
+// v1.7(FR-16 U-28): "아이 정보"는 저장된 아이 목록과 아이별 삭제다. 예전 생년월일 키 시드는 이름 없는 아이 1명(이름표 = 생년월일)이 된다.
 const CHILD_CONFIRM_KO = "2024-01-31 정보를 삭제할까요?";
 
-test.describe("AC-14.1 설정 아기 정보 표시", () => {
+test.describe("AC-14.1 설정 아이 정보 표시", () => {
   test("AC-14.1 (a) 저장값 생년월일 '2024-01-31'로 /settings에 진입하면 아이 수가 '저장된 아이 1명 (최대 10명)'이고 이름표 '2024-01-31' 줄과 '2024-01-31 삭제' 버튼이 있다", async ({
     page,
     seed,
@@ -323,7 +324,7 @@ test("AC-14.2 '2024-01-31 삭제'를 누르면 확인 문구('2024-01-31 정보�
   expect(await readStorage(page, CHILDREN_KEY)).toBe(stored);
 });
 
-test("AC-14.3 생년월일·theme dark·locale ko 저장 상태에서 아이 삭제→확인을 누르면 그 아이만 지워지고(아이 목록 키 null) theme 'dark'·locale 'ko'·다크 배경이 유지되며 홈은 아이 추가 폼(목록 0개), 일정은 빈 상태 문구다", async ({
+test("AC-14.3 생년월일·theme dark·locale ko 저장 상태에서 아이 삭제→확인을 누르면 그 아이만 지워지고(아이 목록 키 null) theme 'dark'·locale 'ko'·다크 배경이 유지되며 홈은 아이 추가 폼(목록 0개), 접종·검진 화면은 빈 상태 문구다", async ({
   page,
   seed,
   screenOf,
@@ -354,12 +355,21 @@ test("AC-14.3 생년월일·theme dark·locale ko 저장 상태에서 아이 삭
   await expect(home.getByTestId("home-add-child")).toBeVisible();
   await expect(home.getByTestId("child-shortcut")).toHaveCount(0);
 
-  await page.getByRole("tab", { name: "접종 일정", exact: true }).click();
+  // 아이가 없으면 곧 할 일정 건수도 없어 탭 이름에 배지 건수가 붙지 않는다
+  await page.getByRole("tab", { name: "접종", exact: true }).click();
   await expect(page).toHaveURL("/schedule");
   const schedule = screenOf("schedule");
   await expect(schedule).toBeVisible();
   await expect(
     schedule.getByText("생년월일을 먼저 입력해주세요")
+  ).toBeVisible();
+
+  await page.getByRole("tab", { name: "검진", exact: true }).click();
+  await expect(page).toHaveURL("/checkups");
+  const checkups = screenOf("checkups");
+  await expect(checkups).toBeVisible();
+  await expect(
+    checkups.getByText("생년월일을 먼저 입력해주세요")
   ).toBeVisible();
 });
 
@@ -394,7 +404,7 @@ test("AC-16.2 /settings에 진입하면 disclaimer가 1개이고 텍스트가 �
   await expect(disclaimer).toHaveText(DISCLAIMER_KO);
 });
 
-test("AC-16.3 저장값 locale 'en'·생년월일 '2026-04-30'이면 일정 화면과 설정 화면의 disclaimer 텍스트가 모두 영어 면책 문구다", async ({
+test("AC-16.3 저장값 locale 'en'·생년월일 '2026-04-30'이면 접종·검진 화면과 설정 화면의 disclaimer 텍스트가 모두 영어 면책 문구다", async ({
   page,
   seed,
   screenOf,
@@ -408,6 +418,12 @@ test("AC-16.3 저장값 locale 'en'·생년월일 '2026-04-30'이면 일정 화�
   await expect(schedule).toBeVisible();
   await expect(schedule.getByTestId("disclaimer")).toHaveText(DISCLAIMER_EN);
 
+  await tabOf(page, "Checkups").click();
+  await expect(page).toHaveURL("/checkups");
+  const checkups = screenOf("checkups");
+  await expect(checkups).toBeVisible();
+  await expect(checkups.getByTestId("disclaimer")).toHaveText(DISCLAIMER_EN);
+
   await page.getByRole("tab", { name: "Settings", exact: true }).click();
   await expect(page).toHaveURL("/settings");
   const settings = screenOf("settings");
@@ -415,9 +431,9 @@ test("AC-16.3 저장값 locale 'en'·생년월일 '2026-04-30'이면 일정 화�
   await expect(settings.getByTestId("disclaimer")).toHaveText(DISCLAIMER_EN);
 });
 
-// U-36(2026-11-29 모바일 가독성 리서치): 일정 화면 안내 상자는 면책 문구 한 문장만 담고, 출처·업데이트 날짜 줄은 설정 화면 하단에만 있다.
+// U-36(2026-11-29 모바일 가독성 리서치): 접종·검진 화면 안내 줄은 면책 문구 한 문장(+ 짧은 출처 링크 줄)만 담고, 출처 문장·업데이트 날짜 줄은 설정 화면 하단에만 있다.
 // 보조 테스트라 제목이 AC ID로 시작하지 않는다(AC 집계 제외).
-test("U-36 생년월일 '2026-04-30'이면 일정 화면에는 출처 줄 disclaimer-source가 없고, 설정 화면에는 질병관리청 출처와 '최종 업데이트: 2026년 11월 7일'이 1개 있다", async ({
+test("U-36 생년월일 '2026-04-30'이면 접종·검진 화면에는 출처 줄 disclaimer-source가 없고, 설정 화면에는 질병관리청·보건복지부 건강검진 출처와 '최종 업데이트: 2026년 12월 19일'(검진 데이터 날짜, 2026-12-19)이 1개 있다", async ({
   page,
   seed,
   screenOf,
@@ -428,12 +444,71 @@ test("U-36 생년월일 '2026-04-30'이면 일정 화면에는 출처 줄 discla
   await expect(schedule.getByTestId("disclaimer")).toHaveText(DISCLAIMER_KO);
   await expect(schedule.getByTestId("disclaimer-source")).toHaveCount(0);
 
+  await tabOf(page, "검진").click();
+  await expect(page).toHaveURL("/checkups");
+  const checkups = screenOf("checkups");
+  await expect(checkups.getByTestId("disclaimer")).toHaveText(DISCLAIMER_KO);
+  await expect(checkups.getByTestId("disclaimer-source")).toHaveCount(0);
+
   await page.getByRole("tab", { name: "설정", exact: true }).click();
   await expect(page).toHaveURL("/settings");
   const source = screenOf("settings").getByTestId("disclaimer-source");
   await expect(source).toHaveCount(1);
   await expect(source).toContainText("질병관리청");
-  await expect(source).toContainText("최종 업데이트: 2026년 11월 7일");
+  await expect(source).toContainText("보건복지부 「건강검진 실시기준」");
+  await expect(source).toContainText("최종 업데이트: 2026년 12월 19일");
+});
+
+// 2026-12-11 사용자 결정: 설정 화면 하단에도 출처 문장 아래에 기관 이름 링크 4개(접종 2·검진 2)를 둔다. 바로 위 문장이 "출처:"로
+// 시작하므로 라벨은 없다. 링크를 누르지 않는다(누르면 테스트가 바깥 누리집에 접속한다). 접종·검진 화면 안내 줄은 탭마다 2개씩이지만
+// 설정 화면은 4개 그대로다(2026-12-13 탭 분리).
+test("AC-23.7 U-38 설정 화면 하단 출처 문장(disclaimer-source) 아래 disclaimer-sources에 링크 4개(질병관리청·대한소아청소년과학회·보건복지부·학교보건법)가 새 탭 링크로 있고, 마지막 출처 링크 다음 Tab은 하단 탭 바로 간다(2026-12-11)", async ({
+  page,
+  seed,
+  screenOf,
+}) => {
+  await seed({ "vaccination-app-birthdate": "2026-04-30" });
+  await page.goto("/settings");
+  const settings = screenOf("settings");
+  const sources = settings.getByTestId("disclaimer-sources");
+  await expect(sources).toHaveText(
+    "질병관리청대한소아청소년과학회보건복지부학교보건법"
+  );
+  const links = sources.getByRole("link");
+  await expect(links).toHaveCount(4);
+  for (const [index, name, href] of [
+    [0, "질병관리청", "https://nip.kdca.go.kr"],
+    [1, "대한소아청소년과학회", "https://www.pediatrics.or.kr"],
+    [2, "보건복지부", "https://www.mohw.go.kr"],
+    [
+      3,
+      "학교보건법",
+      "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%ED%95%99%EA%B5%90%EB%B3%B4%EA%B1%B4%EB%B2%95",
+    ],
+  ] as const) {
+    const link = links.nth(index);
+    await expect(link).toHaveAccessibleName(name);
+    await expect(link).toHaveAttribute("href", href);
+    await expect(link).toHaveAttribute("target", "_blank");
+    await expect(link).toHaveAttribute("rel", /noopener/);
+  }
+  // 링크 줄은 출처 문장 아래에 있다
+  const [sourceBox, sourcesBox] = await Promise.all([
+    settings.getByTestId("disclaimer-source").boundingBox(),
+    sources.boundingBox(),
+  ]);
+  if (sourceBox === null || sourcesBox === null) {
+    throw new Error("출처 문장·링크 줄의 boundingBox가 없다");
+  }
+  expect(sourcesBox.y + sourcesBox.height).toBeGreaterThan(
+    sourceBox.y + sourceBox.height
+  );
+
+  await links.nth(3).focus();
+  await page.keyboard.press("Tab");
+  await expect(
+    page.getByRole("tab", { name: "홈", exact: true })
+  ).toBeFocused();
 });
 
 // ---------------------------------------------------------------------------
@@ -443,7 +518,7 @@ test("U-36 생년월일 '2026-04-30'이면 일정 화면에는 출처 줄 discla
 test.describe("AC-18.6 손상된 테마·언어 저장값", () => {
   test.use({ colorScheme: "dark", locale: "en-US" });
 
-  test("AC-18.6 다크 OS·en-US에서 저장값 theme 'blue'·locale 'fr'(손상)로 /settings에 진입하면 배경 rgb(255, 248, 241)(기본값 라이트, U-24), theme-option-light·locale-option-en이 checked, 탭 라벨 Home·Schedule·Settings이고 저장값은 'blue'·'fr' 그대로다", async ({
+  test("AC-18.6 다크 OS·en-US에서 저장값 theme 'blue'·locale 'fr'(손상)로 /settings에 진입하면 배경 rgb(255, 248, 241)(기본값 라이트, U-24), theme-option-light·locale-option-en이 checked, 탭 라벨 Home·Vaccines·Checkups·Settings이고 저장값은 'blue'·'fr' 그대로다", async ({
     page,
     seed,
     screenOf,
@@ -461,4 +536,56 @@ test.describe("AC-18.6 손상된 테마·언어 저장값", () => {
     expect(await readStorage(page, "vaccination-app-theme")).toBe("blue");
     expect(await readStorage(page, "vaccination-app-locale")).toBe("fr");
   });
+});
+
+// FR-17 접종·검진 알림(PRD v1.9 US-22, 2026-12-05 사용자 결정): 기기 로컬 알림(expo-notifications)이라 웹에는 없다.
+test("AC-22.3 웹 설정 화면에는 접종·검진 알림 섹션이 없다: reminders-toggle·reminders-hint가 0개이고 level-2 제목은 테마·언어·아이 정보 3개이며, 아이가 있어도 알림 권한을 묻지 않고 알림 저장값(vaccination-app-reminders)을 쓰지 않는다", async ({
+  page,
+  seed,
+  screenOf,
+}) => {
+  const errors = collectErrors(page);
+  await seed({
+    [CHILDREN_KEY]: JSON.stringify({
+      v: 1,
+      activeId: "c1",
+      children: [{ id: "c1", birthdate: "2026-04-30", completed: [] }],
+    }),
+  });
+  // 웹 알림 권한 요청을 호출 기록으로 바꿔 둔다(요청하면 횟수가 늘어난다)
+  await page.addInitScript(() => {
+    Notification.requestPermission = () => {
+      document.documentElement.setAttribute(
+        "data-e2e-permission-requests",
+        "1"
+      );
+      return Promise.resolve("default");
+    };
+  });
+  await page.goto("/settings");
+  const settings = screenOf("settings");
+  await expect(settings.getByRole("heading", { level: 2 })).toHaveText([
+    "테마",
+    "언어",
+    "아이 정보",
+  ]);
+  await expect(settings.getByTestId("reminders-toggle")).toHaveCount(0);
+  await expect(settings.getByTestId("reminders-hint")).toHaveCount(0);
+  await expect(settings.getByText("접종·검진 알림")).toHaveCount(0);
+  expect(await readStorage(page, "vaccination-app-reminders")).toBeNull();
+  // 접종·검진 화면까지 다녀와도 웹 알림 권한을 요청하지 않는다
+  await tabOf(page, "접종").click();
+  await expect(
+    screenOf("schedule").getByRole("heading", { level: 1 })
+  ).toBeVisible();
+  await tabOf(page, "검진").click();
+  await expect(
+    screenOf("checkups").getByRole("heading", { level: 1 })
+  ).toBeVisible();
+  expect(
+    await page.evaluate(() =>
+      document.documentElement.getAttribute("data-e2e-permission-requests")
+    )
+  ).toBeNull();
+  expect(errors).toEqual([]);
 });

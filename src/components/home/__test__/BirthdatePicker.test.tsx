@@ -49,11 +49,17 @@ function expectChecked(
   ).toEqual(expected);
 }
 
-/** ENV-TDD now = 2026-10-18 15:00 → 2017-01-01 ~ 2026-10-18(AC-1.6, U-05) */
+/** ENV-TDD now = 2026-10-18 15:00 → 2006-10-19 ~ 2026-10-18(만 20세 미만, 2026-12-10. 그 전에는 2017-01-01부터, U-05) */
 const RANGE = getBirthdateRange(FIXED_NOW);
 
+/** 고를 수 있는 연도의 한국어 표기: 2026년부터 2006년까지 21개(최근 연도가 먼저) */
+const YEAR_LABELS: readonly string[] = Array.from(
+  { length: 21 },
+  (_, index) => `${2026 - index}년`
+);
+
 describe("AC-2.1 iOS 선택 버튼 → Modal 안의 spinner DateTimePicker", () => {
-  it("AC-2.1 iOS·선택값 없음: 접근 이름 '생년월일, 생년월일 선택'(보이는 텍스트 '생년월일 선택') 버튼을 누르면 Modal이 visible=true로 렌더되고, 그 안의 DateTimePicker props가 mode=date·display=spinner·min 2017-01-01·max 2026-10-18이며 확인·취소 버튼이 각 1개다", async () => {
+  it("AC-2.1 iOS·선택값 없음: 접근 이름 '생년월일, 생년월일 선택'(보이는 텍스트 '생년월일 선택') 버튼을 누르면 Modal이 visible=true로 렌더되고, 그 안의 DateTimePicker props가 mode=date·display=spinner·min 2006-10-19·max 2026-10-18이며 확인·취소 버튼이 각 1개다", async () => {
     jest.replaceProperty(Platform, "OS", "ios");
     const onChange = jest.fn();
     await renderWithProviders(
@@ -74,7 +80,7 @@ describe("AC-2.1 iOS 선택 버튼 → Modal 안의 spinner DateTimePicker", () 
     const picker = within(modal).getByTestId("datetimepicker-mock");
     expect(picker).toHaveProp("mode", "date");
     expect(picker).toHaveProp("display", "spinner");
-    expect(toIsoDate(picker.props.minimumDate)).toBe("2017-01-01");
+    expect(toIsoDate(picker.props.minimumDate)).toBe("2006-10-19");
     expect(toIsoDate(picker.props.maximumDate)).toBe("2026-10-18");
     // 설계서 §7.1: 휠은 앱 테마·언어를 따른다(기본 mock: OS light, 기기 ko-KR). 수동 AC-2.6의 다크 가독성 전제
     expect(picker).toHaveProp("themeVariant", "light");
@@ -136,7 +142,7 @@ describe("AC-2.5 Android 기존 선택값 + 취소", () => {
     ]);
   });
 
-  it("U-32 Android 선택지는 허용 범위 안만 있다: 연도는 2026년~2017년 10개(최근 연도가 먼저), 선택값 없이 열면 초안은 오늘 2026-10-18이라 월은 10월까지·일은 18일까지이고, 2024년을 고르면 12월까지 생긴다. '확인'을 누르면 초안 날짜를 onChange로 올린다", async () => {
+  it("U-32 Android 선택지는 허용 범위 안만 있다: 연도는 2026년~2006년 21개(최근 연도가 먼저, 만 20세 미만), 선택값 없이 열면 초안은 오늘 2026-10-18이라 월은 10월까지·일은 18일까지이고, 2024년을 고르면 12월까지 생긴다. '확인'을 누르면 초안 날짜를 onChange로 올린다", async () => {
     jest.replaceProperty(Platform, "OS", "android");
     const onChange = jest.fn();
     await renderWithProviders(
@@ -148,18 +154,8 @@ describe("AC-2.5 Android 기존 선택값 + 취소", () => {
     );
     const modal = within(screen.getByTestId("birthdate-picker-modal"));
     const years = within(modal.getByTestId("birthdate-column-year"));
-    expect(years.getAllByRole("radio").map(describeLabel)).toEqual([
-      "2026년",
-      "2025년",
-      "2024년",
-      "2023년",
-      "2022년",
-      "2021년",
-      "2020년",
-      "2019년",
-      "2018년",
-      "2017년",
-    ]);
+    expect(years.getAllByRole("radio").map(describeLabel)).toEqual(YEAR_LABELS);
+    expect(modal.queryByTestId("birthdate-option-year-2005")).toBeNull();
     expectChecked(modal, ["2026년", "10월", "18일"]);
     expect(modal.queryByTestId("birthdate-option-month-11")).toBeNull();
     expect(modal.queryByTestId("birthdate-option-day-19")).toBeNull();
@@ -173,6 +169,37 @@ describe("AC-2.5 Android 기존 선택값 + 취소", () => {
 
     expect(onChange.mock.calls).toEqual([["2024-10-18"]]);
     expect(screen.queryByTestId("birthdate-picker-modal")).toBeNull();
+  });
+
+  it("만 20세 미만(2026-12-10): Android 선택 창에서 2006년은 고를 수 있고 2005년은 없다. 오늘 초안(2026-10-18)에서 2006년을 고르면 하한 2006-10-19로 맞춰져 월은 10~12월만, 10월의 첫 날은 19일이고 '확인'은 2006-10-19를 올린다", async () => {
+    jest.replaceProperty(Platform, "OS", "android");
+    const onChange = jest.fn();
+    await renderWithProviders(
+      <BirthdatePicker value={null} onChange={onChange} range={RANGE} />
+    );
+
+    await fireEvent.press(
+      await screen.findByRole("button", { name: "생년월일, 생년월일 선택" })
+    );
+    const modal = within(screen.getByTestId("birthdate-picker-modal"));
+    expect(modal.queryByTestId("birthdate-option-year-2005")).toBeNull();
+
+    await fireEvent.press(modal.getByTestId("birthdate-option-year-2006"));
+
+    expectChecked(modal, ["2006년", "10월", "19일"]);
+    const months = within(modal.getByTestId("birthdate-column-month"));
+    expect(months.getAllByRole("radio").map(describeLabel)).toEqual([
+      "10월",
+      "11월",
+      "12월",
+    ]);
+    const days = within(modal.getByTestId("birthdate-column-day"));
+    expect(days.getAllByRole("radio").map(describeLabel)[0]).toBe("19일");
+    expect(modal.queryByTestId("birthdate-option-day-18")).toBeNull();
+
+    await fireEvent.press(modal.getByRole("button", { name: "확인" }));
+
+    expect(onChange.mock.calls).toEqual([["2006-10-19"]]);
   });
 
   it("U-32 Android 선택 창은 앱 언어를 따른다: 언어가 영어면 열 이름이 'Select year'·'Select month'·'Select day', 항목이 '2026'·'October'·'18', 머리 버튼이 'Cancel'·'Done'이다", async () => {
@@ -293,7 +320,7 @@ function changeEvent(value: string | number) {
 }
 
 describe("U-32 웹 피커(BirthdatePicker.web) 연·월·일 선택 상자", () => {
-  it("U-32 그룹 이름은 '생년월일 (필수)'이고(R4-04), 세 칸 모두 aria-required이며, 선택값 없이 열면 세 칸이 비어 있고 연도는 2026년~2017년 10개(첫 항목 '연도 선택')다. 연·월만 고르면 null, 일까지 고르면 그 IsoDate(2024-03-15)를 onChange로 올린다", async () => {
+  it("U-32 그룹 이름은 '생년월일 (필수)'이고(R4-04), 세 칸 모두 aria-required이며, 선택값 없이 열면 세 칸이 비어 있고 연도는 2026년~2006년 21개(첫 항목 '연도 선택', 2005년 없음)다. 연·월만 고르면 null, 일까지 고르면 그 IsoDate(2024-03-15)를 onChange로 올린다", async () => {
     const onChange = jest.fn();
     await renderWithProviders(
       <WebPickerHarness initial={null} onChange={onChange} />
@@ -307,19 +334,7 @@ describe("U-32 웹 피커(BirthdatePicker.web) 연·월·일 선택 상자", () 
       expect(select).toHaveProp("aria-required", true);
     }
     expect(selectedValues([year, month, dayOfMonth])).toEqual(["", "", ""]);
-    expect(optionLabels(year)).toEqual([
-      "연도 선택",
-      "2026년",
-      "2025년",
-      "2024년",
-      "2023년",
-      "2022년",
-      "2021년",
-      "2020년",
-      "2019년",
-      "2018년",
-      "2017년",
-    ]);
+    expect(optionLabels(year)).toEqual(["연도 선택", ...YEAR_LABELS]);
 
     await fireEvent(year, "change", changeEvent(2024));
     await fireEvent(month, "change", changeEvent(3));
@@ -366,6 +381,28 @@ describe("U-32 웹 피커(BirthdatePicker.web) 연·월·일 선택 상자", () 
     expect(onChange).toHaveBeenLastCalledWith(null);
     expect(selectedValues([year, month, dayOfMonth])).toEqual(["", "2", "28"]);
     expect(onChange).toHaveBeenCalledTimes(3);
+  });
+
+  it("만 20세 미만(2026-12-10): 웹에서 2024-10-05에서 2006년을 고르면 하한 2006-10-19로 맞춰 올리고, 월 선택지는 10~12월, 일 선택지는 19일부터다", async () => {
+    const onChange = jest.fn();
+    await renderWithProviders(
+      <WebPickerHarness
+        initial={toIsoDate(day("2024-10-05"))}
+        onChange={onChange}
+      />
+    );
+    const [year, month, dayOfMonth] = await findSelects();
+
+    await fireEvent(year, "change", changeEvent(2006));
+
+    expect(onChange).toHaveBeenLastCalledWith("2006-10-19");
+    expect(selectedValues([year, month, dayOfMonth])).toEqual([
+      "2006",
+      "10",
+      "19",
+    ]);
+    expect(optionLabels(month)).toEqual(["월 선택", "10월", "11월", "12월"]);
+    expect(optionLabels(dayOfMonth)[1]).toBe("19일");
   });
 
   it("R2-02 상위가 value를 바꾸면(프리필·초기화) 칸이 새 값을 보여 주고 onChange는 부르지 않는다(changedByParent: 다른 날짜 → 그 날짜, null → 빈 칸)", async () => {

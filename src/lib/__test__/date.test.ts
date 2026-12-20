@@ -1,7 +1,7 @@
 import {
   addDays,
   addMonthsClamped,
-  BIRTHDATE_YEAR_SPAN,
+  BIRTHDATE_MAX_AGE_YEARS,
   compareDay,
   getBirthdateRange,
   isIsoDate,
@@ -9,8 +9,10 @@ import {
   isSelectableBirthdate,
   isWithinRange,
   parseIsoDate,
+  schoolYearRange,
   startOfDay,
   toIsoDate,
+  wholeMonthsBetween,
 } from "@/lib/date";
 import { day, FIXED_NOW } from "../../../test-utils/render";
 
@@ -78,13 +80,14 @@ describe("AC-4.2 말일 고정 월 덧셈 addMonthsClamped", () => {
   });
 });
 
-// AC-1.6 (FR-01 · U-05): 하한 (현재 연도 − 9)년 1월 1일, 상한 오늘. 두 TZ 모두 동일.
+// AC-1.6 (FR-01): 하한은 오늘 만 20세 미만인 가장 이른 생년월일("20년 전 오늘"의 다음 날), 상한 오늘(2026-12-10 사용자 결정.
+// 그 전에는 U-05의 (현재 연도 − 9)년 1월 1일). 두 TZ 모두 동일.
 describe("AC-1.6 생년월일 허용 범위", () => {
-  it("AC-1.6 now = 2026-10-18 15:00이면 하한 '2017-01-01'(현재 연도 − 9년 1월 1일), 상한 '2026-10-18'이다", () => {
+  it("AC-1.6 now = 2026-10-18 15:00이면 하한 '2006-10-19'(20년 전 오늘의 다음 날), 상한 '2026-10-18'이다", () => {
     const range = getBirthdateRange(FIXED_NOW);
 
-    expect(BIRTHDATE_YEAR_SPAN).toBe(10);
-    expect(toIsoDate(range.min)).toBe("2017-01-01");
+    expect(BIRTHDATE_MAX_AGE_YEARS).toBe(20);
+    expect(toIsoDate(range.min)).toBe("2006-10-19");
     expect(toIsoDate(range.max)).toBe("2026-10-18");
     // 둘 다 로컬 자정
     expect(range.min.getHours()).toBe(0);
@@ -92,8 +95,8 @@ describe("AC-1.6 생년월일 허용 범위", () => {
   });
 
   it.each([
-    ["2016-12-31", false],
-    ["2017-01-01", true],
+    ["2006-10-18", false],
+    ["2006-10-19", true],
     ["2026-10-18", true],
     ["2026-10-19", false],
   ])(
@@ -103,14 +106,23 @@ describe("AC-1.6 생년월일 허용 범위", () => {
     }
   );
 
-  it("AC-1.6 now = 2027-01-01 00:30이면 하한 '2018-01-01', 상한 '2027-01-01'이고 2017-12-31→false, 2018-01-01→true다", () => {
+  it("AC-1.6 now = 2027-01-01 00:30이면 하한 '2007-01-02', 상한 '2027-01-01'이고 2007-01-01(오늘 만 20세)→false, 2007-01-02→true다", () => {
     const now = new Date(2027, 0, 1, 0, 30);
     const range = getBirthdateRange(now);
 
-    expect(toIsoDate(range.min)).toBe("2018-01-01");
+    expect(toIsoDate(range.min)).toBe("2007-01-02");
     expect(toIsoDate(range.max)).toBe("2027-01-01");
-    expect(isSelectableBirthdate("2017-12-31", now)).toBe(false);
-    expect(isSelectableBirthdate("2018-01-01", now)).toBe(true);
+    expect(isSelectableBirthdate("2007-01-01", now)).toBe(false);
+    expect(isSelectableBirthdate("2007-01-02", now)).toBe(true);
+  });
+
+  it("AC-1.6 윤일·말일: now = 2028-02-29이면 하한 '2008-03-01', now = 2027-02-28이면 하한 '2007-03-01'이다", () => {
+    expect(toIsoDate(getBirthdateRange(new Date(2028, 1, 29, 9)).min)).toBe(
+      "2008-03-01"
+    );
+    expect(toIsoDate(getBirthdateRange(new Date(2027, 1, 28, 9)).min)).toBe(
+      "2007-03-01"
+    );
   });
 
   it("AC-1.6 형식이 틀리거나 달력상 무효인 문자열은 선택할 수 없다", () => {
@@ -121,9 +133,9 @@ describe("AC-1.6 생년월일 허용 범위", () => {
   it("AC-1.6 isWithinRange는 양 끝을 포함하는 일 단위 판정이다(시각 무시)", () => {
     const range = getBirthdateRange(FIXED_NOW);
 
-    expect(isWithinRange(new Date(2017, 0, 1, 23, 59), range)).toBe(true);
+    expect(isWithinRange(new Date(2006, 9, 19, 23, 59), range)).toBe(true);
     expect(isWithinRange(new Date(2026, 9, 18, 23, 59), range)).toBe(true);
-    expect(isWithinRange(new Date(2016, 11, 31, 23, 59), range)).toBe(false);
+    expect(isWithinRange(new Date(2006, 9, 18, 23, 59), range)).toBe(false);
     expect(isWithinRange(new Date(2026, 9, 19, 0, 0), range)).toBe(false);
   });
 });
@@ -210,5 +222,32 @@ describe("G-5 date 기본 연산", () => {
     expect(
       compareDay(new Date(2026, 9, 19, 0), new Date(2026, 9, 18, 23))
     ).toBe(1);
+  });
+});
+
+// 학년 기준 검진(2026-12-10)의 날짜 도우미
+describe("wholeMonthsBetween·schoolYearRange", () => {
+  it.each([
+    ["2020-05-10", "2027-03-01", 81],
+    ["2020-05-10", "2027-05-10", 84],
+    ["2020-05-10", "2027-05-09", 83],
+    ["2020-01-31", "2020-02-29", 0],
+    ["2020-01-31", "2020-03-31", 2],
+    ["2027-03-01", "2020-05-10", -82],
+  ])(
+    "wholeMonthsBetween(%s, %s) → %i(만 나이처럼 일이 모자라면 한 달 덜 찼다)",
+    (from, to, expected) => {
+      expect(wholeMonthsBetween(day(from), day(to))).toBe(expected);
+    }
+  );
+
+  it("schoolYearRange(2027)은 2027-03-01 ~ 2028-02-29(윤년 말일)이고, 2026은 2026-03-01 ~ 2027-02-28이다", () => {
+    const leap = schoolYearRange(2027);
+    expect(toIsoDate(leap.min)).toBe("2027-03-01");
+    expect(toIsoDate(leap.max)).toBe("2028-02-29");
+    const common = schoolYearRange(2026);
+    expect(toIsoDate(common.min)).toBe("2026-03-01");
+    expect(toIsoDate(common.max)).toBe("2027-02-28");
+    expect(leap.min.getHours()).toBe(0);
   });
 });

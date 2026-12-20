@@ -60,20 +60,23 @@ describe("R2-01 떠난 탭 화면의 inert(useBlurInert)", () => {
     expect(inertOf("second")).toBe(true);
   });
 
-  it("R2-01 네이티브 구현(no-op)은 props를 더하지 않아 앱의 세 화면 셸(screen-home·schedule·settings)에 inert가 없다(네이티브는 react-native-screens가 떠난 화면을 분리한다)", async () => {
+  it("R2-01 네이티브 구현(no-op)은 props를 더하지 않아 앱의 네 화면 셸(screen-home·schedule·checkups·settings)에 inert가 없다(네이티브는 react-native-screens가 떠난 화면을 분리한다)", async () => {
     const { result } = await renderHook(() => useNativeBlurInert());
     expect(result.current).toEqual({});
 
     await renderApp({ initialUrl: "/" });
     expect(await screen.findByTestId("screen-home")).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole("button", { name: "접종 일정" }));
+    await fireEvent.press(screen.getByRole("button", { name: "접종" }));
     expect(await screen.findByTestId("screen-schedule")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("button", { name: "검진" }));
+    expect(await screen.findByTestId("screen-checkups")).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("button", { name: "설정" }));
     expect(await screen.findByTestId("screen-settings")).toBeOnTheScreen();
 
     for (const testID of [
       "screen-home",
       "screen-schedule",
+      "screen-checkups",
       "screen-settings",
     ]) {
       expect(

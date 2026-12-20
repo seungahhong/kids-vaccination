@@ -7,6 +7,8 @@ import {
 
 import type { StorageKey } from "@/lib/storage";
 
+import { E2E_ORIGIN, E2E_WS_ORIGIN } from "./server";
+
 // E2E 공용 fixture(설계서 §9.8, PRD §2.3.0 ENV-E2E).
 // - page: 모든 테스트의 기본 시계를 2026-10-18 10:00(KST)로 고정한다. 시계가 다른 AC는 goto 전에 다시 부른다.
 // - seed: "저장값 X" 전제를 localStorage에 1회만 주입한다(reload 시 재주입하지 않아 사용자 변경이 보존된다).
@@ -15,7 +17,12 @@ import type { StorageKey } from "@/lib/storage";
 
 export const FIXED_NOW = new Date("2026-10-18T10:00:00+09:00");
 
-export type ScreenName = "home" | "schedule" | "settings";
+/**
+ * 화면 컨테이너 screen-{이름}. schedule = 접종 탭(/schedule), checkups = 검진 탭(/checkups, 2026-12-13 탭 분리).
+ * questionnaire는 탭 바에 버튼이 없는 숨은 탭 화면이다(2026-12-13)
+ */
+export type ScreenName =
+  "home" | "schedule" | "checkups" | "settings" | "questionnaire";
 export type SeedValues = Partial<Record<StorageKey, string>>;
 
 type Fixtures = {
@@ -56,10 +63,28 @@ export const test = base.extend<Fixtures>({
 export const LIGHT_BG = "rgb(255, 248, 241)";
 export const DARK_BG = "rgb(33, 26, 26)";
 
-/** 하단 탭의 한국어 접근 이름(탭 순서) */
-export const TAB_NAMES_KO = ["홈", "접종 일정", "설정"] as const;
+/** 하단 탭의 한국어 라벨(탭 순서). 접종·검진은 2026-12-13에 일정 탭을 나눈 것이다 */
+export const TAB_NAMES_KO = ["홈", "접종", "검진", "설정"] as const;
 
-/** role=tab 요소가 정확히 names 개수이고 접근 이름이 순서대로 일치한다 */
+/** 정규식 특수문자를 글자로 */
+function escapeRegExp(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/**
+ * 라벨이 name인 하단 탭의 접근 이름 정규식. 접종·검진 탭은 "곧" 항목이 있으면 이름 뒤에 건수가 붙는다
+ * ("접종, 곧 12건", 2026-12-13 탭 배지). 그 덧붙임은 라벨 뒤 쉼표(, 、 ，)부터다. 건수까지 보려면 정확한 문자열로 단언한다
+ */
+export function tabName(name: string): RegExp {
+  return new RegExp(`^${escapeRegExp(name)}([,、，].*)?$`);
+}
+
+/** 라벨이 name인 하단 탭(role=tab, 배지 건수 덧붙임과 무관) */
+export function tabOf(page: Page, name: string): Locator {
+  return page.getByRole("tab", { name: tabName(name) });
+}
+
+/** role=tab 요소가 정확히 names 개수이고 접근 이름이 순서대로 그 라벨(+ 배지 건수 덧붙임)이다 */
 export async function expectTabsInOrder(
   page: Page,
   names: readonly string[]
@@ -67,7 +92,7 @@ export async function expectTabsInOrder(
   const tabs = page.getByRole("tab");
   await expect(tabs).toHaveCount(names.length);
   for (const [index, name] of names.entries()) {
-    await expect(tabs.nth(index)).toHaveAccessibleName(name);
+    await expect(tabs.nth(index)).toHaveAccessibleName(tabName(name));
   }
 }
 
@@ -93,6 +118,9 @@ export async function readStorage(
 
 /** 저장된 아이 목록 키(FR-16, U-29: 버전이 붙은 JSON) */
 export const CHILDREN_KEY = "vaccination-app-children";
+
+/** 저장된 문진표 답 키(2026-12-13: 아이 목록 다음의 두 번째 버전이 붙은 JSON) */
+export const QUESTIONNAIRES_KEY = "vaccination-app-questionnaires";
 
 /** localStorage의 아이 목록을 JSON으로 읽는다(없으면 null) */
 export async function readChildren(page: Page): Promise<unknown> {
@@ -126,8 +154,8 @@ export async function birthdateParts(scope: Locator): Promise<string[]> {
   );
 }
 
-/** AC-17.2가 허용하는 origin: 개발 서버(http)와 그 HMR 소켓(ws) */
-const LOCAL_ORIGINS = ["http://localhost:8081", "ws://localhost:8081"];
+/** AC-17.2가 허용하는 origin: 개발 서버(http)와 그 HMR 소켓(ws). 포트는 e2e/server.ts(E2E_PORT, 기본 8081)가 정한다 */
+const LOCAL_ORIGINS = [E2E_ORIGIN, E2E_WS_ORIGIN];
 
 /** URL의 origin(파싱할 수 없으면 URL 그대로) */
 function originOf(url: string): string {

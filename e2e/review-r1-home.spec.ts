@@ -109,7 +109,7 @@ test.describe("R1-02 짧은 화면의 홈 스크롤", () => {
   ] as const;
 
   for (const viewport of VIEWPORTS) {
-    test(`R1-02 ${viewport.width}×${viewport.height}에서 홈 본문을 휠로 스크롤하면 제출 버튼이 탭 바에 가리지 않고 온전히 보이며, 눌러 일정 화면으로 이동한다`, async ({
+    test(`R1-02 ${viewport.width}×${viewport.height}에서 홈 본문을 휠로 스크롤하면 제출 버튼이 탭 바에 가리지 않고 온전히 보이며, 눌러 접종 화면(/schedule)으로 이동한다`, async ({
       page,
       screenOf,
     }) => {

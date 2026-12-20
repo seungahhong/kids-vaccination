@@ -15,7 +15,7 @@ import { LEGACY_CHILD_ID, isChildId } from "@/lib/children";
 import { startOfDay, toIsoDate } from "@/lib/date";
 import { planReminders, type ReminderNotification } from "@/lib/reminders";
 import { STORAGE_KEYS } from "@/lib/storage";
-import { VACCINATIONS } from "@/lib/vaccinationData";
+import { SCHEDULE_ENTRIES } from "@/lib/vaccinationData";
 import type { Child } from "@/types";
 import {
   day,
@@ -25,7 +25,7 @@ import {
   spyAppState,
 } from "../../../test-utils/render";
 
-// 접종 알림 Provider(2026-12-05): 계획(planReminders)을 기기 예약(ReminderScheduler)과 맞춘다. 예약 어댑터는 가짜로 주입한다.
+// 접종·검진 알림 Provider(2026-12-05, 2026-12-10 검진 추가): 계획(planReminders, 접종 + 검진 SCHEDULE_ENTRIES)을 기기 예약(ReminderScheduler)과 맞춘다. 예약 어댑터는 가짜로 주입한다.
 // 생년월일은 예전 키(vaccination-app-birthdate)로 시드하면 아이 1명으로 열린다(ChildrenContext 이전 규칙).
 
 restoreDefaultImplementationAfterEach(jest.mocked(AppState.addEventListener));
@@ -102,15 +102,15 @@ describe("RemindersProvider 동기화", () => {
     await waitFor(() => expect(replaceAll).toHaveBeenCalled());
     expect(result.current.enabled).toBe(true);
     expect(requestPermission).toHaveBeenCalledTimes(1);
-    expect(requestPermission).toHaveBeenCalledWith("접종 알림");
+    expect(requestPermission).toHaveBeenCalledWith("접종·검진 알림");
     const expected = planReminders(
       [legacyChild("2026-04-30")],
-      VACCINATIONS,
+      SCHEDULE_ENTRIES,
       "ko",
       FIXED_NOW
     ).map((reminder) => reminder.day);
     expect(lastScheduledDays()).toEqual(expected);
-    expect(replaceAll.mock.calls.at(-1)?.[1]).toBe("접종 알림");
+    expect(replaceAll.mock.calls.at(-1)?.[1]).toBe("접종·검진 알림");
   });
 
   it("아이가 없으면 권한을 묻지 않고 예약을 비운다", async () => {
@@ -171,7 +171,7 @@ describe("RemindersProvider 동기화", () => {
     await seedStorage({ [STORAGE_KEYS.birthdate]: "2026-10-18" });
     const midnightPlan = planReminders(
       [legacyChild("2026-10-18")],
-      VACCINATIONS,
+      SCHEDULE_ENTRIES,
       "ko",
       startOfDay(FIXED_NOW)
     ).map((reminder) => reminder.day);
@@ -183,6 +183,10 @@ describe("RemindersProvider 동기화", () => {
     expect(lastScheduledDays()).not.toContain("2026-10-18");
     expect(lastScheduledDays()).toEqual(
       midnightPlan.filter((day) => day !== "2026-10-18")
+    );
+    // 검진도 알린다: 학생 건강검진(초등학교 1학년) 2033-03-01 ~ 2034-02-28의 한 달 전
+    expect(lastScheduledDays()).toEqual(
+      expect.arrayContaining(["2033-02-01", "2034-01-28"])
     );
   });
 

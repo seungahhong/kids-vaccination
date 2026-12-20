@@ -4,16 +4,22 @@ import {
   bgColor,
   collectErrors,
   expect,
+  expectTabsInOrder,
   readChildren,
   type ScreenName,
   type SeedValues,
+  TAB_NAMES_KO,
+  tabOf,
   test,
 } from "./fixtures";
 
-// 일정 화면 E2E 판정 테스트: FR-03(AC-4.6, 5.4, 5.5), FR-04(AC-6.1, 6.2), FR-05(AC-7.1~7.4), FR-06(AC-8.1~8.3, 9.1~9.3),
-// FR-07(AC-10.1), FR-09(AC-12.2), FR-12(AC-16.1), 영속화 공통(AC-18.5), FR-14 접종 완료 체크(AC-19.1~19.5·19.9·19.10).
+// 접종·검진 탭 화면 E2E 판정 테스트: FR-03(AC-4.6, 5.4, 5.5), FR-04(AC-6.1, 6.2), FR-05(AC-7.1~7.4), FR-06(AC-8.1~8.3, 9.1~9.3),
+// FR-07(AC-10.1), FR-09(AC-12.2), FR-12(AC-16.1), 영속화 공통(AC-18.5), FR-14 접종 완료 체크(AC-19.1~19.5·19.9·19.10),
+// 접종·검진 탭 분리(AC-23.1~23.4·23.6, 2026-12-13).
 // 제목은 AC ID로 시작한다(PRD §7.3 집계 규칙).
-// 기준일은 fixture가 고정한 2026-10-18 10:00 KST다. 화면 요소는 screenOf('schedule') 범위에서 찾는다(AD-08).
+// 2026-12-13 사용자 결정으로 일정 화면이 하단 탭 둘로 나뉘었다(종류 필터는 없앴다): 접종 탭 /schedule(screen-schedule)은 접종 41회차,
+// 검진 탭 /checkups(screen-checkups)는 검진 20회차(영유아 건강검진 8·구강검진 4·학생 건강검진 4·초등학생 구강검진 4)만 보인다.
+// 기준일은 fixture가 고정한 2026-10-18 10:00 KST다. 화면 요소는 screenOf('schedule')·screenOf('checkups') 범위에서 찾는다(AD-08).
 // 카드는 컨테이너 schedule-card-{id}(role 없음) 안의 토글 버튼 card-toggle(role=button, aria-expanded)과
 // 펼쳤을 때만 있는 형제 영역 card-details로 판정한다(U-02, 설계서 §9.8 규약 7).
 
@@ -23,11 +29,14 @@ const CARD_SELECTOR = '[data-testid^="schedule-card-"]';
 const GROUP_HEADER_SELECTOR = '[data-testid^="group-header-"]';
 const EMPTY_TEXT_KO = "생년월일을 먼저 입력해주세요";
 const DISCLAIMER_KO =
-  "이 정보는 참고용이며, 정확한 내용은 소아과 의사와 상담하세요.";
+  "이 정보는 참고용이며, 정확한 내용은 의료진과 상담하세요.";
 const DISCLAIMER_JA =
-  "この情報は参考用です。正確な内容は小児科医にご相談ください。";
-// 2026-04-30 출생·필터 "전체"의 화면 순서(AC-6.1, U-13·U-15): 접종할 구역(출생 시 RSV 항체주사 ~ 만 12세 6개월 HPV 2차)
+  "この情報は参考用です。正確な内容は医療機関にご相談ください。";
+// 2026-04-30 출생·접종 탭·필터 "전체"의 화면 순서(AC-6.1, U-13·U-15): 접종할 구역(출생 시 RSV 항체주사 ~ 만 12세 6개월 HPV 2차)
 // 다음 지난 구역(출생 시~생후 4개월). 출생 시(group-header-0)는 두 구역에 나뉘어 두 번 나온다.
+const GROUP_MONTHS = [
+  0, 6, 7, 12, 15, 18, 24, 48, 72, 132, 144, 150, 0, 1, 2, 4,
+] as const;
 const GROUP_LABELS_KO = [
   "출생 시",
   "생후 6개월",
@@ -64,24 +73,59 @@ const GROUP_LABELS_JA = [
   "生後2ヶ月",
   "生後4ヶ月",
 ] as const;
-const PAST_SECTION_KO = "지난 접종";
-const PAST_SECTION_JA = "過去の接種";
+/** AC-6.1 그룹별 카드 수(접종할 구역 12개 + 지난 구역 4개) */
+const GROUP_CARD_COUNTS = [
+  1, 7, 1, 7, 2, 1, 1, 3, 1, 1, 2, 1, 2, 1, 5, 5,
+] as const;
+/** "전체"의 접종할 구역 그룹 수(AC-6.1 앞 12개) */
+const UPCOMING_GROUP_COUNT = 12;
+/** 접종할 구역의 마지막 그룹 헤더(만 12세 6개월, HPV 2차) */
+const LAST_UPCOMING_HEADER = "group-header-150";
+const PAST_SECTION_KO = "지난 일정";
+const PAST_SECTION_JA = "過去の日程";
+/** 접종 탭 카드 수(2026-04-30 출생, 기준일 2026-10-18): 전체 41 = 접종할 구역 28(곧 접종 8 + 예정 20) + 지난 13 */
+const TOTAL_CARDS = 41;
+const UPCOMING_CARDS = 28;
+const PAST_CARDS = 13;
+/** 검진 탭 카드 수(같은 아이): 전체 20 = 곧 검진 1(infant-checkup-2) + 예정 18 + 지난 1(infant-checkup-1) */
+const CHECKUP_CARDS = 20;
 
 type FilterKey = "all" | "upcoming" | "past";
 type ScreenOf = (name: ScreenName) => Locator;
 
-/** 저장값을 넣고(선택) /schedule로 진입해 일정 화면 컨테이너를 돌려준다 */
+/** 저장값을 넣고(선택) 탭 경로로 진입해 그 화면 컨테이너를 돌려준다. 기본은 접종 탭(/schedule) */
+async function openScreen(
+  page: Page,
+  screenOf: ScreenOf,
+  name: "schedule" | "checkups",
+  seed?: (values: SeedValues) => Promise<void>,
+  values?: SeedValues
+): Promise<Locator> {
+  if (seed && values) await seed(values);
+  await page.goto(`/${name}`);
+  const screen = screenOf(name);
+  await expect(screen).toBeVisible();
+  return screen;
+}
+
+/** 저장값을 넣고(선택) 접종 탭(/schedule)으로 진입해 그 화면 컨테이너를 돌려준다 */
 async function openSchedule(
   page: Page,
   screenOf: ScreenOf,
   seed?: (values: SeedValues) => Promise<void>,
   values?: SeedValues
 ): Promise<Locator> {
-  if (seed && values) await seed(values);
-  await page.goto("/schedule");
-  const schedule = screenOf("schedule");
-  await expect(schedule).toBeVisible();
-  return schedule;
+  return openScreen(page, screenOf, "schedule", seed, values);
+}
+
+/** 저장값을 넣고(선택) 검진 탭(/checkups)으로 진입해 그 화면 컨테이너를 돌려준다 */
+async function openCheckups(
+  page: Page,
+  screenOf: ScreenOf,
+  seed?: (values: SeedValues) => Promise<void>,
+  values?: SeedValues
+): Promise<Locator> {
+  return openScreen(page, screenOf, "checkups", seed, values);
 }
 
 function cards(scope: Locator): Locator {
@@ -157,7 +201,7 @@ async function groupLayout(scope: Locator): Promise<GroupLayout> {
 // FR-03 일정 계산 (US-4, US-5)
 // ---------------------------------------------------------------------------
 
-test("AC-4.6 생년월일 2024-01-31을 저장하고 일정 화면을 보면 hepb-2 날짜가 '2024년 2월 29일'(원본 결함이면 3월 2일), dtap-1이 '2024년 3월 31일'이고 카드가 총 41개다", async ({
+test("AC-4.6 생년월일 2024-01-31을 저장하고 접종 탭을 보면 hepb-2 날짜가 '2024년 2월 29일'(원본 결함이면 3월 2일), dtap-1이 '2024년 3월 31일'이고 카드가 접종 41개다", async ({
   page,
   seed,
   screenOf,
@@ -173,10 +217,10 @@ test("AC-4.6 생년월일 2024-01-31을 저장하고 일정 화면을 보면 hep
   await expect(
     card(schedule, "dtap-1").getByTestId("schedule-date")
   ).toHaveText("2024년 3월 31일");
-  await expect(cards(schedule)).toHaveCount(41);
+  await expect(cards(schedule)).toHaveCount(TOTAL_CARDS);
 });
 
-test("AC-5.4 생년월일 2026-04-30·필터 전체이면 카드 내 배지가 지남 13·곧 접종 8·예정 20이고 bcg-1은 지남, hepb-3은 곧 접종, hib-4는 예정이다", async ({
+test("AC-5.4 생년월일 2026-04-30·필터 전체이면 접종 탭 카드 내 배지가 지남 13·곧 접종 8·예정 20이고 bcg-1은 지남, hepb-3은 곧 접종, hib-4는 예정이며, 검진 탭은 지남 1·곧 검진 1(infant-checkup-2)·예정 18다", async ({
   page,
   seed,
   screenOf,
@@ -185,10 +229,11 @@ test("AC-5.4 생년월일 2026-04-30·필터 전체이면 카드 내 배지가 �
     [BIRTHDATE_KEY]: "2026-04-30",
   });
 
-  await expect(cards(schedule)).toHaveCount(41);
-  await expect(schedule.getByTestId("status-badge")).toHaveCount(41);
-  await expect(badges(schedule, "지남")).toHaveCount(13);
+  await expect(cards(schedule)).toHaveCount(TOTAL_CARDS);
+  await expect(schedule.getByTestId("status-badge")).toHaveCount(TOTAL_CARDS);
+  await expect(badges(schedule, "지남")).toHaveCount(PAST_CARDS);
   await expect(badges(schedule, "곧 접종")).toHaveCount(8);
+  await expect(badges(schedule, "곧 검진")).toHaveCount(0);
   await expect(badges(schedule, "예정")).toHaveCount(20);
   await expect(card(schedule, "bcg-1").getByTestId("status-badge")).toHaveText(
     "지남"
@@ -199,9 +244,25 @@ test("AC-5.4 생년월일 2026-04-30·필터 전체이면 카드 내 배지가 �
   await expect(card(schedule, "hib-4").getByTestId("status-badge")).toHaveText(
     "예정"
   );
+
+  await tabOf(page, "검진").click();
+  const checkups = screenOf("checkups");
+  await expect(checkups).toBeVisible();
+  await expect(cards(checkups)).toHaveCount(CHECKUP_CARDS);
+  await expect(checkups.getByTestId("status-badge")).toHaveCount(CHECKUP_CARDS);
+  await expect(badges(checkups, "지남")).toHaveCount(1);
+  await expect(badges(checkups, "곧 검진")).toHaveCount(1);
+  await expect(badges(checkups, "곧 접종")).toHaveCount(0);
+  await expect(badges(checkups, "예정")).toHaveCount(18);
+  await expect(
+    card(checkups, "infant-checkup-1").getByTestId("status-badge")
+  ).toHaveText("지남");
+  await expect(
+    card(checkups, "infant-checkup-2").getByTestId("status-badge")
+  ).toHaveText("곧 검진");
 });
 
-test("AC-5.5 오늘(2026-10-18) 출생이면 bcg-1·hepb-1 배지가 곧 접종, hepb-2는 '2026년 11월 18일'·예정이고 배지가 지남 0·곧 접종 3(bcg-1·hepb-1·nirsevimab-1)·예정 38이다", async ({
+test("AC-5.5 오늘(2026-10-18) 출생이면 bcg-1·hepb-1 배지가 곧 접종, hepb-2는 '2026년 11월 18일'·예정이고 접종 탭 배지가 지남 0·곧 접종 3(bcg-1·hepb-1·nirsevimab-1)·예정 38, 검진 탭 배지가 지남 0·곧 검진 1(infant-checkup-1)·예정 19다", async ({
   page,
   seed,
   screenOf,
@@ -222,17 +283,31 @@ test("AC-5.5 오늘(2026-10-18) 출생이면 bcg-1·hepb-1 배지가 곧 접종,
   await expect(card(schedule, "hepb-2").getByTestId("status-badge")).toHaveText(
     "예정"
   );
-  await expect(schedule.getByTestId("status-badge")).toHaveCount(41);
+  await expect(schedule.getByTestId("status-badge")).toHaveCount(TOTAL_CARDS);
   await expect(badges(schedule, "지남")).toHaveCount(0);
   await expect(badges(schedule, "곧 접종")).toHaveCount(3);
+  await expect(
+    card(schedule, "nirsevimab-1").getByTestId("status-badge")
+  ).toHaveText("곧 접종");
   await expect(badges(schedule, "예정")).toHaveCount(38);
+
+  await tabOf(page, "검진").click();
+  const checkups = screenOf("checkups");
+  await expect(checkups).toBeVisible();
+  await expect(checkups.getByTestId("status-badge")).toHaveCount(CHECKUP_CARDS);
+  await expect(badges(checkups, "지남")).toHaveCount(0);
+  await expect(badges(checkups, "곧 검진")).toHaveCount(1);
+  await expect(
+    card(checkups, "infant-checkup-1").getByTestId("status-badge")
+  ).toHaveText("곧 검진");
+  await expect(badges(checkups, "예정")).toHaveCount(19);
 });
 
 // ---------------------------------------------------------------------------
 // FR-04 월령 그룹 (US-6)
 // ---------------------------------------------------------------------------
 
-test("AC-6.1 생년월일 2026-04-30·필터 전체이면 그룹 헤더가 접종할 출생 시~만 12세 6개월, 구역 제목 '지난 접종'(heading), 지난 출생 시~생후 4개월 순서로 16개, 그룹별 카드 수가 1·7·1·7·2·1·1·3·1·1·2·1·2·1·5·5이고 생후 2개월 그룹은 dtap-1·ipv-1·hib-1·pcv-1·rv-1이다", async ({
+test("AC-6.1 생년월일 2026-04-30·필터 전체이면 접종 탭의 그룹 헤더가 접종할 출생 시~만 12세 6개월, 구역 제목 '지난 일정'(heading), 지난 출생 시~생후 4개월 순서로 16개, 그룹별 카드 수가 1·7·1·7·2·1·1·3·1·1·2·1·2·1·5·5이고 생후 6개월 그룹은 hepb-3·dtap-3·ipv-3·hib-3·pcv-3·rv-3·flu-1, 생후 2개월 그룹은 dtap-1·ipv-1·hib-1·pcv-1·rv-1, 지난 출생 시 그룹은 bcg-1·hepb-1이다", async ({
   page,
   seed,
   screenOf,
@@ -241,14 +316,29 @@ test("AC-6.1 생년월일 2026-04-30·필터 전체이면 그룹 헤더가 접�
     [BIRTHDATE_KEY]: "2026-04-30",
   });
 
-  await expect(groupHeaders(schedule)).toHaveCount(16);
+  await expect(groupHeaders(schedule)).toHaveCount(GROUP_LABELS_KO.length);
   await expect(groupHeaders(schedule)).toHaveText([...GROUP_LABELS_KO]);
+  expect(
+    await groupHeaders(schedule).evaluateAll((elements) =>
+      elements.map((element) => element.getAttribute("data-testid"))
+    )
+  ).toEqual(GROUP_MONTHS.map((months) => `group-header-${months}`));
   const layout = await groupLayout(schedule);
   expect(layout.map((group) => group.label)).toEqual([...GROUP_LABELS_KO]);
   expect(layout.map((group) => group.cards.length)).toEqual([
-    1, 7, 1, 7, 2, 1, 1, 3, 1, 1, 2, 1, 2, 1, 5, 5,
+    ...GROUP_CARD_COUNTS,
   ]);
   expect(layout[0]?.cards).toEqual(["nirsevimab-1"]);
+  expect(layout[1]?.cards).toEqual([
+    "hepb-3",
+    "dtap-3",
+    "ipv-3",
+    "hib-3",
+    "pcv-3",
+    "rv-3",
+    "flu-1",
+  ]);
+  expect(layout[12]?.cards).toEqual(["bcg-1", "hepb-1"]);
   expect(layout[14]?.cards).toEqual([
     "dtap-1",
     "ipv-1",
@@ -272,14 +362,14 @@ test("AC-6.1 생년월일 2026-04-30·필터 전체이면 그룹 헤더가 접�
         Node.DOCUMENT_POSITION_FOLLOWING) !==
         0,
     [
-      await schedule.getByTestId("group-header-150").elementHandle(),
+      await schedule.getByTestId(LAST_UPCOMING_HEADER).elementHandle(),
       await schedule.getByTestId("group-header-0").last().elementHandle(),
     ] as const
   );
   expect(between).toBe(true);
 });
 
-test("AC-6.2 AC-6.1에 저장값 locale 'ja'를 더하면 그룹 헤더가 出生時~12歳6ヶ月, 出生時~生後4ヶ月 순서의 일본어 라벨이고 구역 제목은 過去の接種다", async ({
+test("AC-6.2 AC-6.1에 저장값 locale 'ja'를 더하면 그룹 헤더가 出生時~12歳6ヶ月, 出生時~生後4ヶ月 순서의 일본어 라벨 16개이고 구역 제목은 過去の日程다", async ({
   page,
   seed,
   screenOf,
@@ -289,7 +379,7 @@ test("AC-6.2 AC-6.1에 저장값 locale 'ja'를 더하면 그룹 헤더가 出�
     [LOCALE_KEY]: "ja",
   });
 
-  await expect(groupHeaders(schedule)).toHaveCount(16);
+  await expect(groupHeaders(schedule)).toHaveCount(GROUP_LABELS_JA.length);
   await expect(groupHeaders(schedule)).toHaveText([...GROUP_LABELS_JA]);
   await expect(pastSection(schedule)).toHaveText(PAST_SECTION_JA);
 });
@@ -298,7 +388,7 @@ test("AC-6.2 AC-6.1에 저장값 locale 'ja'를 더하면 그룹 헤더가 出�
 // FR-05 필터 (US-7)
 // ---------------------------------------------------------------------------
 
-test("AC-7.1 생년월일 2026-04-30으로 처음 진입하면 필터가 전체·예정·지남 3개이고 filter-all만 aria-selected=true이며 카드는 41개다", async ({
+test("AC-7.1 생년월일 2026-04-30으로 접종 탭에 처음 진입하면 필터가 전체·예정·지남 3개이고 filter-all만 aria-selected=true이며 카드는 41개다", async ({
   page,
   seed,
   screenOf,
@@ -312,10 +402,10 @@ test("AC-7.1 생년월일 2026-04-30으로 처음 진입하면 필터가 전체�
   await expect(filters).toHaveCount(3);
   await expect(filters).toHaveText(["전체", "예정", "지남"]);
   await expectSelectedFilter(schedule, "all");
-  await expect(cards(schedule)).toHaveCount(41);
+  await expect(cards(schedule)).toHaveCount(TOTAL_CARDS);
 });
 
-test("AC-7.2 '예정'을 누르면 filter-upcoming만 selected, 카드 28개(곧 접종 8 + 예정 20, 지남 0), 그룹 헤더 12개(출생 시 ~ 만 12세 6개월)이고 구역 제목은 0개다", async ({
+test("AC-7.2 접종 탭에서 '예정'을 누르면 filter-upcoming만 selected, 카드 28개(곧 접종 8 + 예정 20, 지남 0), 그룹 헤더 12개(출생 시 ~ 만 12세 6개월)이고 구역 제목은 0개다", async ({
   page,
   seed,
   screenOf,
@@ -323,22 +413,22 @@ test("AC-7.2 '예정'을 누르면 filter-upcoming만 selected, 카드 28개(곧
   const schedule = await openSchedule(page, screenOf, seed, {
     [BIRTHDATE_KEY]: "2026-04-30",
   });
-  await expect(cards(schedule)).toHaveCount(41);
+  await expect(cards(schedule)).toHaveCount(TOTAL_CARDS);
 
   await schedule.getByRole("tab", { name: "예정", exact: true }).click();
 
   await expectSelectedFilter(schedule, "upcoming");
-  await expect(cards(schedule)).toHaveCount(28);
+  await expect(cards(schedule)).toHaveCount(UPCOMING_CARDS);
   await expect(badges(schedule, "곧 접종")).toHaveCount(8);
   await expect(badges(schedule, "예정")).toHaveCount(20);
   await expect(badges(schedule, "지남")).toHaveCount(0);
-  await expect(groupHeaders(schedule)).toHaveCount(12);
+  await expect(groupHeaders(schedule)).toHaveCount(UPCOMING_GROUP_COUNT);
   await expect(groupHeaders(schedule).first()).toHaveText("출생 시");
   await expect(groupHeaders(schedule).last()).toHaveText("만 12세 6개월");
   await expect(pastSection(schedule)).toHaveCount(0);
 });
 
-test("AC-7.3 '지남'을 누르면 카드 13개 전부 지남이고 그룹 헤더는 출생 시·생후 1·2·4개월 4개이며 구역 제목은 0개이고, 이어서 '전체'를 누르면 카드 41개·filter-all selected로 돌아온다", async ({
+test("AC-7.3 접종 탭에서 '지남'을 누르면 카드 13개 전부 지남이고 그룹 헤더는 출생 시·생후 1·2·4개월 4개이며 구역 제목은 0개이고, 이어서 '전체'를 누르면 카드 41개·filter-all selected로 돌아온다", async ({
   page,
   seed,
   screenOf,
@@ -346,14 +436,15 @@ test("AC-7.3 '지남'을 누르면 카드 13개 전부 지남이고 그룹 헤�
   const schedule = await openSchedule(page, screenOf, seed, {
     [BIRTHDATE_KEY]: "2026-04-30",
   });
-  await expect(cards(schedule)).toHaveCount(41);
+  await expect(cards(schedule)).toHaveCount(TOTAL_CARDS);
 
   await schedule.getByRole("tab", { name: "지남", exact: true }).click();
 
   await expectSelectedFilter(schedule, "past");
-  await expect(cards(schedule)).toHaveCount(13);
-  await expect(schedule.getByTestId("status-badge")).toHaveCount(13);
-  await expect(badges(schedule, "지남")).toHaveCount(13);
+  await expect(cards(schedule)).toHaveCount(PAST_CARDS);
+  await expect(schedule.getByTestId("status-badge")).toHaveCount(PAST_CARDS);
+  await expect(badges(schedule, "지남")).toHaveCount(PAST_CARDS);
+  await expect(card(schedule, "bcg-1")).toHaveCount(1);
   await expect(groupHeaders(schedule)).toHaveText([
     "출생 시",
     "생후 1개월",
@@ -364,11 +455,11 @@ test("AC-7.3 '지남'을 누르면 카드 13개 전부 지남이고 그룹 헤�
 
   await schedule.getByRole("tab", { name: "전체", exact: true }).click();
 
-  await expect(cards(schedule)).toHaveCount(41);
+  await expect(cards(schedule)).toHaveCount(TOTAL_CARDS);
   await expectSelectedFilter(schedule, "all");
 });
 
-test("AC-7.4 오늘 출생(2026-10-18)에서 '지남'을 누르면 카드·그룹 헤더 0개이고 필터 3개와 disclaimer는 그대로이며 schedule-empty는 0개다", async ({
+test("AC-7.4 오늘 출생(2026-10-18)에서 접종 탭의 '지남'을 누르면 카드·그룹 헤더 0개이고 필터 3개와 disclaimer는 그대로이며 schedule-empty는 0개다", async ({
   page,
   seed,
   screenOf,
@@ -376,7 +467,7 @@ test("AC-7.4 오늘 출생(2026-10-18)에서 '지남'을 누르면 카드·그�
   const schedule = await openSchedule(page, screenOf, seed, {
     [BIRTHDATE_KEY]: "2026-10-18",
   });
-  await expect(cards(schedule)).toHaveCount(41);
+  await expect(cards(schedule)).toHaveCount(TOTAL_CARDS);
 
   await schedule.getByRole("tab", { name: "지남", exact: true }).click();
 
@@ -607,7 +698,7 @@ test("AC-10.1 저장값 없이 /schedule에 진입하면 schedule-empty 안에 �
 // FR-09 언어 (US-12)
 // ---------------------------------------------------------------------------
 
-test("AC-12.2 저장값 locale 'ja'·생년월일 2026-04-30이면 제목 予防接種日程, 필터 全て·予定·過去, hepb-3 배지 もうすぐ, bcg-1은 過去·2026年4月30日 ~ 2026年5月30日을 포함하고 disclaimer는 일본어다", async ({
+test("AC-12.2 저장값 locale 'ja'·생년월일 2026-04-30이면 접종 탭 제목 予防接種日程, 필터 全て·予定·過去, hepb-3 배지 もうすぐ, bcg-1은 過去·2026年4月30日 ~ 2026年5月30日을 포함하고 disclaimer는 일본어다", async ({
   page,
   seed,
   screenOf,
@@ -632,7 +723,7 @@ test("AC-12.2 저장값 locale 'ja'·생년월일 2026-04-30이면 제목 予防
 });
 
 // U-15: 분류 배지(필수 = 국가예방접종, 선택 = 학회 권장 비지원 접종). 대비는 a11y.spec.ts의 렌더 대비 스캔이 본다.
-test("U-15 생년월일 2026-04-30이면 카드마다 category-badge가 1개(41개)이고 '선택'은 var-2·nirsevimab-1 2개, '필수'는 39개다", async ({
+test("U-15 생년월일 2026-04-30이면 접종 탭 카드마다 category-badge가 1개(41개, kind-badge는 0개)이고 '선택'은 var-2·nirsevimab-1 2개, '필수'는 39개다", async ({
   page,
   seed,
   screenOf,
@@ -641,8 +732,10 @@ test("U-15 생년월일 2026-04-30이면 카드마다 category-badge가 1개(41�
     [BIRTHDATE_KEY]: "2026-04-30",
   });
 
+  await expect(cards(schedule)).toHaveCount(TOTAL_CARDS);
   const categoryBadges = schedule.getByTestId("category-badge");
-  await expect(categoryBadges).toHaveCount(41);
+  await expect(categoryBadges).toHaveCount(TOTAL_CARDS);
+  await expect(schedule.getByTestId("kind-badge")).toHaveCount(0);
   await expect(categoryBadges.filter({ hasText: /^선택$/ })).toHaveCount(2);
   await expect(categoryBadges.filter({ hasText: /^필수$/ })).toHaveCount(39);
   for (const id of ["var-2", "nirsevimab-1"]) {
@@ -661,8 +754,29 @@ test("U-15 생년월일 2026-04-30이면 카드마다 category-badge가 1개(41�
 
 // U-38(2026-11-30): 일정 화면 제목 아래 안내 줄(2026-12-05 전에는 면책 상자)에 출처를 짧은 바깥 링크로 둔다. 웹은 진짜 <a>(새 탭)이고 앱이 직접 보내는 요청은 없다
 // (AC-17.2가 요청 0건을 본다). 여기서는 링크를 누르지 않는다 — 누르면 테스트가 바깥 누리집에 접속한다.
-// 보조 테스트라 제목이 AC ID로 시작하지 않는다(AC 집계 제외).
-test("U-38 생년월일 2026-04-30이면 제목 아래 안내 줄의 disclaimer-sources에 '출처:'와 링크 2개(질병관리청 → https://nip.kdca.go.kr, 대한소아청소년과학회 → https://www.pediatrics.or.kr)가 새 탭 링크(a, target=_blank, rel noopener)로 있고, 안내 줄은 제목 아래·아이 칩 위이며 Tab 순서는 헤더 언어 버튼 → 링크 2개 → 아이 칩이다(2026-12-05)", async ({
+// 2026-12-13 탭 분리부터 안내 줄의 출처는 그 탭의 것만이다: 접종 탭은 질병관리청·대한소아청소년과학회, 검진 탭은 보건복지부·학교보건법.
+
+/** 출처 링크 하나가 새 탭 <a>(target=_blank, rel noopener)이고 이름·주소가 맞으며 글자에 밑줄이 있다 */
+async function expectSourceLink(
+  link: Locator,
+  name: string,
+  href: string
+): Promise<void> {
+  await expect(link).toHaveAccessibleName(name);
+  await expect(link).toHaveAttribute("href", href);
+  await expect(link).toHaveAttribute("target", "_blank");
+  await expect(link).toHaveAttribute("rel", /noopener/);
+  await expect(link).toHaveAttribute("rel", /noreferrer/);
+  expect(await link.evaluate((node) => node.tagName)).toBe("A");
+  // 색만으로 구분하지 않는다(WCAG 1.4.1): 링크 글자에 밑줄이 있다
+  expect(
+    await link
+      .getByText(name, { exact: true })
+      .evaluate((node) => getComputedStyle(node).textDecorationLine)
+  ).toBe("underline");
+}
+
+test("AC-23.6 U-38 생년월일 2026-04-30이면 접종 탭 제목 아래 안내 줄의 disclaimer-sources에 '출처:'와 링크 2개(질병관리청 → https://nip.kdca.go.kr, 대한소아청소년과학회 → https://www.pediatrics.or.kr)가 새 탭 링크(a, target=_blank, rel noopener noreferrer)로 있고, 안내 줄은 제목 아래·아이 칩 위이며 Tab 순서는 헤더 언어 버튼 → 링크 2개 → 아이 칩이다. 검진 탭 안내 줄은 링크 2개(보건복지부 → https://www.mohw.go.kr, 학교보건법 → 국가법령정보센터 법령 고정 주소)다", async ({
   page,
   seed,
   screenOf,
@@ -675,32 +789,28 @@ test("U-38 생년월일 2026-04-30이면 제목 아래 안내 줄의 disclaimer-
   await expect(sources).toHaveText("출처:질병관리청대한소아청소년과학회");
   const links = sources.getByRole("link");
   await expect(links).toHaveCount(2);
-  for (const [index, name, href] of [
-    [0, "질병관리청", "https://nip.kdca.go.kr"],
-    [1, "대한소아청소년과학회", "https://www.pediatrics.or.kr"],
-  ] as const) {
-    const link = links.nth(index);
-    await expect(link).toHaveAccessibleName(name);
-    await expect(link).toHaveAttribute("href", href);
-    await expect(link).toHaveAttribute("target", "_blank");
-    await expect(link).toHaveAttribute("rel", /noopener/);
-    expect(await link.evaluate((node) => node.tagName)).toBe("A");
-    // 색만으로 구분하지 않는다(WCAG 1.4.1): 링크 글자에 밑줄이 있다
-    expect(
-      await link
-        .getByText(name, { exact: true })
-        .evaluate((node) => getComputedStyle(node).textDecorationLine)
-    ).toBe("underline");
-  }
+  await expectSourceLink(links.nth(0), "질병관리청", "https://nip.kdca.go.kr");
+  await expectSourceLink(
+    links.nth(1),
+    "대한소아청소년과학회",
+    "https://www.pediatrics.or.kr"
+  );
   // 출처 줄은 면책 문구 아래, 아이 칩 위에 있다(제목 아래 안내 줄)
-  const [disclaimerBox, sourcesBox, chipsBox] = await Promise.all([
+  const [titleBox, disclaimerBox, sourcesBox, chipsBox] = await Promise.all([
+    schedule.getByRole("heading", { level: 1 }).boundingBox(),
     schedule.getByTestId("disclaimer").boundingBox(),
     sources.boundingBox(),
     schedule.getByTestId("schedule-child-selector").boundingBox(),
   ]);
-  if (disclaimerBox === null || sourcesBox === null || chipsBox === null) {
-    throw new Error("면책 문구·출처 줄·아이 칩의 boundingBox가 없다");
+  if (
+    titleBox === null ||
+    disclaimerBox === null ||
+    sourcesBox === null ||
+    chipsBox === null
+  ) {
+    throw new Error("제목·면책 문구·출처 줄·아이 칩의 boundingBox가 없다");
   }
+  expect(disclaimerBox.y).toBeGreaterThanOrEqual(titleBox.y + titleBox.height);
   expect(sourcesBox.y + sourcesBox.height).toBeGreaterThan(
     disclaimerBox.y + disclaimerBox.height
   );
@@ -708,14 +818,33 @@ test("U-38 생년월일 2026-04-30이면 제목 아래 안내 줄의 disclaimer-
 
   // Tab 순서: 헤더 언어 버튼 → 출처 링크 2개 → 선택된 아이 칩
   await schedule.getByTestId("header-language-button").focus();
-  await page.keyboard.press("Tab");
-  await expect(links.nth(0)).toBeFocused();
-  await page.keyboard.press("Tab");
-  await expect(links.nth(1)).toBeFocused();
+  for (let index = 0; index < 2; index += 1) {
+    await page.keyboard.press("Tab");
+    await expect(links.nth(index)).toBeFocused();
+  }
   await page.keyboard.press("Tab");
   await expect(
     schedule.getByRole("radio", { name: "2026-04-30" })
   ).toBeFocused();
+
+  // 검진 탭의 안내 줄은 검진 출처 2개만이다
+  await tabOf(page, "검진").click();
+  const checkups = screenOf("checkups");
+  await expect(checkups).toBeVisible();
+  const checkupSources = checkups.getByTestId("disclaimer-sources");
+  await expect(checkupSources).toHaveText("출처:보건복지부학교보건법");
+  const checkupLinks = checkupSources.getByRole("link");
+  await expect(checkupLinks).toHaveCount(2);
+  await expectSourceLink(
+    checkupLinks.nth(0),
+    "보건복지부",
+    "https://www.mohw.go.kr"
+  );
+  await expectSourceLink(
+    checkupLinks.nth(1),
+    "학교보건법",
+    "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%ED%95%99%EA%B5%90%EB%B3%B4%EA%B1%B4%EB%B2%95"
+  );
 });
 
 test("AC-16.1 생년월일 2026-04-30이면 disclaimer가 1개(한국어 문구)이고 DOM 순서상 화면 제목(h1) 뒤, 아이 선택(schedule-child-selector)·필터 filter-all·첫 카드 nirsevimab-1 앞(boundingBox y가 더 작음)에 있다(제목 아래 안내 줄, 2026-12-05)", async ({
@@ -807,8 +936,8 @@ test("AC-18.5 저장값 생년월일 'abc'(손상)로 /schedule에 진입하면 
 
 // ---------------------------------------------------------------------------
 // FR-14 접종 완료 체크 (US-19, U-19~U-22)
-// 2026-04-30 출생: hepb-3 = 생후 6개월 그룹 첫 카드(곧 접종), 그 다음 dtap-3·ipv-3, bcg-1 = 지난 구역 첫 카드.
-// 체크박스는 곧 접종·예정 카드 28개에만 있다. 지난 카드 13개는 체크박스 없이 배지만 보인다(U-34).
+// 2026-04-30 출생·접종 탭: hepb-3 = 생후 6개월 그룹(두 번째 그룹) 첫 카드(곧 접종), 그 다음 dtap-3·ipv-3, bcg-1 = 지난 구역 첫 카드.
+// 체크박스는 곧 접종·예정 카드 28개에만 있다. 지난 카드 13개는 체크박스 없이 배지만 보인다(U-34). 검진 카드의 체크는 AC-23.4가 본다.
 // ---------------------------------------------------------------------------
 
 // 예전(v1.6까지) 완료 기록 키. 시드하면 생년월일과 함께 아이 1명으로 옮겨진다(U-29). 이후 완료 기록은 아이 목록 JSON 안에 있다
@@ -824,10 +953,10 @@ async function completedOf(page: Page): Promise<unknown> {
     ? first.completed
     : null;
 }
-const COMPLETED_SECTION_KO = "접종 완료";
+const COMPLETED_SECTION_KO = "완료한 일정";
 const OUTLINE_SELECTOR = `${GROUP_HEADER_SELECTOR}, [data-testid="schedule-completed-section"], [data-testid="schedule-past-section"]`;
 /** "전체"의 접종할 구역 그룹 헤더(AC-6.1 앞 12개) */
-const UPCOMING_HEADERS = [0, 6, 7, 12, 15, 18, 24, 48, 72, 132, 144, 150].map(
+const UPCOMING_HEADERS = GROUP_MONTHS.slice(0, UPCOMING_GROUP_COUNT).map(
   (months) => `group-header-${months}`
 );
 
@@ -861,7 +990,7 @@ async function cardOrder(scope: Locator): Promise<string[]> {
   return (await groupLayout(scope)).flatMap((group) => group.cards);
 }
 
-test("AC-19.1 생년월일 2026-04-30이면 곧 접종·예정 카드마다 완료 체크박스(role checkbox, aria-checked=false)가 있어 28개이고(카드는 41개, 지난 카드 13개에는 없음), hepb-3 체크박스('B형간염 3차: 접종 완료')를 누르면 aria-checked=true·배지 '완료'·저장된 그 아이의 완료 기록이 [hepb-3]이며 새로고침 뒤에도 체크가 유지된다", async ({
+test("AC-19.1 생년월일 2026-04-30이면 접종 탭의 곧 접종·예정 카드마다 완료 체크박스(role checkbox, aria-checked=false)가 있어 28개이고(카드는 41개, 지난 카드 13개에는 없음), hepb-3 체크박스('B형간염 3차: 접종 완료')를 누르면 aria-checked=true·배지 '완료'·저장된 그 아이의 완료 기록이 [hepb-3]이며 새로고침 뒤에도 체크가 유지된다", async ({
   page,
   seed,
   screenOf,
@@ -869,9 +998,11 @@ test("AC-19.1 생년월일 2026-04-30이면 곧 접종·예정 카드마다 완�
   const schedule = await openSchedule(page, screenOf, seed, {
     [BIRTHDATE_KEY]: "2026-04-30",
   });
-  await expect(cards(schedule)).toHaveCount(41);
-  await expect(schedule.getByRole("checkbox")).toHaveCount(28);
-  await expect(schedule.getByTestId("complete-checkbox")).toHaveCount(28);
+  await expect(cards(schedule)).toHaveCount(TOTAL_CARDS);
+  await expect(schedule.getByRole("checkbox")).toHaveCount(UPCOMING_CARDS);
+  await expect(schedule.getByTestId("complete-checkbox")).toHaveCount(
+    UPCOMING_CARDS
+  );
   await expect(
     schedule.locator('[role="checkbox"][aria-checked="true"]')
   ).toHaveCount(0);
@@ -899,7 +1030,7 @@ test("AC-19.1 생년월일 2026-04-30이면 곧 접종·예정 카드마다 완�
   await expect(completedSection(schedule)).toHaveCount(1);
 });
 
-test("AC-19.2 '전체'에서 hepb-3을 체크하면 hepb-3이 접종할 구역에서 빠져 '지난 접종' 바로 위의 '접종 완료' 구역(heading level 2, 생후 6개월 그룹)으로 가고, 그룹별 카드 수가 1·6·1·7·2·1·1·3·1·1·2·1·1·2·1·5·5(카드 41개 그대로)다", async ({
+test("AC-19.2 '전체'에서 hepb-3을 체크하면 hepb-3이 접종할 구역에서 빠져 '지난 일정' 바로 위의 '완료한 일정' 구역(heading level 2, 생후 6개월 그룹)으로 가고, 그룹별 카드 수가 1·6·1·7·2·1·1·3·1·1·2·1·1·2·1·5·5(카드 41개 그대로)다", async ({
   page,
   seed,
   screenOf,
@@ -907,7 +1038,7 @@ test("AC-19.2 '전체'에서 hepb-3을 체크하면 hepb-3이 접종할 구역�
   const schedule = await openSchedule(page, screenOf, seed, {
     [BIRTHDATE_KEY]: "2026-04-30",
   });
-  await expect(cards(schedule)).toHaveCount(41);
+  await expect(cards(schedule)).toHaveCount(TOTAL_CARDS);
 
   await checkboxOf(schedule, "hepb-3").click();
 
@@ -930,11 +1061,14 @@ test("AC-19.2 '전체'에서 hepb-3을 체크하면 hepb-3이 접종할 구역�
     1, 6, 1, 7, 2, 1, 1, 3, 1, 1, 2, 1, 1, 2, 1, 5, 5,
   ]);
   expect(layout[1]?.cards[0]).toBe("dtap-3");
-  expect(layout[12]).toEqual({ label: "생후 6개월", cards: ["hepb-3"] });
-  await expect(cards(schedule)).toHaveCount(41);
+  expect(layout[UPCOMING_GROUP_COUNT]).toEqual({
+    label: "생후 6개월",
+    cards: ["hepb-3"],
+  });
+  await expect(cards(schedule)).toHaveCount(TOTAL_CARDS);
 });
 
-test("AC-19.3 '예정'에서 hepb-3을 체크하면 hepb-3이 맨 아래 '접종 완료' 구역의 마지막 카드가 되고 카드는 28개 그대로이며 '지난 접종' 구역 제목은 0개다", async ({
+test("AC-19.3 '예정'에서 hepb-3을 체크하면 hepb-3이 맨 아래 '완료한 일정' 구역의 마지막 카드가 되고 카드는 28개 그대로이며 '지난 일정' 구역 제목은 0개다", async ({
   page,
   seed,
   screenOf,
@@ -943,16 +1077,16 @@ test("AC-19.3 '예정'에서 hepb-3을 체크하면 hepb-3이 맨 아래 '접종
     [BIRTHDATE_KEY]: "2026-04-30",
   });
   await schedule.getByRole("tab", { name: "예정", exact: true }).click();
-  await expect(cards(schedule)).toHaveCount(28);
+  await expect(cards(schedule)).toHaveCount(UPCOMING_CARDS);
 
   await checkboxOf(schedule, "hepb-3").click();
 
   await expect(completedSection(schedule)).toHaveCount(1);
-  await expect(cards(schedule)).toHaveCount(28);
+  await expect(cards(schedule)).toHaveCount(UPCOMING_CARDS);
   const order = await cardOrder(schedule);
   expect(order[order.length - 1]).toBe("hepb-3");
   expect((await outline(schedule)).slice(-3)).toEqual([
-    "group-header-150",
+    LAST_UPCOMING_HEADER,
     "schedule-completed-section",
     "group-header-6",
   ]);
@@ -963,7 +1097,7 @@ test("AC-19.3 '예정'에서 hepb-3을 체크하면 hepb-3이 맨 아래 '접종
   );
 });
 
-test("AC-19.4 저장값 완료 '2026-04-30|hepb-3'에서 hepb-3 체크를 해제하면 생후 6개월 그룹 첫 자리로 돌아오고 배지가 '곧 접종', '접종 완료' 구역 제목 0개, 그 아이의 완료 기록이 []이다", async ({
+test("AC-19.4 저장값 완료 '2026-04-30|hepb-3'에서 hepb-3 체크를 해제하면 생후 6개월 그룹 첫 자리로 돌아오고 배지가 '곧 접종', '완료한 일정' 구역 제목 0개, 그 아이의 완료 기록이 []이다", async ({
   page,
   seed,
   screenOf,
@@ -992,7 +1126,7 @@ test("AC-19.4 저장값 완료 '2026-04-30|hepb-3'에서 hepb-3 체크를 해제
   await expect.poll(() => completedOf(page)).toEqual([]);
 });
 
-test("AC-19.5 지난 카드 13개에는 완료 체크박스가 없다(U-34). 저장값 완료 '2026-04-30|bcg-1'이면 bcg-1은 지난 구역 첫 카드 자리에서 배지 '완료', 기록이 없는 나머지 지난 카드 12개는 배지 '지남'이고 '접종 완료' 구역 제목은 0개이며, '지남' 필터에서는 체크박스가 0개다", async ({
+test("AC-19.5 접종 탭의 지난 카드 13개에는 완료 체크박스가 없다(U-34). 저장값 완료 '2026-04-30|bcg-1'이면 bcg-1은 지난 구역 첫 카드 자리에서 배지 '완료', 기록이 없는 나머지 지난 카드 12개는 배지 '지남'이고 '완료한 일정' 구역 제목은 0개이며, '지남' 필터에서는 체크박스가 0개다", async ({
   page,
   seed,
   screenOf,
@@ -1001,9 +1135,9 @@ test("AC-19.5 지난 카드 13개에는 완료 체크박스가 없다(U-34). 저
     [BIRTHDATE_KEY]: "2026-04-30",
     [COMPLETED_KEY]: "2026-04-30|bcg-1",
   });
-  await expect(cards(schedule)).toHaveCount(41);
-  const past = (await cardOrder(schedule)).slice(28);
-  expect(past).toHaveLength(13);
+  await expect(cards(schedule)).toHaveCount(TOTAL_CARDS);
+  const past = (await cardOrder(schedule)).slice(UPCOMING_CARDS);
+  expect(past).toHaveLength(PAST_CARDS);
   expect(past[0]).toBe("bcg-1");
 
   for (const id of past) {
@@ -1013,7 +1147,7 @@ test("AC-19.5 지난 카드 13개에는 완료 체크박스가 없다(U-34). 저
       id === "bcg-1" ? "완료" : "지남"
     );
   }
-  await expect(schedule.getByRole("checkbox")).toHaveCount(28);
+  await expect(schedule.getByRole("checkbox")).toHaveCount(UPCOMING_CARDS);
   await expect(
     schedule.locator('[role="checkbox"][aria-checked="true"]')
   ).toHaveCount(0);
@@ -1022,7 +1156,7 @@ test("AC-19.5 지난 카드 13개에는 완료 체크박스가 없다(U-34). 저
 
   await schedule.getByRole("tab", { name: "지남", exact: true }).click();
 
-  await expect(cards(schedule)).toHaveCount(13);
+  await expect(cards(schedule)).toHaveCount(PAST_CARDS);
   await expect(schedule.getByRole("checkbox")).toHaveCount(0);
   await expect(card(schedule, "bcg-1").getByTestId("status-badge")).toHaveText(
     "완료"
@@ -1041,7 +1175,7 @@ test("AC-19.9 키보드: hepb-3 체크박스에서 Space를 누르면 체크되�
   const schedule = await openSchedule(page, screenOf, seed, {
     [BIRTHDATE_KEY]: "2026-04-30",
   });
-  await expect(cards(schedule)).toHaveCount(41);
+  await expect(cards(schedule)).toHaveCount(TOTAL_CARDS);
   await checkboxOf(schedule, "hepb-3").focus();
   await expect(checkboxOf(schedule, "hepb-3")).toBeFocused();
 
@@ -1061,7 +1195,7 @@ test("AC-19.9 키보드: hepb-3 체크박스에서 Space를 누르면 체크되�
   );
   await expect(checkboxOf(schedule, "ipv-3")).toBeFocused();
   await expect(completedSection(schedule)).toHaveCount(1);
-  expect((await groupLayout(schedule))[12]?.cards).toEqual([
+  expect((await groupLayout(schedule))[UPCOMING_GROUP_COUNT]?.cards).toEqual([
     "hepb-3",
     "dtap-3",
   ]);
@@ -1069,7 +1203,7 @@ test("AC-19.9 키보드: hepb-3 체크박스에서 Space를 누르면 체크되�
   expect(errors).toEqual([]);
 });
 
-test("AC-19.10 저장값 locale 'en'이면 hepb-3 체크박스 이름이 'Hepatitis B Dose 3: Vaccinated'이고, 누르면 배지 'Done'과 구역 제목 'Completed vaccinations'(heading level 2)가 'Past vaccinations' 위에 나온다", async ({
+test("AC-19.10 저장값 locale 'en'이면 hepb-3 체크박스 이름이 'Hepatitis B Dose 3: Vaccinated'이고, 누르면 배지 'Done'과 구역 제목 'Completed'(heading level 2)가 'Past schedule' 위에 나온다", async ({
   page,
   seed,
   screenOf,
@@ -1093,10 +1227,11 @@ test("AC-19.10 저장값 locale 'en'이면 hepb-3 체크박스 이름이 'Hepati
   await expect(
     schedule.getByRole("heading", {
       level: 2,
-      name: "Completed vaccinations",
+      name: "Completed",
+      exact: true,
     })
   ).toHaveAttribute("data-testid", "schedule-completed-section");
-  await expect(pastSection(schedule)).toHaveText("Past vaccinations");
+  await expect(pastSection(schedule)).toHaveText("Past schedule");
   const sections = (await outline(schedule)).filter(
     (testId) => !testId.startsWith("group-header-")
   );
@@ -1104,4 +1239,195 @@ test("AC-19.10 저장값 locale 'en'이면 hepb-3 체크박스 이름이 'Hepati
     "schedule-completed-section",
     "schedule-past-section",
   ]);
+});
+
+// ---------------------------------------------------------------------------
+// 접종·검진 탭 분리(2026-12-13 사용자 결정). 하단 탭이 홈·접종·검진·설정 4개이고, 접종 탭(/schedule)은 접종만,
+// 검진 탭(/checkups)은 영유아 건강검진·구강검진·학생 건강검진만 보인다. 2026-12-10의 종류 필터(모두·접종·검진)는 없앴다.
+// 두 화면은 따로라 상태 필터(전체·예정·지남)도 화면마다 따로다.
+// ---------------------------------------------------------------------------
+
+const CHECKUP_ID_PATTERN =
+  /^(infant-checkup|infant-dental|school-checkup|elementary-dental)-\d$/;
+
+/** 종류 필터(2026-12-10~12-13)의 testID가 페이지 어디에도 없다 */
+async function expectNoKindFilter(page: Page): Promise<void> {
+  for (const testId of [
+    "schedule-kind-filter",
+    "kind-all",
+    "kind-vaccination",
+    "kind-checkup",
+  ]) {
+    await expect(page.getByTestId(testId)).toHaveCount(0);
+  }
+}
+
+/** 화면의 상태 필터가 전체·예정·지남 탭 3개뿐이다(종류 radio 없음) */
+async function expectStatusFiltersOnly(scope: Locator): Promise<void> {
+  await expect(scope.getByRole("tablist")).toHaveCount(1);
+  await expect(scope.getByRole("tab")).toHaveText(["전체", "예정", "지남"]);
+  await expect(
+    scope.getByRole("radiogroup", { name: "일정 종류" })
+  ).toHaveCount(0);
+}
+
+test("AC-23.1 생년월일 2026-04-30이면 하단 탭이 홈·접종·검진·설정 4개 순서이고, 접종 탭은 /schedule의 제목 '접종 일정'·카드 41장(모두 category-badge, kind-badge 0)이며, 검진 탭은 /checkups의 제목 '검진 일정'·카드 20장(kind-badge 건강검진 12·구강검진 8, category-badge 0)이다. 두 화면 모두 종류 필터(schedule-kind-filter)가 없고 상태 필터 전체·예정·지남만 있다", async ({
+  page,
+  seed,
+  screenOf,
+}) => {
+  await seed({ [BIRTHDATE_KEY]: "2026-04-30" });
+  await page.goto("/");
+  await expect(screenOf("home")).toBeVisible();
+  await expectTabsInOrder(page, TAB_NAMES_KO);
+
+  await tabOf(page, "접종").click();
+  await expect(page).toHaveURL("/schedule");
+  const schedule = screenOf("schedule");
+  await expect(schedule).toBeVisible();
+  await expect(schedule.getByRole("heading", { level: 1 })).toHaveText(
+    "접종 일정"
+  );
+  await expect(page).toHaveTitle("접종 · 아이수첩");
+  await expect(cards(schedule)).toHaveCount(TOTAL_CARDS);
+  await expect(schedule.getByTestId("category-badge")).toHaveCount(TOTAL_CARDS);
+  await expect(schedule.getByTestId("kind-badge")).toHaveCount(0);
+  for (const id of await cardOrder(schedule)) {
+    expect(id).not.toMatch(CHECKUP_ID_PATTERN);
+  }
+  await expectStatusFiltersOnly(schedule);
+  await expectSelectedFilter(schedule, "all");
+  await expectNoKindFilter(page);
+
+  await tabOf(page, "검진").click();
+  await expect(page).toHaveURL("/checkups");
+  const checkups = screenOf("checkups");
+  await expect(checkups).toBeVisible();
+  await expect(checkups.getByRole("heading", { level: 1 })).toHaveText(
+    "검진 일정"
+  );
+  await expect(page).toHaveTitle("검진 · 아이수첩");
+  await expect(cards(checkups)).toHaveCount(CHECKUP_CARDS);
+  const kindBadges = checkups.getByTestId("kind-badge");
+  await expect(kindBadges).toHaveCount(CHECKUP_CARDS);
+  await expect(kindBadges.filter({ hasText: /^건강검진$/ })).toHaveCount(12);
+  await expect(kindBadges.filter({ hasText: /^구강검진$/ })).toHaveCount(8);
+  await expect(checkups.getByTestId("category-badge")).toHaveCount(0);
+  const ids = await cardOrder(checkups);
+  expect(ids).toHaveLength(CHECKUP_CARDS);
+  for (const id of ids) {
+    expect(id).toMatch(CHECKUP_ID_PATTERN);
+    await expect(card(checkups, id).getByTestId("kind-badge")).toHaveCount(1);
+  }
+  await expectStatusFiltersOnly(checkups);
+  await expectSelectedFilter(checkups, "all");
+  await expectNoKindFilter(page);
+});
+
+test("AC-23.2 생년월일 2026-04-30·검진 탭에서 '예정'을 누르면 카드 19장(infant-checkup-1 없음), '지남'을 누르면 infant-checkup-1 1장이다. 접종 탭의 필터를 '지남'으로 바꿔도 검진 탭의 필터는 '전체' 그대로다(화면마다 따로)", async ({
+  page,
+  seed,
+  screenOf,
+}) => {
+  const checkups = await openCheckups(page, screenOf, seed, {
+    [BIRTHDATE_KEY]: "2026-04-30",
+  });
+  await expect(cards(checkups)).toHaveCount(CHECKUP_CARDS);
+  await expectSelectedFilter(checkups, "all");
+
+  // 접종 탭의 필터를 '지남'으로 바꾼다
+  await tabOf(page, "접종").click();
+  const schedule = screenOf("schedule");
+  await expect(schedule).toBeVisible();
+  await schedule.getByRole("tab", { name: "지남", exact: true }).click();
+  await expectSelectedFilter(schedule, "past");
+  await expect(cards(schedule)).toHaveCount(PAST_CARDS);
+
+  // 검진 탭은 '전체' 그대로다
+  await tabOf(page, "검진").click();
+  await expect(checkups).toBeVisible();
+  await expectSelectedFilter(checkups, "all");
+  await expect(cards(checkups)).toHaveCount(CHECKUP_CARDS);
+
+  await checkups.getByRole("tab", { name: "예정", exact: true }).click();
+
+  await expectSelectedFilter(checkups, "upcoming");
+  await expect(cards(checkups)).toHaveCount(CHECKUP_CARDS - 1);
+  await expect(card(checkups, "infant-checkup-1")).toHaveCount(0);
+  await expect(card(checkups, "infant-checkup-2")).toHaveCount(1);
+  await expect(badges(checkups, "지남")).toHaveCount(0);
+
+  await checkups.getByRole("tab", { name: "지남", exact: true }).click();
+
+  await expectSelectedFilter(checkups, "past");
+  await expect(cards(checkups)).toHaveCount(1);
+  expect(await cardOrder(checkups)).toEqual(["infant-checkup-1"]);
+  await expect(
+    card(checkups, "infant-checkup-1").getByTestId("status-badge")
+  ).toHaveText("지남");
+
+  // 검진 탭의 필터를 바꿔도 접종 탭은 '지남' 그대로다
+  await tabOf(page, "접종").click();
+  await expect(schedule).toBeVisible();
+  await expectSelectedFilter(schedule, "past");
+});
+
+test("AC-23.3 키보드: 생년월일 2026-04-30·검진 탭에서 Tab 순서가 헤더 언어 버튼 → 안내 줄의 출처 링크 보건복지부 → 학교보건법 → 선택된 아이 칩 → 상태 필터의 선택 탭(filter-all) → 첫 카드 infant-checkup-2의 완료 체크박스다", async ({
+  page,
+  seed,
+  screenOf,
+}) => {
+  const errors = collectErrors(page);
+  const checkups = await openCheckups(page, screenOf, seed, {
+    [BIRTHDATE_KEY]: "2026-04-30",
+  });
+  await expect(cards(checkups)).toHaveCount(CHECKUP_CARDS);
+  const links = checkups.getByTestId("disclaimer-sources").getByRole("link");
+
+  await checkups.getByTestId("header-language-button").focus();
+  await expect(checkups.getByTestId("header-language-button")).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(links.nth(0)).toBeFocused();
+  await expect(links.nth(0)).toHaveAccessibleName("보건복지부");
+  await page.keyboard.press("Tab");
+  await expect(links.nth(1)).toBeFocused();
+  await expect(links.nth(1)).toHaveAccessibleName("학교보건법");
+  await page.keyboard.press("Tab");
+  await expect(
+    checkups.getByRole("radio", { name: "2026-04-30" })
+  ).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(checkups.getByTestId("filter-all")).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(checkboxOf(checkups, "infant-checkup-2")).toBeFocused();
+  expect(errors).toEqual([]);
+});
+
+test("AC-23.4 검진 탭의 카드 infant-checkup-2는 배지 '곧 검진'·kind-badge '건강검진'이고 체크박스 이름이 '영유아 건강검진 2차: 검진 완료'이며, 누르면 aria-checked=true·배지 '완료'·라이브 영역 고지 '영유아 건강검진 2차: 완료로 표시했어요'·저장된 완료 기록 [infant-checkup-2]이다", async ({
+  page,
+  seed,
+  screenOf,
+}) => {
+  const checkups = await openCheckups(page, screenOf, seed, {
+    [BIRTHDATE_KEY]: "2026-04-30",
+  });
+  const checkup = card(checkups, "infant-checkup-2");
+  await expect(checkup.getByTestId("status-badge")).toHaveText("곧 검진");
+  await expect(checkup.getByTestId("kind-badge")).toHaveText("건강검진");
+  await expect(checkup.getByTestId("category-badge")).toHaveCount(0);
+  await expect(checkup).toContainText("영유아 건강검진 2차");
+  const checkbox = checkups.getByRole("checkbox", {
+    name: "영유아 건강검진 2차: 검진 완료",
+    exact: true,
+  });
+  await expect(checkbox).toHaveAttribute("aria-checked", "false");
+
+  await checkbox.click();
+
+  await expect(checkbox).toHaveAttribute("aria-checked", "true");
+  await expect(checkup.getByTestId("status-badge")).toHaveText("완료");
+  await expect(checkups.getByTestId("schedule-announcement")).toHaveText(
+    "영유아 건강검진 2차: 완료로 표시했어요"
+  );
+  await expect.poll(() => completedOf(page)).toEqual(["infant-checkup-2"]);
 });

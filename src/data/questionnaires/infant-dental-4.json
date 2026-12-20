@@ -1,0 +1,726 @@
+{
+  "id": "infant-dental-4",
+  "version": 1,
+  "title": {
+    "ko": "영유아 구강검진 문진표 (54-65개월)",
+    "en": "Infant and Child Oral Examination Questionnaire (54-65 months)",
+    "ja": "乳幼児歯科健診 問診票（54-65か月）",
+    "zh": "婴幼儿口腔检查问诊表（54-65个月）"
+  },
+  "formNumber": "건강검진 실시기준 [별지 제5호의4 서식]",
+  "legalBasis": "보건복지부 고시 「건강검진 실시기준」 제2026-6호(2026. 1. 7.)",
+  "sourceUrl": "https://www.law.go.kr/LSW/flDownload.do?flSeq=160922659",
+  "respondent": "guardian",
+  "includesKdst": false,
+  "appliesTo": [{ "entryId": "infant-dental", "doseNumbers": [4] }],
+  "intro": {
+    "ko": "만 5세(생후 54~65개월)에 받는 4차 영유아 구강검진 때 쓰는 문진표예요. 아이의 치아 상태, 간식과 음료, 양치 습관, 불소 이용을 미리 적어 두면 치과의사가 검진할 때 참고해요. 잘 모르는 문항은 아이를 살펴본 뒤 적어 주세요.",
+    "en": "This questionnaire is used for the 4th infant and child oral examination at age 5 (54 to 65 months old). Writing down your child's tooth condition, snacks and drinks, brushing habits, and fluoride use in advance helps the dentist during the checkup. If you are unsure about a question, observe your child first and then answer.",
+    "ja": "5歳（生後54〜65か月）に受ける第4回乳幼児歯科健診で使う問診票です。お子さんの歯の状態、おやつや飲み物、歯みがきの習慣、フッ素の利用を前もって書いておくと、歯科医師が健診のときに参考にします。よくわからない質問は、お子さんの様子を見てから書いてください。",
+    "zh": "这是5周岁（出生后54~65个月）第4次婴幼儿口腔检查时使用的问诊表。提前写下孩子的牙齿状况、零食和饮料、刷牙习惯以及氟化物使用情况，牙医在检查时可以参考。不太清楚的问题，请先观察孩子后再填写。"
+  },
+  "respondentFields": [
+    { "key": "childName", "label": "수검자 성명" },
+    { "key": "residentNumber", "label": "주민등록번호" },
+    { "key": "guardianPhone", "label": "보호자 연락처" },
+    { "key": "guardianName", "label": "보호자 성명" },
+    { "key": "relationship", "label": "수검자와의 관계" },
+    { "key": "email", "label": "E-mail" }
+  ],
+  "sections": [
+    {
+      "id": "s1",
+      "title": {
+        "ko": "(치과)병력과 증상",
+        "en": "(Dental) history and symptoms",
+        "ja": "（歯科）既往歴と症状",
+        "zh": "（牙科）病史与症状"
+      },
+      "items": [
+        {
+          "id": "s1-q1",
+          "number": "1",
+          "text": {
+            "ko": "지난 1년간 아이가 구강검진을 받거나 예방･관리 목적으로 치과병(의)원에 간 적이 있습니까?",
+            "en": "In the past year, has your child had an oral examination or visited a dental hospital or clinic for prevention or care?",
+            "ja": "この1年間に、お子さんは歯科健診を受けたり、予防・管理のために歯科医院に行ったりしたことがありますか？",
+            "zh": "过去1年里，孩子是否接受过口腔检查，或为了预防、护理去过牙科医院（诊所）？"
+          },
+          "help": {
+            "ko": "지난 1년 동안 아픈 곳이 없어도 검진이나 충치 예방(예: 불소 바르기, 치아 관리)을 위해 치과에 간 적이 있는지 묻는 거예요. 치과의사가 아이가 평소 치과 관리를 얼마나 받았는지 알기 위해 물어요.",
+            "en": "This asks whether your child went to the dentist in the past year for a checkup or to prevent cavities (for example, fluoride application or tooth care), even without any pain. The dentist asks to learn how much regular dental care your child has had.",
+            "ja": "この1年間に、痛いところがなくても、健診やむし歯予防（例：フッ素塗布、歯のお手入れ）のために歯科に行ったことがあるかを聞いています。歯科医師が、お子さんがふだんどのくらい歯のケアを受けてきたかを知るために聞きます。",
+            "zh": "这是询问过去1年里，即使没有哪里疼，孩子是否为了检查或预防蛀牙（例如涂氟、牙齿护理）去过牙科。牙医这样问是为了了解孩子平时接受牙齿护理的情况。"
+          },
+          "input": {
+            "type": "choice",
+            "multiple": false,
+            "options": [
+              {
+                "label": {
+                  "ko": "① 예",
+                  "en": "① Yes",
+                  "ja": "① はい",
+                  "zh": "① 是"
+                }
+              },
+              {
+                "label": {
+                  "ko": "② 아니요",
+                  "en": "② No",
+                  "ja": "② いいえ",
+                  "zh": "② 否"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "s1-q2",
+          "number": "2",
+          "text": {
+            "ko": "지난 한달 동안, 아이가 치아가 아프다고 한 적이 있습니까?",
+            "en": "During the past month, has your child said that a tooth hurts?",
+            "ja": "この1か月の間に、お子さんが歯が痛いと言ったことがありますか？",
+            "zh": "过去一个月里，孩子是否说过牙齿疼？"
+          },
+          "help": {
+            "ko": "최근 한 달 사이에 아이가 \"이가 아파\"라고 말한 적이 있는지 묻는 거예요. 치과의사가 검진할 때 더 자세히 살펴볼 곳을 알기 위해 물어요.",
+            "en": "This asks whether your child has said \"my tooth hurts\" at any time in the last month. The dentist asks so they know where to look more closely during the checkup.",
+            "ja": "最近1か月の間に、お子さんが「歯が痛い」と言ったことがあるかを聞いています。歯科医師が健診のときに、よりくわしく見るところを知るために聞きます。",
+            "zh": "这是询问最近一个月里，孩子是否说过\"牙疼\"。牙医这样问是为了知道检查时需要更仔细查看的地方。"
+          },
+          "input": {
+            "type": "choice",
+            "multiple": false,
+            "options": [
+              {
+                "label": {
+                  "ko": "① 예",
+                  "en": "① Yes",
+                  "ja": "① はい",
+                  "zh": "① 是"
+                }
+              },
+              {
+                "label": {
+                  "ko": "② 아니요",
+                  "en": "② No",
+                  "ja": "② いいえ",
+                  "zh": "② 否"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "s1-q3",
+          "number": "3",
+          "text": {
+            "ko": "현재 아이에게 충치가 있다고 생각하십니까?",
+            "en": "Do you think your child currently has any cavities?",
+            "ja": "現在、お子さんにむし歯があると思いますか？",
+            "zh": "您认为孩子现在有蛀牙吗？"
+          },
+          "help": {
+            "ko": "충치는 세균 때문에 치아가 썩어 구멍이 나거나 검게 변하는 것이에요. 보호자가 보기에 그런 치아가 있는 것 같은지 묻는 거예요. 잘 모르면 \"모르겠다\"를 고르세요.",
+            "en": "A cavity is when bacteria cause a tooth to decay, making a hole or turning it dark. This asks whether you think your child has a tooth like that. If you are not sure, choose \"Not sure\".",
+            "ja": "むし歯は、細菌のせいで歯がとけて穴があいたり、黒くなったりすることです。保護者から見て、そのような歯がありそうかを聞いています。よくわからなければ「わからない」を選んでください。",
+            "zh": "蛀牙是指细菌使牙齿被腐蚀，出现小洞或变黑。这是询问您觉得孩子是否有这样的牙齿。如果不太清楚，请选择\"不知道\"。"
+          },
+          "input": {
+            "type": "choice",
+            "multiple": false,
+            "options": [
+              {
+                "label": {
+                  "ko": "① 예",
+                  "en": "① Yes",
+                  "ja": "① はい",
+                  "zh": "① 是"
+                }
+              },
+              {
+                "label": {
+                  "ko": "② 아니요",
+                  "en": "② No",
+                  "ja": "② いいえ",
+                  "zh": "② 否"
+                }
+              },
+              {
+                "label": {
+                  "ko": "③ 모르겠다",
+                  "en": "③ Not sure",
+                  "ja": "③ わからない",
+                  "zh": "③ 不知道"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "s1-q4",
+          "number": "4",
+          "text": {
+            "ko": "아이의 부모나 형제 자매에게 현재 충치가 있습니까?",
+            "en": "Do your child's parents or siblings currently have any cavities?",
+            "ja": "お子さんの親やきょうだいに、現在むし歯がありますか？",
+            "zh": "孩子的父母或兄弟姐妹现在有蛀牙吗？"
+          },
+          "help": {
+            "ko": "아이의 부모나 형제자매에게 지금 충치가 있는지 묻는 거예요. 가족은 식습관이나 생활 습관이 비슷해서 치과의사가 참고하려고 물어요. 잘 모르면 \"모르겠다\"를 고르세요.",
+            "en": "This asks whether the child's parents or brothers and sisters have cavities right now. Family members often share similar eating and daily habits, so the dentist asks for reference. If you are not sure, choose \"Not sure\".",
+            "ja": "お子さんの親やきょうだいに、今むし歯があるかを聞いています。家族は食習慣や生活習慣が似ているため、歯科医師が参考にするために聞きます。よくわからなければ「わからない」を選んでください。",
+            "zh": "这是询问孩子的父母或兄弟姐妹现在是否有蛀牙。家人的饮食和生活习惯往往相似，所以牙医会以此作参考。如果不太清楚，请选择\"不知道\"。"
+          },
+          "input": {
+            "type": "choice",
+            "multiple": false,
+            "options": [
+              {
+                "label": {
+                  "ko": "① 예",
+                  "en": "① Yes",
+                  "ja": "① はい",
+                  "zh": "① 是"
+                }
+              },
+              {
+                "label": {
+                  "ko": "② 아니요",
+                  "en": "② No",
+                  "ja": "② いいえ",
+                  "zh": "② 否"
+                }
+              },
+              {
+                "label": {
+                  "ko": "③ 모르겠다",
+                  "en": "③ Not sure",
+                  "ja": "③ わからない",
+                  "zh": "③ 不知道"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "s1-q5",
+          "number": "5",
+          "text": {
+            "ko": "현재 아이가 치료 중인 질병(치과질환 제외)이나 복용중인 약이 있습니까?",
+            "en": "Is your child currently being treated for any illness (excluding dental conditions) or taking any medicine?",
+            "ja": "現在、お子さんが治療中の病気（歯科の病気を除く）や服用中の薬がありますか？",
+            "zh": "孩子目前是否有正在治疗的疾病（牙科疾病除外）或正在服用的药物？"
+          },
+          "help": {
+            "ko": "치아 말고 다른 병으로 지금 치료를 받고 있거나, 꾸준히 먹고 있는 약이 있는지 묻는 거예요. 치과의사가 검진과 관리를 안전하게 하려고 물어요. 약 이름을 모르면 검진 때 치과의사에게 말씀하세요.",
+            "en": "This asks whether your child is now being treated for an illness other than tooth problems, or is regularly taking any medicine. The dentist asks to keep the checkup and care safe. If you do not know the medicine's name, tell the dentist at the checkup.",
+            "ja": "歯以外の病気で今治療を受けているか、続けて飲んでいる薬があるかを聞いています。歯科医師が健診やケアを安全に行うために聞きます。薬の名前がわからなければ、健診のときに歯科医師に伝えてください。",
+            "zh": "这是询问孩子现在是否因牙齿以外的疾病在接受治疗，或是否在持续服用某种药物。牙医这样问是为了安全地进行检查和护理。如果不知道药名，请在检查时告诉牙医。"
+          },
+          "input": {
+            "type": "choice",
+            "multiple": false,
+            "options": [
+              {
+                "label": {
+                  "ko": "① 예",
+                  "en": "① Yes",
+                  "ja": "① はい",
+                  "zh": "① 是"
+                }
+              },
+              {
+                "label": {
+                  "ko": "② 아니요",
+                  "en": "② No",
+                  "ja": "② いいえ",
+                  "zh": "② 否"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "title": {
+        "ko": "식습관",
+        "en": "Eating habits",
+        "ja": "食習慣",
+        "zh": "饮食习惯"
+      },
+      "items": [
+        {
+          "id": "s2-q6",
+          "number": "6",
+          "text": {
+            "ko": "아이가 과자, 사탕, 케이크 등 달거나 치아에 끈끈하게 달라붙는 간식을 하루에 얼마나 먹습니까?",
+            "en": "How many times a day does your child eat snacks that are sweet or stick to the teeth, such as cookies, candy, or cake?",
+            "ja": "お子さんは、お菓子、あめ、ケーキなど、甘いものや歯にねばねばとくっつくおやつを1日に何回食べますか？",
+            "zh": "孩子一天吃几次饼干、糖果、蛋糕等甜的或容易粘在牙齿上的零食？"
+          },
+          "help": {
+            "ko": "하루 동안 단 간식이나 치아에 잘 달라붙는 간식(예: 젤리, 캐러멜)을 몇 번 먹는지 묻는 거예요. 한 번에 먹는 양보다 먹는 횟수를 세어 보세요. 치과의사가 충치가 생기기 쉬운 습관인지 알아보려고 물어요.",
+            "en": "This asks how many times a day your child eats sweet snacks or snacks that stick to the teeth (for example, jelly or caramel). Count the number of times, not the amount eaten each time. The dentist asks to see whether habits may make cavities more likely.",
+            "ja": "1日に、甘いおやつや歯にくっつきやすいおやつ（例：グミ、キャラメル）を何回食べるかを聞いています。1回に食べる量ではなく、食べる回数を数えてください。歯科医師が、むし歯ができやすい習慣かどうかを知るために聞きます。",
+            "zh": "这是询问孩子一天吃几次甜的零食或容易粘在牙齿上的零食（例如软糖、焦糖）。请数吃的次数，而不是每次吃的量。牙医这样问是为了了解是否有容易引起蛀牙的习惯。"
+          },
+          "input": {
+            "type": "choice",
+            "multiple": false,
+            "options": [
+              {
+                "label": {
+                  "ko": "① 먹지 않는다.",
+                  "en": "① Does not eat them.",
+                  "ja": "① 食べない。",
+                  "zh": "① 不吃。"
+                }
+              },
+              {
+                "label": {
+                  "ko": "② 1번",
+                  "en": "② 1 time",
+                  "ja": "② 1回",
+                  "zh": "② 1次"
+                }
+              },
+              {
+                "label": {
+                  "ko": "③ 2번",
+                  "en": "③ 2 times",
+                  "ja": "③ 2回",
+                  "zh": "③ 2次"
+                }
+              },
+              {
+                "label": {
+                  "ko": "④ 3번",
+                  "en": "④ 3 times",
+                  "ja": "④ 3回",
+                  "zh": "④ 3次"
+                }
+              },
+              {
+                "label": {
+                  "ko": "⑤ 4번 이상",
+                  "en": "⑤ 4 or more times",
+                  "ja": "⑤ 4回以上",
+                  "zh": "⑤ 4次以上"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "s2-q7",
+          "number": "7",
+          "text": {
+            "ko": "아이가 과일주스나 당분이 첨가된 음료(예: 어린이용 음료, 액상 요구르트 등)를 하루에 얼마나 마십니까?",
+            "en": "How many times a day does your child drink fruit juice or drinks with added sugar (e.g., children's drinks, liquid yogurt)?",
+            "ja": "お子さんは、フルーツジュースや糖分が加えられた飲み物（例：子ども用飲料、飲むヨーグルトなど）を1日に何回飲みますか？",
+            "zh": "孩子一天喝几次果汁或添加了糖分的饮料（例如：儿童饮料、液态酸奶等）？"
+          },
+          "help": {
+            "ko": "하루 동안 과일주스나 설탕이 들어간 음료(예: 어린이 음료, 마시는 요구르트)를 몇 번 마시는지 묻는 거예요. 물과 흰 우유는 세지 않아요. 치과의사가 충치와 관련된 습관을 알아보려고 물어요.",
+            "en": "This asks how many times a day your child drinks fruit juice or drinks with sugar in them (for example, children's drinks or drinkable yogurt). Do not count water or plain milk. The dentist asks to learn about habits related to cavities.",
+            "ja": "1日に、フルーツジュースや砂糖の入った飲み物（例：子ども用飲料、飲むヨーグルト）を何回飲むかを聞いています。水や砂糖の入っていない牛乳は数えません。歯科医師が、むし歯に関わる習慣を知るために聞きます。",
+            "zh": "这是询问孩子一天喝几次果汁或加了糖的饮料（例如儿童饮料、饮用型酸奶）。白开水和纯牛奶不算在内。牙医这样问是为了了解与蛀牙有关的习惯。"
+          },
+          "input": {
+            "type": "choice",
+            "multiple": false,
+            "options": [
+              {
+                "label": {
+                  "ko": "① 마시지 않는다.",
+                  "en": "① Does not drink them.",
+                  "ja": "① 飲まない。",
+                  "zh": "① 不喝。"
+                }
+              },
+              {
+                "label": {
+                  "ko": "② 1번",
+                  "en": "② 1 time",
+                  "ja": "② 1回",
+                  "zh": "② 1次"
+                }
+              },
+              {
+                "label": {
+                  "ko": "③ 2번",
+                  "en": "③ 2 times",
+                  "ja": "③ 2回",
+                  "zh": "③ 2次"
+                }
+              },
+              {
+                "label": {
+                  "ko": "④ 3번",
+                  "en": "④ 3 times",
+                  "ja": "④ 3回",
+                  "zh": "④ 3次"
+                }
+              },
+              {
+                "label": {
+                  "ko": "⑤ 4번 이상",
+                  "en": "⑤ 4 or more times",
+                  "ja": "⑤ 4回以上",
+                  "zh": "⑤ 4次以上"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "title": {
+        "ko": "구강위생관리",
+        "en": "Oral hygiene care",
+        "ja": "口腔衛生管理",
+        "zh": "口腔卫生管理"
+      },
+      "items": [
+        {
+          "id": "s3-q8",
+          "number": "8",
+          "text": {
+            "ko": "보호자가 아이의 치아를 규칙적으로 닦아줍니까?",
+            "en": "Does a parent or guardian regularly brush your child's teeth?",
+            "ja": "保護者がお子さんの歯を規則的にみがいてあげていますか？",
+            "zh": "监护人是否定期给孩子刷牙？"
+          },
+          "help": {
+            "ko": "아이 혼자 닦는 것과 별도로 보호자가 아이의 이를 정해진 때마다 닦아 주는지 묻는 거예요. 치과의사가 집에서 양치를 어떻게 돕고 있는지 알기 위해 물어요.",
+            "en": "This asks whether a parent or guardian brushes the child's teeth at set times, separate from the child brushing alone. The dentist asks to learn how brushing is supported at home.",
+            "ja": "お子さんが一人でみがくのとは別に、保護者が決まったときにお子さんの歯をみがいてあげているかを聞いています。歯科医師が、家で歯みがきをどのように手伝っているかを知るために聞きます。",
+            "zh": "这是询问除了孩子自己刷牙之外，监护人是否在固定的时间给孩子刷牙。牙医这样问是为了了解家里是如何帮助孩子刷牙的。"
+          },
+          "input": {
+            "type": "choice",
+            "multiple": false,
+            "options": [
+              {
+                "label": {
+                  "ko": "① 예",
+                  "en": "① Yes",
+                  "ja": "① はい",
+                  "zh": "① 是"
+                }
+              },
+              {
+                "label": {
+                  "ko": "② 아니요",
+                  "en": "② No",
+                  "ja": "② いいえ",
+                  "zh": "② 否"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "s3-q9",
+          "number": "9",
+          "text": {
+            "ko": "어제 하루 동안 아이가 치아를 닦은 때를 모두 표시해 주십시오.",
+            "en": "Please mark all the times your child brushed their teeth yesterday.",
+            "ja": "昨日1日の間に、お子さんが歯をみがいたときをすべて選んでください。",
+            "zh": "请标出孩子昨天一天中刷牙的所有时间。"
+          },
+          "help": {
+            "ko": "어제 아이가 이를 닦은 때를 떠올려 해당하는 것을 모두 고르는 거예요. 여러 개를 고를 수 있어요. 치과의사가 하루 중 언제 양치를 하는지 알기 위해 물어요.",
+            "en": "Think back to yesterday and choose every time your child brushed their teeth. You can choose more than one. The dentist asks to learn when brushing happens during the day.",
+            "ja": "昨日、お子さんが歯をみがいたときを思い出して、当てはまるものをすべて選びます。いくつでも選べます。歯科医師が、1日のいつ歯みがきをしているかを知るために聞きます。",
+            "zh": "请回想孩子昨天刷牙的时间，选出所有符合的选项。可以选择多个。牙医这样问是为了了解孩子一天中什么时候刷牙。"
+          },
+          "input": {
+            "type": "choice",
+            "multiple": true,
+            "options": [
+              {
+                "label": {
+                  "ko": "① 아침식사 전",
+                  "en": "① Before breakfast",
+                  "ja": "① 朝食前",
+                  "zh": "① 早餐前"
+                }
+              },
+              {
+                "label": {
+                  "ko": "② 아침식사 후",
+                  "en": "② After breakfast",
+                  "ja": "② 朝食後",
+                  "zh": "② 早餐后"
+                }
+              },
+              {
+                "label": {
+                  "ko": "③ 점심식사 후",
+                  "en": "③ After lunch",
+                  "ja": "③ 昼食後",
+                  "zh": "③ 午餐后"
+                }
+              },
+              {
+                "label": {
+                  "ko": "④ 저녁식사 후",
+                  "en": "④ After dinner",
+                  "ja": "④ 夕食後",
+                  "zh": "④ 晚餐后"
+                }
+              },
+              {
+                "label": {
+                  "ko": "⑤ 잠자기 직전",
+                  "en": "⑤ Right before bed",
+                  "ja": "⑤ 寝る直前",
+                  "zh": "⑤ 睡觉前"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "title": {
+        "ko": "불소이용",
+        "en": "Fluoride use",
+        "ja": "フッ素の利用",
+        "zh": "氟化物使用"
+      },
+      "items": [
+        {
+          "id": "s4-q10",
+          "number": "10",
+          "text": {
+            "ko": "현재 아이가 사용 중인 치약에 불소가 들어 있습니까?",
+            "en": "Does the toothpaste your child currently uses contain fluoride?",
+            "ja": "現在お子さんが使っている歯みがき粉に、フッ素は入っていますか？",
+            "zh": "孩子目前使用的牙膏含氟吗？"
+          },
+          "help": {
+            "ko": "불소는 치아를 튼튼하게 해 충치 예방에 쓰이는 성분이에요. 치약 포장의 성분 표시에서 \"불소\"나 \"불화나트륨\" 같은 글자를 찾아보세요. 잘 모르면 \"모르겠다\"를 고르세요.",
+            "en": "Fluoride is an ingredient used to strengthen teeth and help prevent cavities. Look for words like \"fluoride\" or \"sodium fluoride\" in the ingredient list on the toothpaste package. If you are not sure, choose \"Not sure\".",
+            "ja": "フッ素は歯を強くして、むし歯予防に使われる成分です。歯みがき粉のパッケージの成分表示で「フッ素」や「フッ化ナトリウム」などの文字を探してみてください。よくわからなければ「わからない」を選んでください。",
+            "zh": "氟是一种能让牙齿更坚固、用于预防蛀牙的成分。请在牙膏包装的成分表中找找\"氟\"或\"氟化钠\"等字样。如果不太清楚，请选择\"不知道\"。"
+          },
+          "input": {
+            "type": "choice",
+            "multiple": false,
+            "options": [
+              {
+                "label": {
+                  "ko": "① 예",
+                  "en": "① Yes",
+                  "ja": "① はい",
+                  "zh": "① 是"
+                }
+              },
+              {
+                "label": {
+                  "ko": "② 아니요",
+                  "en": "② No",
+                  "ja": "② いいえ",
+                  "zh": "② 否"
+                }
+              },
+              {
+                "label": {
+                  "ko": "③ 모르겠다",
+                  "en": "③ Not sure",
+                  "ja": "③ わからない",
+                  "zh": "③ 不知道"
+                }
+              },
+              {
+                "label": {
+                  "ko": "④ 치약을 사용하지 않는다",
+                  "en": "④ Does not use toothpaste",
+                  "ja": "④ 歯みがき粉を使わない",
+                  "zh": "④ 不使用牙膏"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "s4-q11",
+          "number": "11",
+          "text": {
+            "ko": "보통 얼마만큼의 치약을 사용합니까?",
+            "en": "How much toothpaste is usually used?",
+            "ja": "ふだん、どのくらいの量の歯みがき粉を使いますか？",
+            "zh": "通常使用多少牙膏？"
+          },
+          "help": {
+            "ko": "이를 닦을 때 칫솔에 짜는 치약의 양이 보기 중 어느 것과 가장 비슷한지 고르는 거예요. 치과의사가 치약을 어떻게 쓰고 있는지 알기 위해 물어요.",
+            "en": "Choose the option closest to the amount of toothpaste put on the toothbrush when brushing. The dentist asks to learn how toothpaste is being used.",
+            "ja": "歯をみがくときに歯ブラシにつける歯みがき粉の量が、選択肢のどれにいちばん近いかを選びます。歯科医師が、歯みがき粉をどのように使っているかを知るために聞きます。",
+            "zh": "请选择刷牙时挤在牙刷上的牙膏量与哪个选项最接近。牙医这样问是为了了解牙膏的使用情况。"
+          },
+          "input": {
+            "type": "choice",
+            "multiple": false,
+            "options": [
+              {
+                "label": {
+                  "ko": "① 아주 조금(쌀알 크기만큼)",
+                  "en": "① A tiny amount (the size of a grain of rice)",
+                  "ja": "① ほんの少し（米粒くらいの大きさ）",
+                  "zh": "① 一点点（米粒大小）"
+                }
+              },
+              {
+                "label": {
+                  "ko": "② 작은 완두콩 크기만큼",
+                  "en": "② About the size of a small pea",
+                  "ja": "② 小さなグリーンピースくらいの大きさ",
+                  "zh": "② 小豌豆大小"
+                }
+              },
+              {
+                "label": {
+                  "ko": "③ 칫솔머리의 반만큼",
+                  "en": "③ Half the length of the toothbrush head",
+                  "ja": "③ 歯ブラシのヘッドの半分くらい",
+                  "zh": "③ 刷头的一半"
+                }
+              },
+              {
+                "label": {
+                  "ko": "④ 칫솔머리 전체 길이만큼",
+                  "en": "④ The full length of the toothbrush head",
+                  "ja": "④ 歯ブラシのヘッド全体の長さくらい",
+                  "zh": "④ 整个刷头的长度"
+                }
+              },
+              {
+                "label": {
+                  "ko": "⑤ 치약을 사용하지 않는다",
+                  "en": "⑤ Does not use toothpaste",
+                  "ja": "⑤ 歯みがき粉を使わない",
+                  "zh": "⑤ 不使用牙膏"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "s4-q12",
+          "number": "12",
+          "text": {
+            "ko": "아이의 충치 예방을 위해 불소를 이용하는 것에 대한 조언을 받은 적이 있습니까?",
+            "en": "Have you ever received advice about using fluoride to prevent cavities in your child?",
+            "ja": "お子さんのむし歯予防のためにフッ素を利用することについて、助言を受けたことがありますか？",
+            "zh": "您是否接受过关于利用氟化物预防孩子蛀牙的建议？"
+          },
+          "help": {
+            "ko": "치과의사나 보건소 같은 곳에서 충치 예방을 위한 불소 사용법(예: 불소 치약, 불소 바르기)에 대해 설명을 들은 적이 있는지 묻는 거예요. 치과의사가 어떤 안내가 더 필요한지 알기 위해 물어요.",
+            "en": "This asks whether you have ever been told how to use fluoride to prevent cavities (for example, fluoride toothpaste or fluoride application) by a dentist or a public health center. The dentist asks to know what information may still be needed.",
+            "ja": "歯科医師や保健所などで、むし歯予防のためのフッ素の使い方（例：フッ素入り歯みがき粉、フッ素塗布）について説明を受けたことがあるかを聞いています。歯科医師が、どんな案内がさらに必要かを知るために聞きます。",
+            "zh": "这是询问您是否从牙医或保健所等处听过关于用氟预防蛀牙的方法（例如含氟牙膏、涂氟）的说明。牙医这样问是为了了解还需要提供哪些说明。"
+          },
+          "input": {
+            "type": "choice",
+            "multiple": false,
+            "options": [
+              {
+                "label": {
+                  "ko": "① 예",
+                  "en": "① Yes",
+                  "ja": "① はい",
+                  "zh": "① 是"
+                }
+              },
+              {
+                "label": {
+                  "ko": "② 아니요",
+                  "en": "② No",
+                  "ja": "② いいえ",
+                  "zh": "② 否"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "s4-q13",
+          "number": "13",
+          "text": {
+            "ko": "정기적으로 아이에게 불소도포를 해주고 있습니까?",
+            "en": "Does your child regularly receive fluoride application?",
+            "ja": "定期的にお子さんにフッ素塗布をしていますか？",
+            "zh": "是否定期给孩子涂氟？"
+          },
+          "help": {
+            "ko": "불소도포는 치과 같은 곳에서 치아 표면에 불소를 발라 주는 것이에요. 이것을 정해진 간격으로 꾸준히 받고 있는지 묻는 거예요. 잘 모르면 검진 때 치과의사에게 말씀하세요.",
+            "en": "Fluoride application means fluoride is put on the surface of the teeth, for example at a dental clinic. This asks whether your child gets it regularly at set intervals. If you are not sure, tell the dentist at the checkup.",
+            "ja": "フッ素塗布は、歯科医院などで歯の表面にフッ素を塗ってもらうことです。これを決まった間隔で続けて受けているかを聞いています。よくわからなければ、健診のときに歯科医師に伝えてください。",
+            "zh": "涂氟是指在牙科等地方把氟涂在牙齿表面。这是询问孩子是否按固定间隔持续接受涂氟。如果不太清楚，请在检查时告诉牙医。"
+          },
+          "input": {
+            "type": "choice",
+            "multiple": false,
+            "options": [
+              {
+                "label": {
+                  "ko": "① 예",
+                  "en": "① Yes",
+                  "ja": "① はい",
+                  "zh": "① 是"
+                }
+              },
+              {
+                "label": {
+                  "ko": "② 아니요",
+                  "en": "② No",
+                  "ja": "② いいえ",
+                  "zh": "② 否"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "title": {
+        "ko": "특별한 증상 혹은 치과의사에게 묻고 싶은 말을 자유롭게 쓰십시오.",
+        "en": "Please freely write any particular symptoms or anything you would like to ask the dentist.",
+        "ja": "特別な症状や、歯科医師に聞きたいことを自由にお書きください。",
+        "zh": "请自由填写特殊症状或想询问牙医的问题。"
+      },
+      "items": [
+        {
+          "id": "s5-q1",
+          "number": "",
+          "text": {
+            "ko": "특별한 증상 혹은 치과의사에게 묻고 싶은 말을 자유롭게 쓰십시오.",
+            "en": "Please freely write any particular symptoms or anything you would like to ask the dentist.",
+            "ja": "特別な症状や、歯科医師に聞きたいことを自由にお書きください。",
+            "zh": "请自由填写特殊症状或想询问牙医的问题。"
+          },
+          "help": {
+            "ko": "아이의 치아나 입안에 대해 신경 쓰이는 점이나 치과의사에게 묻고 싶은 것을 자유롭게 적는 칸이에요. 적을 것이 없으면 비워 두어도 돼요.",
+            "en": "This is a space to freely write anything that concerns you about your child's teeth or mouth, or anything you want to ask the dentist. You may leave it blank if there is nothing to write.",
+            "ja": "お子さんの歯や口の中について気になることや、歯科医師に聞きたいことを自由に書く欄です。書くことがなければ空欄のままでかまいません。",
+            "zh": "这里可以自由填写您对孩子牙齿或口腔的担心，或想问牙医的问题。如果没有要写的，可以留空。"
+          },
+          "input": { "type": "text", "multiline": true }
+        }
+      ]
+    }
+  ]
+}

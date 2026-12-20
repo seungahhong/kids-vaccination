@@ -7,14 +7,21 @@ import {
   commitChildrenMigration,
   type KeyValueStore,
   loadChildren,
+  loadQuestionnaireAnswers,
   localeCodec,
+  questionnaireAnswersCodec,
   readValue,
   removeValue,
+  saveQuestionnaireAnswers,
   STORAGE_KEYS,
   themeCodec,
   writeValue,
 } from "@/lib/storage";
-import type { ChildId, ChildrenState } from "@/types";
+import type {
+  ChildId,
+  ChildrenState,
+  QuestionnaireAnswersState,
+} from "@/types";
 
 /** 유효한 아이 id(테스트 입력) */
 function childId(value: string): ChildId {
@@ -77,7 +84,7 @@ describe("AC-18.1 저장소 API writeValue — 키 3개", () => {
     expect(await AsyncStorage.getItem("vaccination-app-locale")).toBe("en");
   });
 
-  it("AC-18.1 STORAGE_KEYS는 theme/locale/children/reminders 4개 + 이전용 예전 키 birthdate·completed 2개이며 값이 vaccination-app-* 문자열이다", () => {
+  it("AC-18.1 STORAGE_KEYS는 theme/locale/children/reminders/questionnaires 5개 + 이전용 예전 키 birthdate·completed 2개이며 값이 vaccination-app-* 문자열이다", () => {
     expect(STORAGE_KEYS).toEqual({
       birthdate: "vaccination-app-birthdate",
       theme: "vaccination-app-theme",
@@ -85,6 +92,7 @@ describe("AC-18.1 저장소 API writeValue — 키 3개", () => {
       completed: "vaccination-app-completed",
       children: "vaccination-app-children",
       reminders: "vaccination-app-reminders",
+      questionnaires: "vaccination-app-questionnaires",
     });
   });
 });
@@ -441,5 +449,42 @@ describe("AC-21.7 loadChildren·commitChildrenMigration", () => {
       state: { activeId: null, children: [] },
       migrated: false,
     });
+  });
+});
+
+// 문진표 답(2026-12-13): 두 번째 JSON 키. 손상 값은 답 없음으로 읽고 덮어쓰지 않으며, 답이 없으면 키를 지운다.
+describe("문진표 답 저장", () => {
+  const ANSWERS: QuestionnaireAnswersState = {
+    c1: {
+      "infant-checkup-3": {
+        formVersion: 1,
+        updatedAt: toIsoDate(new Date(2026, 11, 13)),
+        respondent: { guardianName: "홍길동" },
+        answers: { "s1-q1": { choice: 0 } },
+      },
+    },
+  };
+
+  it("키는 vaccination-app-questionnaires이고, 저장한 값을 그대로 읽는다", async () => {
+    expect(STORAGE_KEYS.questionnaires).toBe("vaccination-app-questionnaires");
+    expect(await saveQuestionnaireAnswers(ANSWERS)).toBe(true);
+    const raw = await AsyncStorage.getItem(STORAGE_KEYS.questionnaires);
+    expect(raw).toBe(questionnaireAnswersCodec.encode(ANSWERS));
+    expect(await loadQuestionnaireAnswers()).toEqual(ANSWERS);
+  });
+
+  it("값 없음·손상 값은 답 없음으로 읽고, 손상 값을 지우거나 덮어쓰지 않는다", async () => {
+    expect(await loadQuestionnaireAnswers()).toEqual({});
+    await AsyncStorage.setItem(STORAGE_KEYS.questionnaires, "{broken");
+    expect(await loadQuestionnaireAnswers()).toEqual({});
+    expect(await AsyncStorage.getItem(STORAGE_KEYS.questionnaires)).toBe(
+      "{broken"
+    );
+  });
+
+  it("답이 하나도 없으면 키 자체를 지운다", async () => {
+    await saveQuestionnaireAnswers(ANSWERS);
+    expect(await saveQuestionnaireAnswers({})).toBe(true);
+    expect(await AsyncStorage.getItem(STORAGE_KEYS.questionnaires)).toBeNull();
   });
 });

@@ -10,6 +10,8 @@ import {
   readChildren,
   readStorage,
   recordRequests,
+  TAB_NAMES_KO,
+  tabOf,
   test,
 } from "./fixtures";
 
@@ -34,7 +36,7 @@ async function readBodyText(
   };
 }
 
-/** 현재 화면 텍스트(marker로 렌더 완료 확인)에 "AI"가 0회이고, 이름이 홈·접종 일정·설정인 하단 탭이 3개다 */
+/** 현재 화면 텍스트(marker로 렌더 완료 확인)에 "AI"가 0회이고, 라벨이 홈·접종·검진·설정인 하단 탭이 4개다 */
 async function expectNoAiAndBottomTabs(
   page: Page,
   marker: string
@@ -42,13 +44,13 @@ async function expectNoAiAndBottomTabs(
   const { text, aiCount, aiLines } = await readBodyText(page);
   expect(text).toContain(marker);
   expect(aiCount, `"AI"가 든 줄: ${aiLines.join(" | ")}`).toBe(0);
-  // 일정 화면은 필터도 role=tab이라(총 6개) 하단 탭은 이름으로 한정해 센다
-  await expect(
-    page.getByRole("tab", { name: /^(홈|접종 일정|설정)$/ })
-  ).toHaveCount(3);
+  // 접종·검진 화면은 상태 필터도 role=tab이라(총 7개) 하단 탭은 라벨로 한정해 센다(접종·검진은 "곧" 건수가 붙을 수 있음)
+  for (const name of TAB_NAMES_KO) {
+    await expect(tabOf(page, name)).toHaveCount(1);
+  }
 }
 
-test("AC-17.1 생년월일 2026-04-30으로 홈 → 일정(schedule-card-bcg-1 펼침) → 설정 순으로 이동하면 세 화면 모두 document.body.innerText에 'AI'가 0회이고 하단 탭(홈·접종 일정·설정 role=tab)은 3개다", async ({
+test("AC-17.1 생년월일 2026-04-30으로 홈 → 접종(schedule-card-bcg-1 펼침) → 검진(schedule-card-infant-checkup-1 펼침) → 설정 순으로 이동하면 네 화면 모두 document.body.innerText에 'AI'가 0회이고 하단 탭(홈·접종·검진·설정 role=tab)은 4개다", async ({
   page,
   seed,
   screenOf,
@@ -59,7 +61,7 @@ test("AC-17.1 생년월일 2026-04-30으로 홈 → 일정(schedule-card-bcg-1 �
   // 아이가 있으면 홈은 저장된 아이 목록이다(v1.7 U-30)
   await expectNoAiAndBottomTabs(page, "저장된 아이");
 
-  await page.getByRole("tab", { name: "접종 일정", exact: true }).click();
+  await tabOf(page, "접종").click();
   await expect(page).toHaveURL("/schedule");
   const bcg1 = screenOf("schedule").getByTestId("schedule-card-bcg-1");
   const toggle = bcg1.getByTestId("card-toggle");
@@ -71,13 +73,24 @@ test("AC-17.1 생년월일 2026-04-30으로 홈 → 일정(schedule-card-bcg-1 �
     "결핵을 예방하는 백신으로, 출생 후 4주 이내에 접종합니다."
   );
 
+  await tabOf(page, "검진").click();
+  await expect(page).toHaveURL("/checkups");
+  const checkup1 = screenOf("checkups").getByTestId(
+    "schedule-card-infant-checkup-1"
+  );
+  const checkupToggle = checkup1.getByTestId("card-toggle");
+  await checkupToggle.click();
+  await expect(checkupToggle).toHaveAttribute("aria-expanded", "true");
+  await expect(checkup1.getByTestId("card-details")).toBeVisible();
+  await expectNoAiAndBottomTabs(page, "검진 일정");
+
   await page.getByRole("tab", { name: "설정", exact: true }).click();
   await expect(page).toHaveURL("/settings");
   await expect(screenOf("settings")).toBeVisible();
   await expectNoAiAndBottomTabs(page, "저장된 아이 1명 (최대 10명)");
 });
 
-test("AC-17.2 page.on('request')로 요청 URL을 기록하며 AC-1.2 → AC-7.2 → AC-9.1 → AC-11.4 → AC-12.1 흐름을 한 컨텍스트에서 연속 수행하면 기록된 모든 요청의 origin이 http://localhost:8081(또는 ws://localhost:8081)이고 외부 호스트 요청은 0건이다", async ({
+test("AC-17.2 page.on('request')로 요청 URL을 기록하며 AC-1.2 → AC-7.2 → AC-9.1 → 검진 탭(/checkups) → AC-11.4 → AC-12.1 흐름을 한 컨텍스트에서 연속 수행하면 기록된 모든 요청의 origin이 http://localhost:8081(또는 ws://localhost:8081)이고 외부 호스트 요청은 0건이다", async ({
   page,
   screenOf,
 }) => {
@@ -115,6 +128,17 @@ test("AC-17.2 page.on('request')로 요청 URL을 기록하며 AC-1.2 → AC-7.2
   await toggle.click();
   await expect(toggle).toHaveAttribute("aria-expanded", "true");
   await expect(bcg1.getByTestId("card-details")).toBeVisible();
+
+  // 검진 탭(2026-12-13 탭 분리): 검진 카드 20장을 열고 첫 검진 카드를 펼쳐도 요청은 로컬뿐이다
+  await tabOf(page, "검진").click();
+  await expect(page).toHaveURL("/checkups");
+  const checkups = screenOf("checkups");
+  await expect(checkups.locator(CARD_SELECTOR)).toHaveCount(20);
+  const checkup1 = checkups.getByTestId("schedule-card-infant-checkup-1");
+  const checkupToggle = checkup1.getByTestId("card-toggle");
+  await checkupToggle.click();
+  await expect(checkupToggle).toHaveAttribute("aria-expanded", "true");
+  await expect(checkup1.getByTestId("card-details")).toBeVisible();
 
   // AC-11.3·11.4: 설정에서 '다크' → '라이트'(v1.5 U-24: '시스템' 없음)
   await page.getByRole("tab", { name: "설정", exact: true }).click();

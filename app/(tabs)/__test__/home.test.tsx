@@ -18,7 +18,7 @@ import {
 } from "../../../test-utils/render";
 
 // 홈 화면 수준(FR-01 US-2, FR-02 US-3, FR-16 US-21): AC-2.2~2.4(iOS 확인·취소, Android 연·월·일 선택 창), AC-3.3(하이드레이션 게이트와 아이 목록),
-// 거울 AC-1.5·3.2 [unit](P8), AC-1.2·3.1 [unit](P9, 일정 화면 관찰), AC-21.1·21.4 [unit](공식 판정은 e2e/home.spec.ts·children.spec.ts). renderApp은 실제 app/ 디렉터리를 renderRouter로 로드한다(설계서 §9.5).
+// 거울 AC-1.5·3.2 [unit](P8), AC-1.2·3.1 [unit](P9, 접종 화면 관찰), AC-21.1·21.4 [unit](공식 판정은 e2e/home.spec.ts·children.spec.ts). renderApp은 실제 app/ 디렉터리를 renderRouter로 로드한다(설계서 §9.5).
 // Platform.OS는 홈이 렌더하는 BirthdatePicker가 렌더 시점에 읽으므로 jest.replaceProperty로 iOS/Android를 바꾼다(AD-05).
 // 제출 버튼 활성 판정은 toBeEnabled()/toBeDisabled()(Pressable disabled → host accessibilityState.disabled, F-02).
 
@@ -167,8 +167,9 @@ describe("AC-2.4 Android 홈: 연·월·일 선택 창에서 선택", () => {
     expect(
       modal.getByRole("radio", { name: "18일", checked: true })
     ).toBeOnTheScreen();
-    // 허용 범위 2017-01-01 ~ 2026-10-18 밖의 연도는 항목이 없다
-    expect(modal.queryByTestId("birthdate-option-year-2016")).toBeNull();
+    // 허용 범위 2006-10-19 ~ 2026-10-18(만 20세 미만, 2026-12-10) 밖의 연도는 항목이 없다. 2006년은 있다
+    expect(modal.getByTestId("birthdate-option-year-2006")).toBeOnTheScreen();
+    expect(modal.queryByTestId("birthdate-option-year-2005")).toBeNull();
     expect(modal.queryByTestId("birthdate-option-year-2027")).toBeNull();
 
     await fireEvent.press(modal.getByRole("radio", { name: "2024년" }));
@@ -243,10 +244,10 @@ describe("U-37 [unit] 홈 글자 정리", () => {
 
     expect(home.getByTestId("home-children")).toBeOnTheScreen();
     expect(home.queryByTestId("home-subtitle")).toBeNull();
-    expect(home.queryByText(/맞춤 예방접종 일정/)).toBeNull();
+    expect(home.queryByText(/접종·검진 일정을 한눈에/)).toBeNull();
     expect(home.queryByText("일정 바로 보기")).toBeNull();
     expect(
-      home.getByRole("heading", { name: /아기 예방접종\s*일정 관리/ })
+      home.getByRole("heading", { name: /우리 아이\s*접종·검진 수첩/ })
     ).toBeOnTheScreen();
     const shortcut = home.getByTestId("child-shortcut");
     expect(
@@ -263,7 +264,7 @@ describe("U-37 [unit] 홈 글자 정리", () => {
     await renderHome();
 
     expect(screen.getByTestId("home-subtitle")).toHaveTextContent(
-      /아기의 생년월일을 입력하면\s*맞춤 예방접종 일정을 확인할 수 있어요/
+      /아이의 생년월일을 입력하면\s*접종·검진 일정을 한눈에 볼 수 있어요/
     );
   });
 });
@@ -304,8 +305,10 @@ describe("AC-3.2 [unit] 저장값 없음 → 목록 없음", () => {
   });
 });
 
-describe("AC-1.2 [unit] 아이 추가 후 일정 화면 이동", () => {
-  it("AC-1.2 [unit] Android 피커로 2026-04-30을 고르고 '일정 확인하기'를 누르면 경로가 /schedule이고 아이 선택 칩 '2026-04-30'이 checked이며 저장된 아이 목록에 이름 없는 2026-04-30 아이가 있다", async () => {
+// 아이 칩의 접근 이름 뒤에는 그 아이의 곧 접종 건수가 붙는다(2026-12-13 숫자 배지). FIXED_NOW(2026-10-18) 기준
+// 2026-04-30생은 8건, 2024-01-31생은 2건이다(src/lib/schedule.ts soonCountsByChild).
+describe("AC-1.2 [unit] 아이 추가 후 접종 화면 이동", () => {
+  it("AC-1.2 [unit] Android 피커로 2026-04-30을 고르고 '일정 확인하기'를 누르면 경로가 /schedule이고 아이 선택 칩 '2026-04-30'(접근 이름 '2026-04-30, 곧 8건')이 checked이며 저장된 아이 목록에 이름 없는 2026-04-30 아이가 있다", async () => {
     jest.replaceProperty(Platform, "OS", "android");
     await renderHome();
 
@@ -316,7 +319,10 @@ describe("AC-1.2 [unit] 아이 추가 후 일정 화면 이동", () => {
 
     expect(screen).toHavePathname("/schedule");
     expect(
-      await screen.findByRole("radio", { name: "2026-04-30", checked: true })
+      await screen.findByRole("radio", {
+        name: "2026-04-30, 곧 8건",
+        checked: true,
+      })
     ).toBeOnTheScreen();
     expect(await storedChildren()).toMatchObject({
       children: [{ birthdate: "2026-04-30", completed: [] }],
@@ -324,8 +330,8 @@ describe("AC-1.2 [unit] 아이 추가 후 일정 화면 이동", () => {
   });
 });
 
-describe("AC-3.1 [unit] 저장된 아이 바로가기로 일정 이동", () => {
-  it("AC-3.1 [unit] 예전 저장값 '2024-01-31'로 홈에 진입하면 바로가기가 1개('2024-01-31 일정 바로 보기')이고, 누르면 경로가 /schedule·칩 '2024-01-31'이 checked다", async () => {
+describe("AC-3.1 [unit] 저장된 아이 바로가기로 접종 화면 이동", () => {
+  it("AC-3.1 [unit] 예전 저장값 '2024-01-31'로 홈에 진입하면 바로가기가 1개('2024-01-31 일정 바로 보기')이고, 누르면 경로가 /schedule·칩 '2024-01-31'(접근 이름 '2024-01-31, 곧 2건')이 checked다", async () => {
     await seedStorage({ [STORAGE_KEYS.birthdate]: "2024-01-31" });
     await renderHome();
 
@@ -336,7 +342,10 @@ describe("AC-3.1 [unit] 저장된 아이 바로가기로 일정 이동", () => {
 
     expect(screen).toHavePathname("/schedule");
     expect(
-      await screen.findByRole("radio", { name: "2024-01-31", checked: true })
+      await screen.findByRole("radio", {
+        name: "2024-01-31, 곧 2건",
+        checked: true,
+      })
     ).toBeOnTheScreen();
   });
 });
@@ -383,7 +392,7 @@ describe("U-33 홈 바로가기의 생년월일", () => {
 });
 
 describe("AC-21.1 [unit] 이름을 넣어 아이 추가", () => {
-  it("AC-21.1 [unit] 이름 '  민준 '·생년월일 2024-01-31로 추가하면 일정 칩·홈 바로가기 이름표가 '민준'(바로가기는 생년월일 줄 포함, U-33)이고 저장값 이름은 '민준'이며, 홈으로 돌아오면 폼 대신 목록이 있다", async () => {
+  it("AC-21.1 [unit] 이름 '  민준 '·생년월일 2024-01-31로 추가하면 접종 화면 칩·홈 바로가기 이름표가 '민준'(칩 접근 이름은 '민준, 곧 2건', 바로가기는 생년월일 줄 포함, U-33)이고 저장값 이름은 '민준'이며, 홈으로 돌아오면 폼 대신 목록이 있다", async () => {
     jest.replaceProperty(Platform, "OS", "android");
     await renderHome();
     expect(screen.getByLabelText("이름 (선택)")).toBe(
@@ -400,7 +409,7 @@ describe("AC-21.1 [unit] 이름을 넣어 아이 추가", () => {
     );
 
     expect(
-      await screen.findByRole("radio", { name: "민준", checked: true })
+      await screen.findByRole("radio", { name: "민준, 곧 2건", checked: true })
     ).toBeOnTheScreen();
     expect(await storedChildren()).toMatchObject({
       children: [{ name: "민준", birthdate: "2024-01-31" }],
@@ -464,7 +473,7 @@ describe("R1-02 홈 본문 스크롤", () => {
     ).toHaveLength(1);
     expect(closestScrollView(screen.getByTestId("screen-home"))).toBeNull();
     for (const element of [
-      screen.getByRole("heading", { name: /아기 예방접종\s+일정 관리/ }),
+      screen.getByRole("heading", { name: /우리 아이\s+접종·검진 수첩/ }),
       screen.getByTestId("birthdate-picker-button"),
     ]) {
       expect(closestScrollView(element)).toBe(scrollView);
